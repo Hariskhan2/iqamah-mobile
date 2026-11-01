@@ -51,5 +51,14 @@
     "bookmark": "حفظ",
     "approximate": "تقريبي",
     "countdown": "حتى الجماعة التالية"
+  },
+  "auth": {
+    "email": "البريد",
+    "password": "كلمة السر",
+    "signIn": "دخول",
+    "create": "إنشاء حساب",
+    "google": "المتابعة مع Google",
+    "apple": "المتابعة مع Apple",
+    "out": "خروج"
   }
 }

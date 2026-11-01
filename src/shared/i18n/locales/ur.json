@@ -51,5 +51,14 @@
     "bookmark": "محفوظ",
     "approximate": "تخمینی",
     "countdown": "اگلی جماعت تک"
+  },
+  "auth": {
+    "email": "ای میل",
+    "password": "پاس ورڈ",
+    "signIn": "داخل ہوں",
+    "create": "اکاؤنٹ بنائیں",
+    "google": "Google سے جاری رکھیں",
+    "apple": "Apple سے جاری رکھیں",
+    "out": "خارج ہوں"
   }
 }

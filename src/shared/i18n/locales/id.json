@@ -51,5 +51,14 @@
     "bookmark": "Simpan",
     "approximate": "Perkiraan",
     "countdown": "menuju jamaah berikutnya"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Kata sandi",
+    "signIn": "Masuk",
+    "create": "Buat akun",
+    "google": "Lanjut dengan Google",
+    "apple": "Lanjut dengan Apple",
+    "out": "Keluar"
   }
 }

@@ -51,5 +51,14 @@
     "bookmark": "Enregistrer",
     "approximate": "Approximatif",
     "countdown": "avant la prochaine jamaat"
+  },
+  "auth": {
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "signIn": "Connexion",
+    "create": "Créer un compte",
+    "google": "Continuer avec Google",
+    "apple": "Continuer avec Apple",
+    "out": "Déconnexion"
   }
 }

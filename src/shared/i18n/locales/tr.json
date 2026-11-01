@@ -51,5 +51,14 @@
     "bookmark": "Kaydet",
     "approximate": "Yaklaşık",
     "countdown": "sonraki cemaate"
+  },
+  "auth": {
+    "email": "E-posta",
+    "password": "Parola",
+    "signIn": "Giriş",
+    "create": "Hesap oluştur",
+    "google": "Google ile devam",
+    "apple": "Apple ile devam",
+    "out": "Çıkış"
   }
 }
