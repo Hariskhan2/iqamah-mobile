@@ -97,6 +97,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMasjidDto"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "",
@@ -318,6 +328,43 @@
           "center",
           "truncated",
           "masjids"
+        ]
+      },
+      "CreateMasjidDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "New Masjid"
+          },
+          "lat": {
+            "type": "number",
+            "example": 24.8607
+          },
+          "lng": {
+            "type": "number",
+            "example": 67.0011
+          },
+          "userLat": {
+            "type": "number",
+            "example": 24.8608
+          },
+          "userLng": {
+            "type": "number",
+            "example": 67.0012
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Asia/Karachi"
+          }
+        },
+        "required": [
+          "name",
+          "lat",
+          "lng",
+          "userLat",
+          "userLng",
+          "timezone"
         ]
       },
       "CreatedMasjidDto": {

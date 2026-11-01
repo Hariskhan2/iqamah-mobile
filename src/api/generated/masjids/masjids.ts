@@ -25,6 +25,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CreateMasjidDto,
   CreatedMasjidDto,
   MasjidDetailDto,
   NearbyParams,
@@ -197,14 +198,28 @@ export const getCreateUrl = () => {
  * The submitter must be within 250 m. The masjid stays pending and is listed only for that device.
  * @summary Submit a masjid
  */
-export const create = async ( options?: Parameters<typeof apiFetch>[1]): Promise<createResponse> => {
+export const create = async (createMasjidDto: CreateMasjidDto, options?: Parameters<typeof apiFetch>[1]): Promise<createResponse> => {
 
-  return apiFetch<createResponse>(getCreateUrl(),
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<createResponse>(getCreateUrl(),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(createMasjidDto)
   }
 );}
 
@@ -215,8 +230,8 @@ export const create = async ( options?: Parameters<typeof apiFetch>[1]): Promise
 export const getCreateMutationKey = () => ['create'] as const;
 
 export const getCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof create>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof create>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof create>>, TError,CreateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof create>>, TError,CreateMutationVariables, TContext> => {
 
 const mutationKey = getCreateMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -228,10 +243,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof create>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof create>>, CreateMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  create(requestOptions)
+          return  create(data,requestOptions)
         }
 
 
@@ -242,19 +257,19 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CreateMutationResult = NonNullable<Awaited<ReturnType<typeof create>>>
-
+    export type CreateMutationBody = CreateMasjidDto
     export type CreateMutationError = unknown
-
+    export type CreateMutationVariables = {data: CreateMasjidDto}
 
     /**
  * @summary Submit a masjid
  */
 export const useCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof create>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof create>>, TError,CreateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof create>>,
         TError,
-        void,
+        CreateMutationVariables,
         TContext
       > => {
       return useMutation(getCreateMutationOptions(options), queryClient);

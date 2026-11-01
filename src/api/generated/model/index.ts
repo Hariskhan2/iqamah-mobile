@@ -7,6 +7,7 @@
  */
 
 export * from './createdMasjidDto';
+export * from './createMasjidDto';
 export * from './healthResponse';
 export * from './masjidDetailDto';
 export * from './masjidDetailDtoFacilities';
