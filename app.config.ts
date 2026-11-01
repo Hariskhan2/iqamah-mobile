@@ -9,7 +9,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   slug: 'iqamah',
   version: '1.0.0',
   orientation: 'portrait',
-  icon: './assets/images/icon.png',
+  icon: './assets/brand/icon-1024.png',
   scheme: 'iqamah',
   userInterfaceStyle: 'light',
   ios: {
@@ -22,9 +22,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     predictiveBackGestureEnabled: false,
     adaptiveIcon: {
       backgroundColor: '#0F4C45',
-      foregroundImage: './assets/images/android-icon-foreground.png',
-      backgroundImage: './assets/images/android-icon-background.png',
-      monochromeImage: './assets/images/android-icon-monochrome.png',
+      foregroundImage: './assets/brand/adaptive-foreground.png',
+      monochromeImage: './assets/brand/notification-glyph.png',
     },
   },
   web: {
@@ -41,7 +40,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        image: './assets/images/splash-icon.png',
+        image: './assets/brand/adaptive-foreground.png',
         resizeMode: 'contain',
         backgroundColor: '#0F4C45',
       },
@@ -49,6 +48,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-notifications',
       {
+        icon: './assets/brand/notification-glyph.png',
+        color: '#0F4C45',
         sounds: ['./assets/sounds/azan.wav'],
       },
     ],
