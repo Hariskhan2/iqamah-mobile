@@ -3,6 +3,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useFindOne } from '@/src/api/generated/masjids/masjids';
 import type { MasjidDetailDto } from '@/src/api/generated/model';
+import { deviceApproximate } from '@/src/masjid/approximate';
 import { minutesUntilNext } from '@/src/masjid/countdown';
 import { TrustBadge } from '@/src/nearby/TrustBadge';
 import { colors, touchTarget } from '@/src/shared/theme/tokens';
@@ -16,10 +17,10 @@ export default function MasjidDetailScreen() {
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const query = useFindOne(id);
   const detail = readDetail(query.data);
-  const rows = readTimes(detail);
-  const remaining = detail ? minutesUntilNext(detail.timezone, rows) : null;
   const lat = Number(Array.isArray(params.lat) ? params.lat[0] : params.lat);
   const lng = Number(Array.isArray(params.lng) ? params.lng[0] : params.lng);
+  const rows = withDeviceFallback(readTimes(detail), detail, lat, lng);
+  const remaining = detail ? minutesUntilNext(detail.timezone, rows) : null;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -63,6 +64,18 @@ function readDetail(value: unknown): MasjidDetailDto | null {
   const record = value as { timezone?: string; data?: MasjidDetailDto };
   if (record.timezone) return record as MasjidDetailDto;
   return record.data ?? null;
+}
+
+function withDeviceFallback(rows: TimeRow[], detail: MasjidDetailDto | null, lat: number, lng: number): TimeRow[] {
+  if (!detail || !Number.isFinite(lat) || !Number.isFinite(lng)) return rows;
+  const present = new Set(rows.map((row) => row.prayer));
+  const missing = deviceApproximate({
+    lat,
+    lng,
+    iso2: detail.countryIso2,
+    timeZone: detail.timezone,
+  }).filter((row) => !present.has(row.prayer));
+  return [...rows, ...missing];
 }
 
 function readTimes(detail: MasjidDetailDto | null): TimeRow[] {
