@@ -10,7 +10,11 @@
     "useLocation": "Konumumu kullan",
     "searchPlaceholder": "Şehir veya bölge ara",
     "permissionDenied": "Konum kapalı. Bir yer arayın.",
-    "noResults": "Yer bulunamadı."
+    "noResults": "Yer bulunamadı.",
+    "add": "Cami ekle",
+    "yourLocation": "Konumunuz",
+    "added": "İnceleme için kaydedildi",
+    "name": "Cami adı"
   },
   "saved": {
     "placeholder": "Kayıtlı camiler burada görünecek."

@@ -10,7 +10,11 @@
     "useLocation": "Utiliser ma position",
     "searchPlaceholder": "Chercher une ville ou un quartier",
     "permissionDenied": "La localisation est désactivée. Cherchez un lieu.",
-    "noResults": "Aucun lieu trouvé."
+    "noResults": "Aucun lieu trouvé.",
+    "add": "Ajouter une mosquée",
+    "yourLocation": "Votre position",
+    "added": "Enregistrée pour relecture",
+    "name": "Nom de la mosquée"
   },
   "saved": {
     "placeholder": "Les mosquées enregistrées apparaîtront ici."

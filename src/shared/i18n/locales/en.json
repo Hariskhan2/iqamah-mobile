@@ -10,7 +10,11 @@
     "useLocation": "Use my location",
     "searchPlaceholder": "Search a city or area",
     "permissionDenied": "Location is off. Search for a place instead.",
-    "noResults": "No places found."
+    "noResults": "No places found.",
+    "add": "Add masjid",
+    "yourLocation": "Your location",
+    "added": "Saved for review",
+    "name": "Masjid name"
   },
   "saved": {
     "placeholder": "Bookmarked masjids will appear here."

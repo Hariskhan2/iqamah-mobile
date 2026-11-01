@@ -10,7 +10,11 @@
     "useLocation": "استخدم موقعي",
     "searchPlaceholder": "ابحث عن مدينة أو منطقة",
     "permissionDenied": "الموقع متوقف. ابحث عن مكان.",
-    "noResults": "لم يتم العثور على أماكن."
+    "noResults": "لم يتم العثور على أماكن.",
+    "add": "أضف مسجداً",
+    "yourLocation": "موقعك",
+    "added": "حُفظ للمراجعة",
+    "name": "اسم المسجد"
   },
   "saved": {
     "placeholder": "ستظهر المساجد المحفوظة هنا."

@@ -10,7 +10,11 @@
     "useLocation": "Gunakan lokasi saya",
     "searchPlaceholder": "Cari kota atau kawasan",
     "permissionDenied": "Lokasi mati. Cari tempat sebagai gantinya.",
-    "noResults": "Tidak ada tempat."
+    "noResults": "Tidak ada tempat.",
+    "add": "Tambah masjid",
+    "yourLocation": "Lokasi Anda",
+    "added": "Disimpan untuk ditinjau",
+    "name": "Nama masjid"
   },
   "saved": {
     "placeholder": "Masjid tersimpan akan muncul di sini."

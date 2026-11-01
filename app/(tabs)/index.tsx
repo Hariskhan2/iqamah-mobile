@@ -6,6 +6,8 @@ import type { NearbyMasjidDto } from '@/src/api/generated/model';
 import { readDeviceLocation } from '@/src/location/device-location';
 import { searchPlaces, type GeocodeHit } from '@/src/location/nominatim';
 import { usePlaceStore } from '@/src/location/place-store';
+import { AddMasjid } from '@/src/nearby/AddMasjid';
+import { deviceId } from '@/src/nearby/device-id';
 import { MasjidSheet } from '@/src/nearby/MasjidSheet';
 import { NearbyMap } from '@/src/nearby/NearbyMap';
 import { RadiusChips } from '@/src/nearby/RadiusChips';
@@ -23,7 +25,10 @@ export default function NearbyScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const nearby = useNearby(
     { lat: place?.lat ?? 0, lng: place?.lng ?? 0, radiusM },
-    { query: { enabled: place !== null } },
+    {
+      query: { enabled: place !== null },
+      request: { headers: { 'x-device-id': deviceId } },
+    },
   );
   const masjids = readMasjids(nearby.data);
 
@@ -82,6 +87,7 @@ export default function NearbyScreen() {
             selectedId={selectedId}
             onSelect={setSelectedId}
           />
+          {masjids.length === 0 ? <AddMasjid lat={place.lat} lng={place.lng} /> : null}
           <MasjidSheet masjids={masjids} selectedId={selectedId} onSelect={setSelectedId} />
         </View>
       ) : null}
