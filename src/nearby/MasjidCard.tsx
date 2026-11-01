@@ -1,0 +1,52 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import type { NearbyMasjidDto } from '@/src/api/generated/model';
+import { colors, touchTarget } from '@/src/shared/theme/tokens';
+import { AppText } from '@/src/shared/ui/AppText';
+import { TrustBadge } from './TrustBadge';
+
+type Props = {
+  masjid: NearbyMasjidDto;
+  selected: boolean;
+  onPress: () => void;
+};
+
+export function MasjidCard({ masjid, selected, onPress }: Props) {
+  const { t } = useTranslation();
+  const trust = masjid.nextJamaat?.trustLevel ?? 'approximate';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={[styles.card, selected && styles.selected]}
+    >
+      <AppText variant="title">{masjid.name}</AppText>
+      <View style={styles.row}>
+        <AppText numeric style={styles.muted}>
+          {Math.round(masjid.distanceM)} m · {masjid.walkMinutes} {t('card.walk')}
+        </AppText>
+      </View>
+      {masjid.nextJamaat ? (
+        <AppText numeric>
+          {t('card.next')} {masjid.nextJamaat.prayer} {masjid.nextJamaat.jamaatTime}
+        </AppText>
+      ) : null}
+      <TrustBadge level={trust} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    minHeight: touchTarget,
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    padding: 14,
+    marginHorizontal: 16,
+    marginBottom: 10,
+    gap: 6,
+  },
+  selected: { borderWidth: 2, borderColor: colors.amber },
+  row: { flexDirection: 'row' },
+  muted: { color: colors.muted },
+});

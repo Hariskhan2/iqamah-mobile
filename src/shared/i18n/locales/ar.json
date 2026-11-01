@@ -21,5 +21,16 @@
   "settings": {
     "language": "اللغة",
     "restart": "يُطبَّق التخطيط من اليمين إلى اليسار بعد إعادة تحميل التطبيق."
+  },
+  "card": {
+    "walk": "دقيقة مشياً",
+    "next": "الجماعة التالية",
+    "empty": "لا مساجد في هذا النطاق."
+  },
+  "trust": {
+    "approximate": "تقريبي",
+    "single_user": "بلاغ واحد",
+    "community_verified": "المجتمع",
+    "masjid_verified": "المسجد"
   }
 }

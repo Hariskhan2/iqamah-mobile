@@ -21,5 +21,16 @@
   "settings": {
     "language": "زبان",
     "restart": "دائیں سے بائیں ترتیب ایپ دوبارہ کھلنے کے بعد لاگو ہوگی۔"
+  },
+  "card": {
+    "walk": "منٹ پیدل",
+    "next": "اگلی جماعت",
+    "empty": "اس دائرے میں کوئی مسجد نہیں۔"
+  },
+  "trust": {
+    "approximate": "تخمینی",
+    "single_user": "ایک رپورٹ",
+    "community_verified": "برادری",
+    "masjid_verified": "مسجد"
   }
 }

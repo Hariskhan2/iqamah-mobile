@@ -21,5 +21,16 @@
   "settings": {
     "language": "Dil",
     "restart": "Sağdan sola düzen uygulama yeniden yüklendikten sonra uygulanır."
+  },
+  "card": {
+    "walk": "dk yürüyüş",
+    "next": "Sonraki cemaat",
+    "empty": "Bu yarıçapta cami yok."
+  },
+  "trust": {
+    "approximate": "Yaklaşık",
+    "single_user": "Tek bildirim",
+    "community_verified": "Topluluk",
+    "masjid_verified": "Cami"
   }
 }

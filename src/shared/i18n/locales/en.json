@@ -21,5 +21,16 @@
   "settings": {
     "language": "Language",
     "restart": "Right-to-left layout applies after the app reloads."
+  },
+  "card": {
+    "walk": "min walk",
+    "next": "Next jamaat",
+    "empty": "No masjids in this radius."
+  },
+  "trust": {
+    "approximate": "Approximate",
+    "single_user": "Single report",
+    "community_verified": "Community",
+    "masjid_verified": "Masjid"
   }
 }

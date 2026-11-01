@@ -6,6 +6,7 @@ import type { NearbyMasjidDto } from '@/src/api/generated/model';
 import { readDeviceLocation } from '@/src/location/device-location';
 import { searchPlaces, type GeocodeHit } from '@/src/location/nominatim';
 import { usePlaceStore } from '@/src/location/place-store';
+import { MasjidSheet } from '@/src/nearby/MasjidSheet';
 import { NearbyMap } from '@/src/nearby/NearbyMap';
 import { RadiusChips } from '@/src/nearby/RadiusChips';
 import { colors, fonts, touchTarget } from '@/src/shared/theme/tokens';
@@ -81,6 +82,7 @@ export default function NearbyScreen() {
             selectedId={selectedId}
             onSelect={setSelectedId}
           />
+          <MasjidSheet masjids={masjids} selectedId={selectedId} onSelect={setSelectedId} />
         </View>
       ) : null}
       {hits.map((hit) => (

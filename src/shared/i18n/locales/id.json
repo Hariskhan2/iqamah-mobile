@@ -21,5 +21,16 @@
   "settings": {
     "language": "Bahasa",
     "restart": "Tata letak kanan-ke-kiri berlaku setelah aplikasi dimuat ulang."
+  },
+  "card": {
+    "walk": "menit jalan",
+    "next": "Jamaah berikutnya",
+    "empty": "Tidak ada masjid dalam radius ini."
+  },
+  "trust": {
+    "approximate": "Perkiraan",
+    "single_user": "Satu laporan",
+    "community_verified": "Komunitas",
+    "masjid_verified": "Masjid"
   }
 }

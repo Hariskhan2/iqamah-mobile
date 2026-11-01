@@ -21,5 +21,16 @@
   "settings": {
     "language": "Langue",
     "restart": "La mise en page de droite à gauche s’applique après le rechargement."
+  },
+  "card": {
+    "walk": "min à pied",
+    "next": "Prochaine jamaat",
+    "empty": "Aucune mosquée dans ce rayon."
+  },
+  "trust": {
+    "approximate": "Approximatif",
+    "single_user": "Un signalement",
+    "community_verified": "Communauté",
+    "masjid_verified": "Mosquée"
   }
 }

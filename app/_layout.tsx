@@ -9,6 +9,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
 import '@/src/shared/i18n';
 import { useLocaleStore } from '@/src/shared/i18n/locale-store';
@@ -43,6 +44,7 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <QueryClientProvider client={queryClient}>
     <View style={{ flex: 1, direction: isRTL ? 'rtl' : 'ltr', backgroundColor: colors.sand }}>
       <Stack
@@ -56,5 +58,6 @@ export default function RootLayout() {
       </Stack>
     </View>
     </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
