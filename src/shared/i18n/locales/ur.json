@@ -32,5 +32,11 @@
     "single_user": "ایک رپورٹ",
     "community_verified": "برادری",
     "masjid_verified": "مسجد"
+  },
+  "detail": {
+    "directions": "راستے",
+    "bookmark": "محفوظ",
+    "approximate": "تخمینی",
+    "countdown": "اگلی جماعت تک"
   }
 }

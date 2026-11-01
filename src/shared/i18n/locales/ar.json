@@ -32,5 +32,11 @@
     "single_user": "بلاغ واحد",
     "community_verified": "المجتمع",
     "masjid_verified": "المسجد"
+  },
+  "detail": {
+    "directions": "الاتجاهات",
+    "bookmark": "حفظ",
+    "approximate": "تقريبي",
+    "countdown": "حتى الجماعة التالية"
   }
 }

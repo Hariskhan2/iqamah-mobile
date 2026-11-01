@@ -32,5 +32,11 @@
     "single_user": "Satu laporan",
     "community_verified": "Komunitas",
     "masjid_verified": "Masjid"
+  },
+  "detail": {
+    "directions": "Arah",
+    "bookmark": "Simpan",
+    "approximate": "Perkiraan",
+    "countdown": "menuju jamaah berikutnya"
   }
 }

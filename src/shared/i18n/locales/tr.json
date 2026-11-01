@@ -32,5 +32,11 @@
     "single_user": "Tek bildirim",
     "community_verified": "Topluluk",
     "masjid_verified": "Cami"
+  },
+  "detail": {
+    "directions": "Yol tarifi",
+    "bookmark": "Kaydet",
+    "approximate": "Yaklaşık",
+    "countdown": "sonraki cemaate"
   }
 }

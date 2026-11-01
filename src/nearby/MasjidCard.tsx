@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NearbyMasjidDto } from '@/src/api/generated/model';
@@ -17,7 +18,13 @@ export function MasjidCard({ masjid, selected, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={onPress}
+      onPress={() => {
+        onPress();
+        router.push({
+          pathname: '/masjid/[id]',
+          params: { id: masjid.id, lat: String(masjid.lat), lng: String(masjid.lng) },
+        });
+      }}
       style={[styles.card, selected && styles.selected]}
     >
       <AppText variant="title">{masjid.name}</AppText>

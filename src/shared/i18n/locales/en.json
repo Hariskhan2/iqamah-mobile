@@ -32,5 +32,11 @@
     "single_user": "Single report",
     "community_verified": "Community",
     "masjid_verified": "Masjid"
+  },
+  "detail": {
+    "directions": "Directions",
+    "bookmark": "Save",
+    "approximate": "Approximate",
+    "countdown": "until next jamaat"
   }
 }

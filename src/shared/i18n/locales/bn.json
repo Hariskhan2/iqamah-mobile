@@ -32,5 +32,11 @@
     "single_user": "একটি রিপোর্ট",
     "community_verified": "সম্প্রদায়",
     "masjid_verified": "মসজিদ"
+  },
+  "detail": {
+    "directions": "দিকনির্দেশ",
+    "bookmark": "সংরক্ষণ",
+    "approximate": "আনুমানিক",
+    "countdown": "পরের জামাত পর্যন্ত"
   }
 }

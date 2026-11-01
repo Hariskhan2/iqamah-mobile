@@ -32,5 +32,11 @@
     "single_user": "Un signalement",
     "community_verified": "Communauté",
     "masjid_verified": "Mosquée"
+  },
+  "detail": {
+    "directions": "Itinéraire",
+    "bookmark": "Enregistrer",
+    "approximate": "Approximatif",
+    "countdown": "avant la prochaine jamaat"
   }
 }
