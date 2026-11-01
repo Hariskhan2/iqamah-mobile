@@ -1,0 +1,166 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "description": "Returns ok when Postgres and PostGIS answer.",
+        "operationId": "getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Liveness and PostGIS check",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/v1/masjids/nearby": {
+      "get": {
+        "description": "Radius is metres, default 1000, allowed 500 to 5000.",
+        "operationId": "nearby",
+        "parameters": [
+          {
+            "name": "radiusM",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1000,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lng",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": 67.0011,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lat",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": 24.8607,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Masjids near a point",
+        "tags": [
+          "masjids"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Iqamah API",
+    "description": "Prayer and jamaat times.",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          },
+          "database": {
+            "type": "string",
+            "example": "up"
+          },
+          "postgis": {
+            "type": "string",
+            "example": "3.7"
+          }
+        },
+        "required": [
+          "status",
+          "database",
+          "postgis"
+        ]
+      },
+      "NearbyCenterDto": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "example": 24.8607
+          },
+          "lng": {
+            "type": "number",
+            "example": 67.0011
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ]
+      },
+      "NearbyResponseDto": {
+        "type": "object",
+        "properties": {
+          "radiusM": {
+            "type": "number",
+            "example": 1000
+          },
+          "center": {
+            "$ref": "#/components/schemas/NearbyCenterDto"
+          },
+          "truncated": {
+            "type": "boolean",
+            "example": false
+          },
+          "masjids": {
+            "type": "array",
+            "example": [],
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "radiusM",
+          "center",
+          "truncated",
+          "masjids"
+        ]
+      }
+    }
+  }
+}
