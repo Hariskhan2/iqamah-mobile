@@ -6,7 +6,11 @@
     "settings": "Ayarlar"
   },
   "nearby": {
-    "placeholder": "Yakındaki camiler burada görünecek."
+    "placeholder": "Yakındaki camiler burada görünecek.",
+    "useLocation": "Konumumu kullan",
+    "searchPlaceholder": "Şehir veya bölge ara",
+    "permissionDenied": "Konum kapalı. Bir yer arayın.",
+    "noResults": "Yer bulunamadı."
   },
   "saved": {
     "placeholder": "Kayıtlı camiler burada görünecek."

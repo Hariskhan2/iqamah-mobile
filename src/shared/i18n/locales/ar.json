@@ -6,7 +6,11 @@
     "settings": "الإعدادات"
   },
   "nearby": {
-    "placeholder": "ستظهر المساجد القريبة هنا."
+    "placeholder": "ستظهر المساجد القريبة هنا.",
+    "useLocation": "استخدم موقعي",
+    "searchPlaceholder": "ابحث عن مدينة أو منطقة",
+    "permissionDenied": "الموقع متوقف. ابحث عن مكان.",
+    "noResults": "لم يتم العثور على أماكن."
   },
   "saved": {
     "placeholder": "ستظهر المساجد المحفوظة هنا."

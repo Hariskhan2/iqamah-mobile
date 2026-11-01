@@ -6,7 +6,11 @@
     "settings": "ترتیبات"
   },
   "nearby": {
-    "placeholder": "قریبی مساجد یہاں دکھائی جائیں گی۔"
+    "placeholder": "قریبی مساجد یہاں دکھائی جائیں گی۔",
+    "useLocation": "میرا مقام استعمال کریں",
+    "searchPlaceholder": "شہر یا علاقہ تلاش کریں",
+    "permissionDenied": "مقام بند ہے۔ جگہ تلاش کریں۔",
+    "noResults": "کوئی جگہ نہیں ملی۔"
   },
   "saved": {
     "placeholder": "محفوظ مساجد یہاں دکھائی جائیں گی۔"

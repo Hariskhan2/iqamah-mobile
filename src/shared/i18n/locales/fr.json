@@ -6,7 +6,11 @@
     "settings": "Réglages"
   },
   "nearby": {
-    "placeholder": "Les mosquées proches apparaîtront ici."
+    "placeholder": "Les mosquées proches apparaîtront ici.",
+    "useLocation": "Utiliser ma position",
+    "searchPlaceholder": "Chercher une ville ou un quartier",
+    "permissionDenied": "La localisation est désactivée. Cherchez un lieu.",
+    "noResults": "Aucun lieu trouvé."
   },
   "saved": {
     "placeholder": "Les mosquées enregistrées apparaîtront ici."

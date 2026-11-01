@@ -35,6 +35,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-router',
     'expo-dev-client',
     'expo-localization',
+    [
+      'expo-location',
+      {
+        locationWhenInUsePermission:
+          'Iqamah uses your location while the app is open to show nearby masjids.',
+      },
+    ],
     'expo-apple-authentication',
     '@maplibre/maplibre-react-native',
     [

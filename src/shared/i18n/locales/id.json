@@ -6,7 +6,11 @@
     "settings": "Pengaturan"
   },
   "nearby": {
-    "placeholder": "Masjid terdekat akan muncul di sini."
+    "placeholder": "Masjid terdekat akan muncul di sini.",
+    "useLocation": "Gunakan lokasi saya",
+    "searchPlaceholder": "Cari kota atau kawasan",
+    "permissionDenied": "Lokasi mati. Cari tempat sebagai gantinya.",
+    "noResults": "Tidak ada tempat."
   },
   "saved": {
     "placeholder": "Masjid tersimpan akan muncul di sini."
