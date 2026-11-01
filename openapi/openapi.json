@@ -74,6 +74,38 @@
           "masjids"
         ]
       }
+    },
+    "/v1/masjids/{id}": {
+      "get": {
+        "description": "Times are the masjid local clock, not UTC. Trust is included on every row.",
+        "operationId": "findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasjidDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Masjid detail with current Azan and Jamaat times",
+        "tags": [
+          "masjids"
+        ]
+      }
     }
   },
   "info": {
@@ -132,6 +164,86 @@
           "lng"
         ]
       },
+      "NextJamaatDto": {
+        "type": "object",
+        "properties": {
+          "prayer": {
+            "type": "string",
+            "example": "isha"
+          },
+          "azanTime": {
+            "type": "string",
+            "example": "19:55",
+            "nullable": true
+          },
+          "jamaatTime": {
+            "type": "string",
+            "example": "20:15",
+            "nullable": true
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Asia/Karachi"
+          },
+          "trustLevel": {
+            "type": "string",
+            "example": "approximate"
+          }
+        },
+        "required": [
+          "prayer",
+          "azanTime",
+          "jamaatTime",
+          "timezone",
+          "trustLevel"
+        ]
+      },
+      "NearbyMasjidDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "distanceM": {
+            "type": "number"
+          },
+          "walkMinutes": {
+            "type": "number"
+          },
+          "countryIso2": {
+            "type": "string",
+            "nullable": true
+          },
+          "nextJamaat": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NextJamaatDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lng",
+          "distanceM",
+          "walkMinutes",
+          "countryIso2",
+          "nextJamaat"
+        ]
+      },
       "NearbyResponseDto": {
         "type": "object",
         "properties": {
@@ -148,9 +260,8 @@
           },
           "masjids": {
             "type": "array",
-            "example": [],
             "items": {
-              "type": "object"
+              "$ref": "#/components/schemas/NearbyMasjidDto"
             }
           }
         },
@@ -159,6 +270,50 @@
           "center",
           "truncated",
           "masjids"
+        ]
+      },
+      "MasjidDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "countryIso2": {
+            "type": "string"
+          },
+          "facilities": {
+            "type": "object"
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "times": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "jumuahSlots": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "timezone",
+          "countryIso2",
+          "facilities",
+          "names",
+          "times",
+          "jumuahSlots"
         ]
       }
     }

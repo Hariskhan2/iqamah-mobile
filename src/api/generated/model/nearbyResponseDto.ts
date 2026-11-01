@@ -6,11 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { NearbyCenterDto } from './nearbyCenterDto';
-import type { NearbyResponseDtoMasjidsItem } from './nearbyResponseDtoMasjidsItem';
+import type { NearbyMasjidDto } from './nearbyMasjidDto';
 
 export interface NearbyResponseDto {
   radiusM: number;
   center: NearbyCenterDto;
   truncated: boolean;
-  masjids: NearbyResponseDtoMasjidsItem[];
+  masjids: NearbyMasjidDto[];
 }

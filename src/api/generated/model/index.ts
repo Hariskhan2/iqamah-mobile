@@ -7,7 +7,13 @@
  */
 
 export * from './healthResponse';
+export * from './masjidDetailDto';
+export * from './masjidDetailDtoFacilities';
+export * from './masjidDetailDtoJumuahSlotsItem';
+export * from './masjidDetailDtoNamesItem';
+export * from './masjidDetailDtoTimesItem';
 export * from './nearbyCenterDto';
+export * from './nearbyMasjidDto';
 export * from './nearbyParams';
 export * from './nearbyResponseDto';
-export * from './nearbyResponseDtoMasjidsItem';
+export * from './nextJamaatDto';

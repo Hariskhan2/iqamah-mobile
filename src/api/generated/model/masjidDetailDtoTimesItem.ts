@@ -6,4 +6,4 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type NearbyResponseDtoMasjidsItem = { [key: string]: unknown };
+export type MasjidDetailDtoTimesItem = { [key: string]: unknown };

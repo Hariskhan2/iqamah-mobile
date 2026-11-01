@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  MasjidDetailDto,
   NearbyParams,
   NearbyResponseDto
 } from '../model';
@@ -156,6 +157,119 @@ export function useNearby<TData = Awaited<ReturnType<typeof nearby>>, TError = u
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getNearbyQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type findOneResponse200 = {
+  data: MasjidDetailDto
+  status: 200
+}
+
+export type findOneResponseSuccess = (findOneResponse200) & {
+  headers: Headers;
+};
+;
+
+export type findOneResponse = (findOneResponseSuccess)
+
+export const getFindOneUrl = (id: unknown,) => {
+
+
+
+
+  return `/v1/masjids/${id}`
+}
+
+/**
+ * Times are the masjid local clock, not UTC. Trust is included on every row.
+ * @summary Masjid detail with current Azan and Jamaat times
+ */
+export const findOne = async (id: unknown, options?: Parameters<typeof apiFetch>[1]): Promise<findOneResponse> => {
+
+  return apiFetch<findOneResponse>(getFindOneUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getFindOneQueryKey = (id: unknown,) => {
+    return [
+    `/v1/masjids/${id}`
+    ] as const;
+    }
+
+
+export const getFindOneQueryOptions = <TData = Awaited<ReturnType<typeof findOne>>, TError = unknown>(id: unknown, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof findOne>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFindOneQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof findOne>>> = ({ signal }) => findOne(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof findOne>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FindOneQueryResult = NonNullable<Awaited<ReturnType<typeof findOne>>>
+export type FindOneQueryError = unknown
+
+
+export function useFindOne<TData = Awaited<ReturnType<typeof findOne>>, TError = unknown>(
+ id: unknown, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof findOne>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof findOne>>,
+          TError,
+          Awaited<ReturnType<typeof findOne>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFindOne<TData = Awaited<ReturnType<typeof findOne>>, TError = unknown>(
+ id: unknown, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof findOne>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof findOne>>,
+          TError,
+          Awaited<ReturnType<typeof findOne>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFindOne<TData = Awaited<ReturnType<typeof findOne>>, TError = unknown>(
+ id: unknown, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof findOne>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Masjid detail with current Azan and Jamaat times
+ */
+
+export function useFindOne<TData = Awaited<ReturnType<typeof findOne>>, TError = unknown>(
+ id: unknown, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof findOne>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFindOneQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
