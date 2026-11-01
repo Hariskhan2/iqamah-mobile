@@ -1,0 +1,21 @@
+{
+  "tabs": {
+    "nearby": "À proximité",
+    "saved": "Enregistrées",
+    "qibla": "Qibla",
+    "settings": "Réglages"
+  },
+  "nearby": {
+    "placeholder": "Les mosquées proches apparaîtront ici."
+  },
+  "saved": {
+    "placeholder": "Les mosquées enregistrées apparaîtront ici."
+  },
+  "qibla": {
+    "placeholder": "La boussole arrivera dans une phase ultérieure."
+  },
+  "settings": {
+    "language": "Langue",
+    "restart": "La mise en page de droite à gauche s’applique après le rechargement."
+  }
+}

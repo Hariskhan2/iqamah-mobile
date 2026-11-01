@@ -1,0 +1,21 @@
+{
+  "tabs": {
+    "nearby": "Nearby",
+    "saved": "Saved",
+    "qibla": "Qibla",
+    "settings": "Settings"
+  },
+  "nearby": {
+    "placeholder": "Masjids near you will appear here."
+  },
+  "saved": {
+    "placeholder": "Bookmarked masjids will appear here."
+  },
+  "qibla": {
+    "placeholder": "The compass arrives in a later phase."
+  },
+  "settings": {
+    "language": "Language",
+    "restart": "Right-to-left layout applies after the app reloads."
+  }
+}

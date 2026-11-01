@@ -1,0 +1,22 @@
+export const colors = {
+  primary: '#0F4C45',
+  ink: '#12261F',
+  sand: '#F6F4EE',
+  muted: '#4F5F58',
+  amber: '#B8741A',
+  alertText: '#7A4A08',
+  alertBg: '#FBEFD9',
+  verifiedText: '#0B5A2A',
+  verifiedBg: '#E3F3E8',
+  white: '#FFFFFF',
+} as const;
+
+export const touchTarget = 44;
+
+export const fonts = {
+  jakarta: 'PlusJakartaSans_400Regular',
+  jakartaMedium: 'PlusJakartaSans_500Medium',
+  naskh: 'NotoNaskhArabic_400Regular',
+  nastaliq: 'NotoNastaliqUrdu_400Regular',
+  bengali: 'NotoSansBengali_400Regular',
+} as const;

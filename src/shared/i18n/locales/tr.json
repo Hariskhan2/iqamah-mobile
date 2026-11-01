@@ -1,0 +1,21 @@
+{
+  "tabs": {
+    "nearby": "Yakın",
+    "saved": "Kayıtlı",
+    "qibla": "Kıble",
+    "settings": "Ayarlar"
+  },
+  "nearby": {
+    "placeholder": "Yakındaki camiler burada görünecek."
+  },
+  "saved": {
+    "placeholder": "Kayıtlı camiler burada görünecek."
+  },
+  "qibla": {
+    "placeholder": "Pusula sonraki aşamada gelecek."
+  },
+  "settings": {
+    "language": "Dil",
+    "restart": "Sağdan sola düzen uygulama yeniden yüklendikten sonra uygulanır."
+  }
+}

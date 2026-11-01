@@ -1,31 +1,22 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { AppText } from '@/src/shared/ui/AppText';
+import { colors } from '@/src/shared/theme/tokens';
 
-import EditScreenInfo from '@/components/EditScreenInfo';
-import { Text, View } from '@/components/Themed';
-
-export default function TabOneScreen() {
+export default function NearbyScreen() {
+  const { t } = useTranslation();
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Tab One</Text>
-      <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
-      <EditScreenInfo path="app/(tabs)/index.tsx" />
+    <View style={styles.screen}>
+      <AppText variant="title" style={styles.title} accessibilityRole="header">
+        {t('tabs.nearby')}
+      </AppText>
+      <AppText style={styles.body}>{t('nearby.placeholder')}</AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
-  },
+  screen: { flex: 1, backgroundColor: colors.sand, padding: 20, paddingTop: 64 },
+  title: { color: colors.ink, marginBottom: 12 },
+  body: { color: colors.muted },
 });

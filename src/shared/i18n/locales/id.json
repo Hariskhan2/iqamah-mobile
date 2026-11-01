@@ -1,0 +1,21 @@
+{
+  "tabs": {
+    "nearby": "Terdekat",
+    "saved": "Tersimpan",
+    "qibla": "Kiblat",
+    "settings": "Pengaturan"
+  },
+  "nearby": {
+    "placeholder": "Masjid terdekat akan muncul di sini."
+  },
+  "saved": {
+    "placeholder": "Masjid tersimpan akan muncul di sini."
+  },
+  "qibla": {
+    "placeholder": "Kompas menyusul di fase berikutnya."
+  },
+  "settings": {
+    "language": "Bahasa",
+    "restart": "Tata letak kanan-ke-kiri berlaku setelah aplikasi dimuat ulang."
+  }
+}
