@@ -26,6 +26,7 @@ import type {
 
 import type {
   BookmarkDto,
+  DeviceDto,
   SyncDto,
   SyncParams
 } from '../model';
@@ -189,14 +190,28 @@ export const getSaveUrl = () => {
  * Creates or replaces azan settings for one masjid.
  * @summary Save a bookmark
  */
-export const save = async ( options?: Parameters<typeof apiFetch>[1]): Promise<saveResponse> => {
+export const save = async (bookmarkDto: BookmarkDto, options?: Parameters<typeof apiFetch>[1]): Promise<saveResponse> => {
 
-  return apiFetch<saveResponse>(getSaveUrl(),
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<saveResponse>(getSaveUrl(),
   {
     ...options,
-    method: 'PUT'
-
-
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(bookmarkDto)
   }
 );}
 
@@ -207,8 +222,8 @@ export const save = async ( options?: Parameters<typeof apiFetch>[1]): Promise<s
 export const getSaveMutationKey = () => ['save'] as const;
 
 export const getSaveMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof save>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof save>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof save>>, TError,SaveMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof save>>, TError,SaveMutationVariables, TContext> => {
 
 const mutationKey = getSaveMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -220,10 +235,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof save>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof save>>, SaveMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  save(requestOptions)
+          return  save(data,requestOptions)
         }
 
 
@@ -234,19 +249,19 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type SaveMutationResult = NonNullable<Awaited<ReturnType<typeof save>>>
-
+    export type SaveMutationBody = BookmarkDto
     export type SaveMutationError = unknown
-
+    export type SaveMutationVariables = {data: BookmarkDto}
 
     /**
  * @summary Save a bookmark
  */
 export const useSave = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof save>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof save>>, TError,SaveMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof save>>,
         TError,
-        void,
+        SaveMutationVariables,
         TContext
       > => {
       return useMutation(getSaveMutationOptions(options), queryClient);
@@ -361,14 +376,28 @@ export const getSaveDeviceUrl = () => {
  * Stores an Expo push token for the signed-in user.
  * @summary Register a push device
  */
-export const saveDevice = async ( options?: Parameters<typeof apiFetch>[1]): Promise<saveDeviceResponse> => {
+export const saveDevice = async (deviceDto: DeviceDto, options?: Parameters<typeof apiFetch>[1]): Promise<saveDeviceResponse> => {
 
-  return apiFetch<saveDeviceResponse>(getSaveDeviceUrl(),
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<saveDeviceResponse>(getSaveDeviceUrl(),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(deviceDto)
   }
 );}
 
@@ -379,8 +408,8 @@ export const saveDevice = async ( options?: Parameters<typeof apiFetch>[1]): Pro
 export const getSaveDeviceMutationKey = () => ['saveDevice'] as const;
 
 export const getSaveDeviceMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveDevice>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof saveDevice>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveDevice>>, TError,SaveDeviceMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveDevice>>, TError,SaveDeviceMutationVariables, TContext> => {
 
 const mutationKey = getSaveDeviceMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -392,10 +421,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveDevice>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveDevice>>, SaveDeviceMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  saveDevice(requestOptions)
+          return  saveDevice(data,requestOptions)
         }
 
 
@@ -406,19 +435,19 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type SaveDeviceMutationResult = NonNullable<Awaited<ReturnType<typeof saveDevice>>>
-
+    export type SaveDeviceMutationBody = DeviceDto
     export type SaveDeviceMutationError = unknown
-
+    export type SaveDeviceMutationVariables = {data: DeviceDto}
 
     /**
  * @summary Register a push device
  */
 export const useSaveDevice = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveDevice>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveDevice>>, TError,SaveDeviceMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof saveDevice>>,
         TError,
-        void,
+        SaveDeviceMutationVariables,
         TContext
       > => {
       return useMutation(getSaveDeviceMutationOptions(options), queryClient);

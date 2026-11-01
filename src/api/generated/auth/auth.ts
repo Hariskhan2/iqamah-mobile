@@ -16,7 +16,11 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  AuthTokensDto
+  AppleTokenDto,
+  AuthTokensDto,
+  CredentialsDto,
+  GoogleTokenDto,
+  RefreshDto
 } from '../model';
 
 import { apiFetch } from '../../mutator';
@@ -50,14 +54,28 @@ export const getRegisterUrl = () => {
  * Stores a scrypt password hash and returns a short-lived access token plus a rotating refresh token.
  * @summary Create an email account
  */
-export const register = async ( options?: Parameters<typeof apiFetch>[1]): Promise<registerResponse> => {
+export const register = async (credentialsDto: CredentialsDto, options?: Parameters<typeof apiFetch>[1]): Promise<registerResponse> => {
 
-  return apiFetch<registerResponse>(getRegisterUrl(),
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<registerResponse>(getRegisterUrl(),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(credentialsDto)
   }
 );}
 
@@ -68,8 +86,8 @@ export const register = async ( options?: Parameters<typeof apiFetch>[1]): Promi
 export const getRegisterMutationKey = () => ['register'] as const;
 
 export const getRegisterMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,RegisterMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,RegisterMutationVariables, TContext> => {
 
 const mutationKey = getRegisterMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -81,10 +99,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof register>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof register>>, RegisterMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  register(requestOptions)
+          return  register(data,requestOptions)
         }
 
 
@@ -95,19 +113,19 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type RegisterMutationResult = NonNullable<Awaited<ReturnType<typeof register>>>
-
+    export type RegisterMutationBody = CredentialsDto
     export type RegisterMutationError = unknown
-
+    export type RegisterMutationVariables = {data: CredentialsDto}
 
     /**
  * @summary Create an email account
  */
 export const useRegister = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,RegisterMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof register>>,
         TError,
-        void,
+        RegisterMutationVariables,
         TContext
       > => {
       return useMutation(getRegisterMutationOptions(options), queryClient);
@@ -136,14 +154,28 @@ export const getLoginUrl = () => {
  * No phone or SMS sign-in. Password only.
  * @summary Sign in with email
  */
-export const login = async ( options?: Parameters<typeof apiFetch>[1]): Promise<loginResponse> => {
+export const login = async (credentialsDto: CredentialsDto, options?: Parameters<typeof apiFetch>[1]): Promise<loginResponse> => {
 
-  return apiFetch<loginResponse>(getLoginUrl(),
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<loginResponse>(getLoginUrl(),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(credentialsDto)
   }
 );}
 
@@ -154,8 +186,8 @@ export const login = async ( options?: Parameters<typeof apiFetch>[1]): Promise<
 export const getLoginMutationKey = () => ['login'] as const;
 
 export const getLoginMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,LoginMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,LoginMutationVariables, TContext> => {
 
 const mutationKey = getLoginMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -167,10 +199,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof login>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof login>>, LoginMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  login(requestOptions)
+          return  login(data,requestOptions)
         }
 
 
@@ -181,19 +213,19 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type LoginMutationResult = NonNullable<Awaited<ReturnType<typeof login>>>
-
+    export type LoginMutationBody = CredentialsDto
     export type LoginMutationError = unknown
-
+    export type LoginMutationVariables = {data: CredentialsDto}
 
     /**
  * @summary Sign in with email
  */
 export const useLogin = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,LoginMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof login>>,
         TError,
-        void,
+        LoginMutationVariables,
         TContext
       > => {
       return useMutation(getLoginMutationOptions(options), queryClient);
@@ -222,14 +254,28 @@ export const getGoogleUrl = () => {
  * Verifies the Google ID token. Apple is a separate endpoint and is required alongside Google.
  * @summary Sign in with Google
  */
-export const google = async ( options?: Parameters<typeof apiFetch>[1]): Promise<googleResponse> => {
+export const google = async (googleTokenDto: GoogleTokenDto, options?: Parameters<typeof apiFetch>[1]): Promise<googleResponse> => {
 
-  return apiFetch<googleResponse>(getGoogleUrl(),
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<googleResponse>(getGoogleUrl(),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(googleTokenDto)
   }
 );}
 
@@ -240,8 +286,8 @@ export const google = async ( options?: Parameters<typeof apiFetch>[1]): Promise
 export const getGoogleMutationKey = () => ['google'] as const;
 
 export const getGoogleMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof google>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof google>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof google>>, TError,GoogleMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof google>>, TError,GoogleMutationVariables, TContext> => {
 
 const mutationKey = getGoogleMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -253,10 +299,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof google>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof google>>, GoogleMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  google(requestOptions)
+          return  google(data,requestOptions)
         }
 
 
@@ -267,19 +313,19 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type GoogleMutationResult = NonNullable<Awaited<ReturnType<typeof google>>>
-
+    export type GoogleMutationBody = GoogleTokenDto
     export type GoogleMutationError = unknown
-
+    export type GoogleMutationVariables = {data: GoogleTokenDto}
 
     /**
  * @summary Sign in with Google
  */
 export const useGoogle = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof google>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof google>>, TError,GoogleMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof google>>,
         TError,
-        void,
+        GoogleMutationVariables,
         TContext
       > => {
       return useMutation(getGoogleMutationOptions(options), queryClient);
@@ -308,14 +354,28 @@ export const getAppleUrl = () => {
  * Verifies the Apple identity token against Apple public keys.
  * @summary Sign in with Apple
  */
-export const apple = async ( options?: Parameters<typeof apiFetch>[1]): Promise<appleResponse> => {
+export const apple = async (appleTokenDto: AppleTokenDto, options?: Parameters<typeof apiFetch>[1]): Promise<appleResponse> => {
 
-  return apiFetch<appleResponse>(getAppleUrl(),
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<appleResponse>(getAppleUrl(),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(appleTokenDto)
   }
 );}
 
@@ -326,8 +386,8 @@ export const apple = async ( options?: Parameters<typeof apiFetch>[1]): Promise<
 export const getAppleMutationKey = () => ['apple'] as const;
 
 export const getAppleMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof apple>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof apple>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof apple>>, TError,AppleMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof apple>>, TError,AppleMutationVariables, TContext> => {
 
 const mutationKey = getAppleMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -339,10 +399,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof apple>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof apple>>, AppleMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  apple(requestOptions)
+          return  apple(data,requestOptions)
         }
 
 
@@ -353,19 +413,19 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type AppleMutationResult = NonNullable<Awaited<ReturnType<typeof apple>>>
-
+    export type AppleMutationBody = AppleTokenDto
     export type AppleMutationError = unknown
-
+    export type AppleMutationVariables = {data: AppleTokenDto}
 
     /**
  * @summary Sign in with Apple
  */
 export const useApple = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof apple>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof apple>>, TError,AppleMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof apple>>,
         TError,
-        void,
+        AppleMutationVariables,
         TContext
       > => {
       return useMutation(getAppleMutationOptions(options), queryClient);
@@ -394,14 +454,28 @@ export const getRefreshUrl = () => {
  * The presented refresh token is hashed, revoked, and replaced.
  * @summary Rotate a refresh token
  */
-export const refresh = async ( options?: Parameters<typeof apiFetch>[1]): Promise<refreshResponse> => {
+export const refresh = async (refreshDto: RefreshDto, options?: Parameters<typeof apiFetch>[1]): Promise<refreshResponse> => {
 
-  return apiFetch<refreshResponse>(getRefreshUrl(),
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<refreshResponse>(getRefreshUrl(),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(refreshDto)
   }
 );}
 
@@ -412,8 +486,8 @@ export const refresh = async ( options?: Parameters<typeof apiFetch>[1]): Promis
 export const getRefreshMutationKey = () => ['refresh'] as const;
 
 export const getRefreshMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refresh>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof refresh>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refresh>>, TError,RefreshMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof refresh>>, TError,RefreshMutationVariables, TContext> => {
 
 const mutationKey = getRefreshMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -425,10 +499,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refresh>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refresh>>, RefreshMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  refresh(requestOptions)
+          return  refresh(data,requestOptions)
         }
 
 
@@ -439,19 +513,19 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type RefreshMutationResult = NonNullable<Awaited<ReturnType<typeof refresh>>>
-
+    export type RefreshMutationBody = RefreshDto
     export type RefreshMutationError = unknown
-
+    export type RefreshMutationVariables = {data: RefreshDto}
 
     /**
  * @summary Rotate a refresh token
  */
 export const useRefresh = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refresh>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refresh>>, TError,RefreshMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof refresh>>,
         TError,
-        void,
+        RefreshMutationVariables,
         TContext
       > => {
       return useMutation(getRefreshMutationOptions(options), queryClient);

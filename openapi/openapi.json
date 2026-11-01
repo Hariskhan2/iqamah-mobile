@@ -170,6 +170,16 @@
         "description": "Stores a scrypt password hash and returns a short-lived access token plus a rotating refresh token.",
         "operationId": "register",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredentialsDto"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "",
@@ -193,6 +203,16 @@
         "description": "No phone or SMS sign-in. Password only.",
         "operationId": "login",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredentialsDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -216,6 +236,16 @@
         "description": "Verifies the Google ID token. Apple is a separate endpoint and is required alongside Google.",
         "operationId": "google",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleTokenDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -239,6 +269,16 @@
         "description": "Verifies the Apple identity token against Apple public keys.",
         "operationId": "apple",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppleTokenDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -262,6 +302,16 @@
         "description": "The presented refresh token is hashed, revoked, and replaced.",
         "operationId": "refresh",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -335,6 +385,16 @@
         "description": "Creates or replaces azan settings for one masjid.",
         "operationId": "save",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookmarkDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -393,6 +453,16 @@
         "description": "Stores an Expo push token for the signed-in user.",
         "operationId": "saveDevice",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceDto"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": ""
@@ -707,6 +777,23 @@
           "jumuahSlots"
         ]
       },
+      "CredentialsDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "ada@example.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "correct horse battery"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
       "AuthTokensDto": {
         "type": "object",
         "properties": {
@@ -724,6 +811,39 @@
           "accessToken",
           "refreshToken",
           "role"
+        ]
+      },
+      "GoogleTokenDto": {
+        "type": "object",
+        "properties": {
+          "idToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "idToken"
+        ]
+      },
+      "AppleTokenDto": {
+        "type": "object",
+        "properties": {
+          "identityToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "identityToken"
+        ]
+      },
+      "RefreshDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "refreshToken"
         ]
       },
       "BookmarkDto": {
@@ -754,6 +874,25 @@
           "reminderMinutes",
           "includeWalk",
           "soundId"
+        ]
+      },
+      "DeviceDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ios",
+              "android"
+            ]
+          }
+        },
+        "required": [
+          "token",
+          "platform"
         ]
       },
       "SyncDto": {
