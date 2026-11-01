@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useNearby } from '@/src/api/generated/masjids/masjids';
+import type { NearbyMasjidDto } from '@/src/api/generated/model';
 import { readDeviceLocation } from '@/src/location/device-location';
 import { searchPlaces, type GeocodeHit } from '@/src/location/nominatim';
 import { usePlaceStore } from '@/src/location/place-store';
+import { NearbyMap } from '@/src/nearby/NearbyMap';
+import { RadiusChips } from '@/src/nearby/RadiusChips';
 import { colors, fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { AppText } from '@/src/shared/ui/AppText';
 
@@ -14,6 +18,13 @@ export default function NearbyScreen() {
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<GeocodeHit[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
+  const [radiusM, setRadiusM] = useState(1000);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const nearby = useNearby(
+    { lat: place?.lat ?? 0, lng: place?.lng ?? 0, radiusM },
+    { query: { enabled: place !== null } },
+  );
+  const masjids = readMasjids(nearby.data);
 
   async function useLocation() {
     setNotice(null);
@@ -61,6 +72,17 @@ export default function NearbyScreen() {
       ) : (
         <AppText style={styles.body}>{t('nearby.placeholder')}</AppText>
       )}
+      <RadiusChips value={radiusM} onChange={setRadiusM} />
+      {place ? (
+        <View style={styles.map}>
+          <NearbyMap
+            center={place}
+            masjids={masjids}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
+        </View>
+      ) : null}
       {hits.map((hit) => (
         <Pressable
           key={`${hit.lat},${hit.lng}`}
@@ -76,6 +98,12 @@ export default function NearbyScreen() {
       ))}
     </View>
   );
+}
+
+function readMasjids(value: unknown): NearbyMasjidDto[] {
+  if (!value || typeof value !== 'object') return [];
+  const record = value as { masjids?: NearbyMasjidDto[]; data?: { masjids?: NearbyMasjidDto[] } };
+  return record.masjids ?? record.data?.masjids ?? [];
 }
 
 const styles = StyleSheet.create({
@@ -101,6 +129,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.jakarta,
     fontSize: 16,
   },
+  map: { flex: 1, marginTop: 12, borderRadius: 16, overflow: 'hidden' },
   hit: {
     minHeight: touchTarget,
     justifyContent: 'center',
