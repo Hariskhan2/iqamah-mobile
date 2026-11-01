@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NearbyMasjidDto } from '@/src/api/generated/model';
+import { formatClock, formatDistance } from '@/src/settings/format';
+import { usePrefsStore } from '@/src/settings/prefs';
 import { colors, touchTarget } from '@/src/shared/theme/tokens';
 import { AppText } from '@/src/shared/ui/AppText';
 import { TrustBadge } from './TrustBadge';
@@ -14,6 +16,8 @@ type Props = {
 
 export function MasjidCard({ masjid, selected, onPress }: Props) {
   const { t } = useTranslation();
+  const unit = usePrefsStore((state) => state.unit);
+  const clock = usePrefsStore((state) => state.clock);
   const trust = masjid.nextJamaat?.trustLevel ?? 'approximate';
   return (
     <Pressable
@@ -30,12 +34,13 @@ export function MasjidCard({ masjid, selected, onPress }: Props) {
       <AppText variant="title">{masjid.name}</AppText>
       <View style={styles.row}>
         <AppText numeric style={styles.muted}>
-          {Math.round(masjid.distanceM)} m · {masjid.walkMinutes} {t('card.walk')}
+          {formatDistance(masjid.distanceM, unit)} · {masjid.walkMinutes} {t('card.walk')}
         </AppText>
       </View>
       {masjid.nextJamaat ? (
         <AppText numeric>
-          {t('card.next')} {masjid.nextJamaat.prayer} {masjid.nextJamaat.jamaatTime}
+          {t('card.next')} {masjid.nextJamaat.prayer}{' '}
+          {masjid.nextJamaat.jamaatTime ? formatClock(masjid.nextJamaat.jamaatTime, clock) : ''}
         </AppText>
       ) : null}
       <TrustBadge level={trust} />

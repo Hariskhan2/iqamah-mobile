@@ -1,4 +1,5 @@
-import { CalculationMethod, Coordinates, HighLatitudeRule, Madhab, PrayerTimes } from 'adhan';
+import { CalculationMethod, Coordinates, HighLatitudeRule, Madhab, PrayerTimes, type CalculationParameters } from 'adhan';
+import type { Adjustments, MethodId } from '@/src/settings/prefs';
 
 const OFFSET: Record<string, number | null> = {
   fajr: 20,
@@ -15,16 +16,14 @@ export function deviceApproximate(input: {
   iso2: string;
   timeZone: string;
   date?: Date;
+  method?: MethodId | null;
+  asr?: 'standard' | 'hanafi' | null;
+  highLat?: 'middle_of_night' | 'seventh' | 'twilight_angle' | null;
+  adjustments?: Adjustments;
 }): { prayer: string; azanTime: string; jamaatTime: string | null; trustLevel: 'approximate' }[] {
-  const params =
-    input.iso2 === 'PK'
-      ? CalculationMethod.Karachi()
-      : input.iso2 === 'ID'
-        ? CalculationMethod.Singapore()
-        : CalculationMethod.MoonsightingCommittee();
-  params.madhab = input.iso2 === 'PK' ? Madhab.Hanafi : Madhab.Shafi;
-  params.highLatitudeRule =
-    input.iso2 === 'GB' ? HighLatitudeRule.SeventhOfTheNight : HighLatitudeRule.MiddleOfTheNight;
+  const params = parameters(input.iso2, input.method);
+  params.madhab = (input.asr ?? (input.iso2 === 'PK' ? 'hanafi' : 'standard')) === 'hanafi' ? Madhab.Hanafi : Madhab.Shafi;
+  params.highLatitudeRule = highLat(input.highLat ?? (input.iso2 === 'GB' ? 'seventh' : 'middle_of_night'));
   const times = new PrayerTimes(new Coordinates(input.lat, input.lng), input.date ?? new Date(), params);
   const zone = input.timeZone || 'UTC';
   const clocks = {
@@ -36,14 +35,33 @@ export function deviceApproximate(input: {
     isha: clock(times.isha, zone),
   };
   return Object.entries(clocks).map(([prayer, azanTime]) => {
+    const adjust = input.adjustments?.[prayer as keyof Adjustments] ?? 0;
+    const adjusted = addMinutes(azanTime, adjust);
     const offset = OFFSET[prayer];
     return {
       prayer,
-      azanTime,
-      jamaatTime: offset == null ? null : addMinutes(azanTime, offset),
+      azanTime: adjusted,
+      jamaatTime: offset == null ? null : addMinutes(adjusted, offset),
       trustLevel: 'approximate' as const,
     };
   });
+}
+
+function parameters(iso2: string, method?: MethodId | null): CalculationParameters {
+  const chosen = method ?? (iso2 === 'PK' ? 'karachi' : iso2 === 'ID' ? 'singapore' : 'moonsighting');
+  if (chosen === 'singapore') return CalculationMethod.Singapore();
+  if (chosen === 'moonsighting') return CalculationMethod.MoonsightingCommittee();
+  if (chosen === 'mwl') return CalculationMethod.MuslimWorldLeague();
+  if (chosen === 'isna') return CalculationMethod.NorthAmerica();
+  if (chosen === 'egyptian') return CalculationMethod.Egyptian();
+  if (chosen === 'umm_al_qura') return CalculationMethod.UmmAlQura();
+  return CalculationMethod.Karachi();
+}
+
+function highLat(rule: 'middle_of_night' | 'seventh' | 'twilight_angle') {
+  if (rule === 'seventh') return HighLatitudeRule.SeventhOfTheNight;
+  if (rule === 'twilight_angle') return HighLatitudeRule.TwilightAngle;
+  return HighLatitudeRule.MiddleOfTheNight;
 }
 
 function clock(date: Date, timeZone: string): string {

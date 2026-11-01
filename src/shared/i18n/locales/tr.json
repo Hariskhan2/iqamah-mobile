@@ -20,7 +20,16 @@
   },
   "settings": {
     "language": "Dil",
-    "restart": "Sağdan sola düzen uygulama yeniden yüklendikten sonra uygulanır."
+    "restart": "Sağdan sola düzen uygulama yeniden yüklendikten sonra uygulanır.",
+    "units": "Birim",
+    "clock": "Saat",
+    "method": "Hesap",
+    "asr": "İkindi",
+    "highLat": "Yüksek enlem",
+    "digits": "Rakamlar",
+    "hijri": "Hicri fark",
+    "adjustments": "Dakika ayarı",
+    "preview": "Yaklaşık önizleme"
   },
   "card": {
     "walk": "dk yürüyüş",

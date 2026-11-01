@@ -6,6 +6,8 @@ import type { MasjidDetailDto } from '@/src/api/generated/model';
 import { deviceApproximate } from '@/src/masjid/approximate';
 import { minutesUntilNext } from '@/src/masjid/countdown';
 import { TrustBadge } from '@/src/nearby/TrustBadge';
+import { formatClock } from '@/src/settings/format';
+import { usePrefsStore } from '@/src/settings/prefs';
 import { colors, touchTarget } from '@/src/shared/theme/tokens';
 import { AppText } from '@/src/shared/ui/AppText';
 
@@ -16,10 +18,11 @@ export default function MasjidDetailScreen() {
   const params = useLocalSearchParams<{ id: string; lat?: string; lng?: string }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const query = useFindOne(id);
+  const prefs = usePrefsStore();
   const detail = readDetail(query.data);
   const lat = Number(Array.isArray(params.lat) ? params.lat[0] : params.lat);
   const lng = Number(Array.isArray(params.lng) ? params.lng[0] : params.lng);
-  const rows = withDeviceFallback(readTimes(detail), detail, lat, lng);
+  const rows = withDeviceFallback(readTimes(detail), detail, lat, lng, prefs);
   const remaining = detail ? minutesUntilNext(detail.timezone, rows) : null;
 
   return (
@@ -34,8 +37,8 @@ export default function MasjidDetailScreen() {
         <View key={row.prayer} style={styles.row}>
           <AppText>{row.prayer}</AppText>
           <AppText numeric>
-            {row.azanTime}
-            {row.jamaatTime ? `  ${row.jamaatTime}` : ''}
+            {formatClock(row.azanTime, prefs.clock)}
+            {row.jamaatTime ? `  ${formatClock(row.jamaatTime, prefs.clock)}` : ''}
           </AppText>
           {row.trustLevel === 'approximate' ? (
             <AppText style={styles.approx}>{t('detail.approximate')}</AppText>
@@ -66,16 +69,27 @@ function readDetail(value: unknown): MasjidDetailDto | null {
   return record.data ?? null;
 }
 
-function withDeviceFallback(rows: TimeRow[], detail: MasjidDetailDto | null, lat: number, lng: number): TimeRow[] {
+function withDeviceFallback(
+  rows: TimeRow[],
+  detail: MasjidDetailDto | null,
+  lat: number,
+  lng: number,
+  prefs: { method: Parameters<typeof deviceApproximate>[0]['method']; asr: Parameters<typeof deviceApproximate>[0]['asr']; highLat: Parameters<typeof deviceApproximate>[0]['highLat']; adjustments: Parameters<typeof deviceApproximate>[0]['adjustments'] },
+): TimeRow[] {
   if (!detail || !Number.isFinite(lat) || !Number.isFinite(lng)) return rows;
-  const present = new Set(rows.map((row) => row.prayer));
-  const missing = deviceApproximate({
+  const kept = rows.filter((row) => row.trustLevel !== 'approximate');
+  const present = new Set(kept.map((row) => row.prayer));
+  const calculated = deviceApproximate({
     lat,
     lng,
     iso2: detail.countryIso2,
     timeZone: detail.timezone,
+    method: prefs.method,
+    asr: prefs.asr,
+    highLat: prefs.highLat,
+    adjustments: prefs.adjustments,
   }).filter((row) => !present.has(row.prayer));
-  return [...rows, ...missing];
+  return [...kept, ...calculated];
 }
 
 function readTimes(detail: MasjidDetailDto | null): TimeRow[] {

@@ -20,7 +20,16 @@
   },
   "settings": {
     "language": "Bahasa",
-    "restart": "Tata letak kanan-ke-kiri berlaku setelah aplikasi dimuat ulang."
+    "restart": "Tata letak kanan-ke-kiri berlaku setelah aplikasi dimuat ulang.",
+    "units": "Satuan",
+    "clock": "Jam",
+    "method": "Metode",
+    "asr": "Asar",
+    "highLat": "Lintang tinggi",
+    "digits": "Angka",
+    "hijri": "Offset Hijriah",
+    "adjustments": "Penyesuaian menit",
+    "preview": "Pratinjau perkiraan"
   },
   "card": {
     "walk": "menit jalan",
