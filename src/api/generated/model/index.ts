@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './createdMasjidDto';
 export * from './healthResponse';
 export * from './masjidDetailDto';
 export * from './masjidDetailDtoFacilities';

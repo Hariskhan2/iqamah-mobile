@@ -30,6 +30,14 @@
         "operationId": "nearby",
         "parameters": [
           {
+            "name": "x-device-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "radiusM",
             "required": false,
             "in": "query",
@@ -75,11 +83,51 @@
         ]
       }
     },
+    "/v1/masjids": {
+      "post": {
+        "description": "The submitter must be within 250 m. The masjid stays pending and is listed only for that device.",
+        "operationId": "create",
+        "parameters": [
+          {
+            "name": "x-device-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedMasjidDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Submit a masjid",
+        "tags": [
+          "masjids"
+        ]
+      }
+    },
     "/v1/masjids/{id}": {
       "get": {
         "description": "Times are the masjid local clock, not UTC. Trust is included on every row.",
         "operationId": "findOne",
         "parameters": [
+          {
+            "name": "x-device-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "id",
             "required": true,
@@ -270,6 +318,21 @@
           "center",
           "truncated",
           "masjids"
+        ]
+      },
+      "CreatedMasjidDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
         ]
       },
       "MasjidDetailDto": {

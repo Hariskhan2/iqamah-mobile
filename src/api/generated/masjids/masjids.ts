@@ -6,21 +6,26 @@
  * OpenAPI spec version: 0.1.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
+  CreatedMasjidDto,
   MasjidDetailDto,
   NearbyParams,
   NearbyResponseDto
@@ -168,7 +173,93 @@ export function useNearby<TData = Awaited<ReturnType<typeof nearby>>, TError = u
 
 
 
-export type findOneResponse200 = {
+export type createResponse201 = {
+  data: CreatedMasjidDto
+  status: 201
+}
+
+export type createResponseSuccess = (createResponse201) & {
+  headers: Headers;
+};
+;
+
+export type createResponse = (createResponseSuccess)
+
+export const getCreateUrl = () => {
+
+
+
+
+  return `/v1/masjids`
+}
+
+/**
+ * The submitter must be within 250 m. The masjid stays pending and is listed only for that device.
+ * @summary Submit a masjid
+ */
+export const create = async ( options?: Parameters<typeof apiFetch>[1]): Promise<createResponse> => {
+
+  return apiFetch<createResponse>(getCreateUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCreateMutationKey = () => ['create'] as const;
+
+export const getCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof create>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof create>>, TError,void, TContext> => {
+
+const mutationKey = getCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof create>>, void> = () => {
+
+
+          return  create(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMutationResult = NonNullable<Awaited<ReturnType<typeof create>>>
+
+    export type CreateMutationError = unknown
+
+
+    /**
+ * @summary Submit a masjid
+ */
+export const useCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof create>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof create>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCreateMutationOptions(options), queryClient);
+    }
+    export type findOneResponse200 = {
   data: MasjidDetailDto
   status: 200
 }
