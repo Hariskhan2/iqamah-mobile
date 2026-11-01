@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './authTokensDto';
+export * from './bookmarkDto';
 export * from './createdMasjidDto';
 export * from './createMasjidDto';
 export * from './healthResponse';
@@ -19,3 +21,6 @@ export * from './nearbyMasjidDto';
 export * from './nearbyParams';
 export * from './nearbyResponseDto';
 export * from './nextJamaatDto';
+export * from './syncDto';
+export * from './syncDtoTimesItem';
+export * from './syncParams';

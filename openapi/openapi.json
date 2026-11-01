@@ -164,6 +164,287 @@
           "masjids"
         ]
       }
+    },
+    "/v1/auth/register": {
+      "post": {
+        "description": "Stores a scrypt password hash and returns a short-lived access token plus a rotating refresh token.",
+        "operationId": "register",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokensDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create an email account",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "description": "No phone or SMS sign-in. Password only.",
+        "operationId": "login",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokensDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign in with email",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/google": {
+      "post": {
+        "description": "Verifies the Google ID token. Apple is a separate endpoint and is required alongside Google.",
+        "operationId": "google",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokensDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign in with Google",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/apple": {
+      "post": {
+        "description": "Verifies the Apple identity token against Apple public keys.",
+        "operationId": "apple",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokensDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign in with Apple",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/refresh": {
+      "post": {
+        "description": "The presented refresh token is hashed, revoked, and replaced.",
+        "operationId": "refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokensDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Rotate a refresh token",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/me": {
+      "delete": {
+        "description": "Deletes the user row and cascaded sessions. Store privacy copy points here.",
+        "operationId": "remove",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete the signed-in account",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/bookmarks": {
+      "get": {
+        "description": "Returns the signed-in user bookmarks.",
+        "operationId": "list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookmarkDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List saved masjids",
+        "tags": [
+          "bookmarks"
+        ]
+      },
+      "put": {
+        "description": "Creates or replaces azan settings for one masjid.",
+        "operationId": "save",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookmarkDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save a bookmark",
+        "tags": [
+          "bookmarks"
+        ]
+      }
+    },
+    "/v1/bookmarks/{masjidId}": {
+      "delete": {
+        "description": "Deletes one saved masjid for the signed-in user.",
+        "operationId": "removeBookmark",
+        "parameters": [
+          {
+            "name": "masjidId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a bookmark",
+        "tags": [
+          "bookmarks"
+        ]
+      }
+    },
+    "/v1/devices": {
+      "post": {
+        "description": "Stores an Expo push token for the signed-in user.",
+        "operationId": "saveDevice",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register a push device",
+        "tags": [
+          "bookmarks"
+        ]
+      }
+    },
+    "/v1/sync": {
+      "get": {
+        "description": "Bookmarks plus prayer rows changed since the given timestamp.",
+        "operationId": "sync",
+        "parameters": [
+          {
+            "name": "since",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delta sync",
+        "tags": [
+          "bookmarks"
+        ]
+      }
     }
   },
   "info": {
@@ -424,6 +705,76 @@
           "names",
           "times",
           "jumuahSlots"
+        ]
+      },
+      "AuthTokensDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "role"
+        ]
+      },
+      "BookmarkDto": {
+        "type": "object",
+        "properties": {
+          "masjidId": {
+            "type": "string"
+          },
+          "azanEnabled": {
+            "type": "boolean"
+          },
+          "reminderMinutes": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "includeWalk": {
+            "type": "boolean"
+          },
+          "soundId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "masjidId",
+          "azanEnabled",
+          "reminderMinutes",
+          "includeWalk",
+          "soundId"
+        ]
+      },
+      "SyncDto": {
+        "type": "object",
+        "properties": {
+          "bookmarks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookmarkDto"
+            }
+          },
+          "times": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "bookmarks",
+          "times"
         ]
       }
     }
