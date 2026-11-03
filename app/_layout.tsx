@@ -11,6 +11,8 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
+import { readSession } from '@/src/saved/cache';
+import { useSession } from '@/src/auth/session';
 import '@/src/shared/i18n';
 import { useLocaleStore } from '@/src/shared/i18n/locale-store';
 import { colors } from '@/src/shared/theme/tokens';
@@ -40,6 +42,12 @@ export default function RootLayout() {
       SplashScreen.hideAsync();
     }
   }, [loaded]);
+
+  useEffect(() => {
+    void readSession().then((session) => {
+      if (session) useSession.setState({ session });
+    });
+  }, []);
 
   if (!loaded) return null;
 

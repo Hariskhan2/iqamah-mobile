@@ -17,7 +17,11 @@
     "name": "Nama masjid"
   },
   "saved": {
-    "placeholder": "Masjid tersimpan akan muncul di sini."
+    "placeholder": "Masjid tersimpan akan muncul di sini.",
+    "azan": "Azan",
+    "reminders": "Menit pengingat",
+    "walk": "Sertakan waktu jalan",
+    "stale": "Waktu tersimpan lebih dari sehari."
   },
   "qibla": {
     "placeholder": "Kompas menyusul di fase berikutnya."

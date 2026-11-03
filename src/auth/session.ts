@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { writeSession } from '@/src/saved/cache';
 
 export type Session = {
   accessToken: string;
@@ -14,8 +15,14 @@ type SessionState = {
 
 export const useSession = create<SessionState>((set) => ({
   session: null,
-  setSession: (session) => set({ session }),
-  clear: () => set({ session: null }),
+  setSession: (session) => {
+    set({ session });
+    void writeSession(session);
+  },
+  clear: () => {
+    set({ session: null });
+    void writeSession(null);
+  },
 }));
 
 export function readTokens(value: unknown): Session {

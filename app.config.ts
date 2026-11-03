@@ -35,6 +35,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-router',
     'expo-dev-client',
     'expo-localization',
+    'expo-sqlite',
     [
       'expo-location',
       {

@@ -17,7 +17,11 @@
     "name": "Cami adı"
   },
   "saved": {
-    "placeholder": "Kayıtlı camiler burada görünecek."
+    "placeholder": "Kayıtlı camiler burada görünecek.",
+    "azan": "Ezan",
+    "reminders": "Hatırlatma dakikası",
+    "walk": "Yürüyüş süresini ekle",
+    "stale": "Kayıtlı vakitler bir günden eski."
   },
   "qibla": {
     "placeholder": "Pusula sonraki aşamada gelecek."

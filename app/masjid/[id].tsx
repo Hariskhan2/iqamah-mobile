@@ -3,6 +3,8 @@ import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useFindOne } from '@/src/api/generated/masjids/masjids';
 import type { MasjidDetailDto } from '@/src/api/generated/model';
+import { save } from '@/src/api/generated/bookmarks/bookmarks';
+import { useSession } from '@/src/auth/session';
 import { deviceApproximate } from '@/src/masjid/approximate';
 import { minutesUntilNext } from '@/src/masjid/countdown';
 import { TrustBadge } from '@/src/nearby/TrustBadge';
@@ -18,6 +20,7 @@ export default function MasjidDetailScreen() {
   const params = useLocalSearchParams<{ id: string; lat?: string; lng?: string }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const query = useFindOne(id);
+  const session = useSession((state) => state.session);
   const prefs = usePrefsStore();
   const detail = readDetail(query.data);
   const lat = Number(Array.isArray(params.lat) ? params.lat[0] : params.lat);
@@ -55,7 +58,15 @@ export default function MasjidDetailScreen() {
       >
         <AppText style={styles.buttonLabel}>{t('detail.directions')}</AppText>
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityState={{ disabled: true }} style={styles.bookmark}>
+      <Pressable
+        accessibilityRole="button"
+        disabled={!session || !id}
+        onPress={() => {
+          if (!id) return;
+          void save({ masjidId: id, azanEnabled: false, reminderMinutes: [], includeWalk: false, soundId: 'default' });
+        }}
+        style={[styles.bookmark, !session && styles.bookmarkDisabled]}
+      >
         <AppText>{t('detail.bookmark')}</AppText>
       </Pressable>
     </ScrollView>
@@ -124,6 +135,8 @@ const styles = StyleSheet.create({
     minHeight: touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
-    opacity: 0.45,
+    backgroundColor: colors.white,
+    borderRadius: 12,
   },
+  bookmarkDisabled: { opacity: 0.45 },
 });

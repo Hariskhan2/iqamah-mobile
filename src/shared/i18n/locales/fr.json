@@ -17,7 +17,11 @@
     "name": "Nom de la mosquée"
   },
   "saved": {
-    "placeholder": "Les mosquées enregistrées apparaîtront ici."
+    "placeholder": "Les mosquées enregistrées apparaîtront ici.",
+    "azan": "Azan",
+    "reminders": "Minutes de rappel",
+    "walk": "Inclure la marche",
+    "stale": "Les horaires enregistrés ont plus d’un jour."
   },
   "qibla": {
     "placeholder": "La boussole arrivera dans une phase ultérieure."
