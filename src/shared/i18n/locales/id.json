@@ -89,6 +89,11 @@
     "parking": "Parkir",
     "saveFacilities": "Simpan fasilitas"
   },
+  "modes": {
+    "local": "Waktu lokal",
+    "ramadan": "Ramadan",
+    "eid": "Idulfitri"
+  },
   "auth": {
     "email": "Email",
     "password": "Kata sandi",

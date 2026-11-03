@@ -89,6 +89,11 @@
     "parking": "Parking",
     "saveFacilities": "Enregistrer les équipements"
   },
+  "modes": {
+    "local": "Heure locale",
+    "ramadan": "Ramadan",
+    "eid": "Aïd"
+  },
   "auth": {
     "email": "E-mail",
     "password": "Mot de passe",

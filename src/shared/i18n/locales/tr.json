@@ -89,6 +89,11 @@
     "parking": "Otopark",
     "saveFacilities": "İmkanları kaydet"
   },
+  "modes": {
+    "local": "Yerel saat",
+    "ramadan": "Ramazan",
+    "eid": "Bayram"
+  },
   "auth": {
     "email": "E-posta",
     "password": "Parola",

@@ -11,6 +11,7 @@ import { deviceId } from '@/src/nearby/device-id';
 import { MasjidSheet } from '@/src/nearby/MasjidSheet';
 import { NearbyMap } from '@/src/nearby/NearbyMap';
 import { RadiusChips } from '@/src/nearby/RadiusChips';
+import { deviceTimeZone } from '@/src/modes/local-time';
 import { colors, fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { AppText } from '@/src/shared/ui/AppText';
 
@@ -31,6 +32,8 @@ export default function NearbyScreen() {
     },
   );
   const masjids = readMasjids(nearby.data);
+  const deviceZone = deviceTimeZone();
+  const traveling = masjids.some((masjid) => masjid.nextJamaat && masjid.nextJamaat.timezone !== deviceZone);
 
   async function useLocation() {
     setNotice(null);
@@ -71,6 +74,7 @@ export default function NearbyScreen() {
         style={styles.input}
       />
       {notice ? <AppText style={styles.body}>{notice}</AppText> : null}
+      {traveling ? <AppText style={styles.banner}>{t('modes.local')}</AppText> : null}
       {place ? (
         <AppText numeric style={styles.body}>
           {place.label}
@@ -118,6 +122,15 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.sand, padding: 20, paddingTop: 64 },
   title: { color: colors.ink, marginBottom: 12 },
   body: { color: colors.muted, marginTop: 12 },
+  banner: {
+    minHeight: touchTarget,
+    marginTop: 12,
+    backgroundColor: colors.alertBg,
+    color: colors.alertText,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    overflow: 'hidden',
+  },
   button: {
     minHeight: touchTarget,
     backgroundColor: colors.primary,

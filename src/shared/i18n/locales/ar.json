@@ -89,6 +89,11 @@
     "parking": "موقف",
     "saveFacilities": "احفظ المرافق"
   },
+  "modes": {
+    "local": "بالتوقيت المحلي",
+    "ramadan": "رمضان",
+    "eid": "العيد"
+  },
   "auth": {
     "email": "البريد",
     "password": "كلمة السر",

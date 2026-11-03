@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NearbyMasjidDto } from '@/src/api/generated/model';
+import { clockInZone, deviceTimeZone } from '@/src/modes/local-time';
 import { formatClock, formatDistance } from '@/src/settings/format';
 import { usePrefsStore } from '@/src/settings/prefs';
 import { colors, touchTarget } from '@/src/shared/theme/tokens';
@@ -19,6 +20,10 @@ export function MasjidCard({ masjid, selected, onPress }: Props) {
   const unit = usePrefsStore((state) => state.unit);
   const clock = usePrefsStore((state) => state.clock);
   const trust = masjid.nextJamaat?.trustLevel ?? 'approximate';
+  const zone = masjid.nextJamaat?.timezone;
+  const deviceZone = deviceTimeZone();
+  const jamaat = masjid.nextJamaat?.jamaatTime;
+  const shown = jamaat && zone && zone !== deviceZone ? clockInZone(jamaat, zone, deviceZone) : jamaat;
   return (
     <Pressable
       accessibilityRole="button"
@@ -40,7 +45,7 @@ export function MasjidCard({ masjid, selected, onPress }: Props) {
       {masjid.nextJamaat ? (
         <AppText numeric>
           {t('card.next')} {masjid.nextJamaat.prayer}{' '}
-          {masjid.nextJamaat.jamaatTime ? formatClock(masjid.nextJamaat.jamaatTime, clock) : ''}
+          {shown ? formatClock(shown, clock) : ''}
         </AppText>
       ) : null}
       <TrustBadge level={trust} />

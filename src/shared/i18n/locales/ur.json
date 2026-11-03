@@ -89,6 +89,11 @@
     "parking": "پارکنگ",
     "saveFacilities": "سہولیات محفوظ کریں"
   },
+  "modes": {
+    "local": "مقامی وقت",
+    "ramadan": "رمضان",
+    "eid": "عید"
+  },
   "auth": {
     "email": "ای میل",
     "password": "پاس ورڈ",

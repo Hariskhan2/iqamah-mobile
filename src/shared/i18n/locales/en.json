@@ -89,6 +89,11 @@
     "parking": "Parking",
     "saveFacilities": "Save facilities"
   },
+  "modes": {
+    "local": "Using local time",
+    "ramadan": "Ramadan",
+    "eid": "Eid"
+  },
   "auth": {
     "email": "Email",
     "password": "Password",

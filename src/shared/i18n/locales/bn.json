@@ -89,6 +89,11 @@
     "parking": "পার্কিং",
     "saveFacilities": "সুবিধা সংরক্ষণ"
   },
+  "modes": {
+    "local": "স্থানীয় সময়",
+    "ramadan": "রমজান",
+    "eid": "ঈদ"
+  },
   "auth": {
     "email": "ইমেইল",
     "password": "পাসওয়ার্ড",

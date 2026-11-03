@@ -9,6 +9,7 @@ import { ImamTools } from '@/src/masjid/ImamTools';
 import { SuggestCorrection } from '@/src/masjid/SuggestCorrection';
 import { deviceApproximate } from '@/src/masjid/approximate';
 import { minutesUntilNext } from '@/src/masjid/countdown';
+import { clockInZone, deviceTimeZone } from '@/src/modes/local-time';
 import { TrustBadge } from '@/src/nearby/TrustBadge';
 import { formatClock } from '@/src/settings/format';
 import { usePrefsStore } from '@/src/settings/prefs';
@@ -28,17 +29,26 @@ export default function MasjidDetailScreen() {
   const lat = Number(Array.isArray(params.lat) ? params.lat[0] : params.lat);
   const lng = Number(Array.isArray(params.lng) ? params.lng[0] : params.lng);
   const rows = withDeviceFallback(readTimes(detail), detail, lat, lng, prefs);
+  const deviceZone = deviceTimeZone();
+  const traveling = Boolean(detail && detail.timezone !== deviceZone);
+  const shown = detail && traveling ? rows.map((row) => shiftRow(row, detail.timezone, deviceZone)) : rows;
+  const special = readSpecial(detail).map((row) =>
+    detail && traveling ? { ...row, jamaatTime: row.jamaatTime ? clockInZone(row.jamaatTime, detail.timezone, deviceZone) : null } : row,
+  );
   const remaining = detail ? minutesUntilNext(detail.timezone, rows) : null;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: String(detail?.names[0]?.name ?? t('tabs.nearby')) }} />
+      {traveling ? <AppText style={styles.banner}>{t('modes.local')}</AppText> : null}
+      {special.some((row) => row.scheduleKind === 'ramadan') ? <AppText style={styles.banner}>{t('modes.ramadan')}</AppText> : null}
+      {special.some((row) => row.scheduleKind === 'eid') ? <AppText style={styles.banner}>{t('modes.eid')}</AppText> : null}
       {remaining !== null ? (
         <AppText numeric variant="title">
           {remaining} {t('detail.countdown')}
         </AppText>
       ) : null}
-      {rows.map((row) => (
+      {shown.map((row) => (
         <View key={row.prayer} style={styles.row}>
           <AppText>{row.prayer}</AppText>
           <AppText numeric>
@@ -50,6 +60,13 @@ export default function MasjidDetailScreen() {
           ) : (
             <TrustBadge level={row.trustLevel} />
           )}
+        </View>
+      ))}
+      {special.map((row) => (
+        <View key={`${row.scheduleKind}-${row.prayer}-${row.slotIndex}`} style={styles.row}>
+          <AppText>{row.prayer}</AppText>
+          <AppText numeric>{row.jamaatTime ? formatClock(row.jamaatTime, prefs.clock) : ''}</AppText>
+          <TrustBadge level="masjid_verified" />
         </View>
       ))}
       <Pressable
@@ -91,6 +108,29 @@ function FacilityChips({ facilities }: { facilities: Record<string, unknown> }) 
       ))}
     </View>
   );
+}
+
+function shiftRow(row: TimeRow, sourceZone: string, targetZone: string): TimeRow {
+  return {
+    ...row,
+    azanTime: clockInZone(row.azanTime, sourceZone, targetZone),
+    jamaatTime: row.jamaatTime ? clockInZone(row.jamaatTime, sourceZone, targetZone) : null,
+  };
+}
+
+function readSpecial(detail: MasjidDetailDto | null): { prayer: string; jamaatTime: string | null; scheduleKind: string; slotIndex: number }[] {
+  if (!detail?.specialTimes) return [];
+  return detail.specialTimes.flatMap((row) => {
+    const prayer = String(row.prayer ?? '');
+    const scheduleKind = String(row.scheduleKind ?? '');
+    if (!prayer || !scheduleKind) return [];
+    return [{
+      prayer,
+      jamaatTime: row.jamaatTime ? String(row.jamaatTime) : null,
+      scheduleKind,
+      slotIndex: Number(row.slotIndex ?? 0),
+    }];
+  });
 }
 
 function readDetail(value: unknown): MasjidDetailDto | null {
@@ -143,6 +183,15 @@ const styles = StyleSheet.create({
   content: { padding: 20, gap: 12 },
   row: { minHeight: touchTarget, justifyContent: 'center', gap: 4 },
   approx: { color: colors.alertText },
+  banner: {
+    minHeight: touchTarget,
+    textAlignVertical: 'center',
+    backgroundColor: colors.alertBg,
+    color: colors.alertText,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    overflow: 'hidden',
+  },
   button: {
     minHeight: touchTarget,
     backgroundColor: colors.primary,
