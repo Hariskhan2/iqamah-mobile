@@ -6,6 +6,7 @@ import type { BookmarkDto } from '@/src/api/generated/model';
 import { SignInForm } from '@/src/auth/SignInForm';
 import { useSession } from '@/src/auth/session';
 import { isStale, readBookmarks, readSyncedAt, writeBookmarks, writePrayerCache } from '@/src/saved/cache';
+import { rescheduleSavedAlerts } from '@/src/notifications/schedule';
 import { AzanCard } from '@/src/saved/AzanCard';
 import { colors, touchTarget } from '@/src/shared/theme/tokens';
 import { AppText } from '@/src/shared/ui/AppText';
@@ -31,6 +32,7 @@ export default function SavedScreen() {
         setStale(false);
         await writeBookmarks(body.bookmarks);
         await writePrayerCache(body.times);
+        await rescheduleSavedAlerts();
       })
       .catch(async () => {
         const syncedAt = await readSyncedAt();
@@ -43,6 +45,7 @@ export default function SavedScreen() {
     const updated = rows.map((row) => (row.masjidId === saved.masjidId ? saved : row));
     setRows(updated);
     await writeBookmarks(updated);
+    await rescheduleSavedAlerts();
   }
 
   return (

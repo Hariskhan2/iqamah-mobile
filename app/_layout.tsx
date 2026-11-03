@@ -8,9 +8,10 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
+import { rescheduleSavedAlerts } from '@/src/notifications/schedule';
 import { readSession } from '@/src/saved/cache';
 import { useSession } from '@/src/auth/session';
 import '@/src/shared/i18n';
@@ -47,6 +48,10 @@ export default function RootLayout() {
     void readSession().then((session) => {
       if (session) useSession.setState({ session });
     });
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void rescheduleSavedAlerts();
+    });
+    return () => subscription.remove();
   }, []);
 
   if (!loaded) return null;

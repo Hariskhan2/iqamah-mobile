@@ -64,5 +64,8 @@
     "google": "Google ile devam",
     "apple": "Apple ile devam",
     "out": "Çıkış"
+  },
+  "notifications": {
+    "oem": "Bazı Android telefonlarda yeniden başlatmadan sonra ezan için tam alarm ve otomatik başlatmaya izin verin."
   }
 }

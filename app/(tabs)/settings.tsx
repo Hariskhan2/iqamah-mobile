@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { deviceApproximate } from '@/src/masjid/approximate';
 import { usePlaceStore } from '@/src/location/place-store';
@@ -98,6 +98,7 @@ export default function SettingsScreen() {
         </Pressable>
         <AppText>{hijriLabel(prefs.hijriOffset)}</AppText>
       </View>
+      {Platform.OS === 'android' ? <AppText style={styles.note}>{t('notifications.oem')}</AppText> : null}
       <AppText style={styles.label}>{t('settings.preview')}</AppText>
       <AppText numeric>
         {preview ? `${formatClock(preview.azanTime, prefs.clock)} · ${t('detail.approximate')}` : ''}

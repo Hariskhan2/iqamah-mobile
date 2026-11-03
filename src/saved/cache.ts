@@ -100,6 +100,16 @@ export async function readSession(): Promise<Session | null> {
   return JSON.parse(row.value) as Session;
 }
 
+export async function readPrayerCache(): Promise<
+  { masjidId: string; prayer: string; jamaatTime: string | null }[]
+> {
+  const db = await database();
+  const rows = await db.getAllAsync<{ masjid_id: string; prayer: string; jamaat_time: string | null }>(
+    'SELECT masjid_id, prayer, jamaat_time FROM prayer_cache',
+  );
+  return rows.map((row) => ({ masjidId: row.masjid_id, prayer: row.prayer, jamaatTime: row.jamaat_time }));
+}
+
 export async function writePrayerCache(
   rows: { masjidId: string; prayer: string; jamaatTime: string | null; trustLevel: string; updatedAt: string | null }[],
 ): Promise<void> {

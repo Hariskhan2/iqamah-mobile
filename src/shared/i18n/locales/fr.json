@@ -64,5 +64,8 @@
     "google": "Continuer avec Google",
     "apple": "Continuer avec Apple",
     "out": "Déconnexion"
+  },
+  "notifications": {
+    "oem": "Sur certains Android, autorisez les alarmes exactes et le démarrage auto pour que l’azan sonne après redémarrage."
   }
 }

@@ -20,6 +20,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: 'com.iqamah.app',
     predictiveBackGestureEnabled: false,
+    permissions: [
+      'android.permission.POST_NOTIFICATIONS',
+      'android.permission.SCHEDULE_EXACT_ALARM',
+      'android.permission.RECEIVE_BOOT_COMPLETED',
+    ],
     adaptiveIcon: {
       backgroundColor: '#0F4C45',
       foregroundImage: './assets/brand/adaptive-foreground.png',

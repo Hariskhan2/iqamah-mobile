@@ -64,5 +64,8 @@
     "google": "Continue with Google",
     "apple": "Continue with Apple",
     "out": "Sign out"
+  },
+  "notifications": {
+    "oem": "On some Android phones, allow exact alarms and autostart so azan still rings after a restart."
   }
 }
