@@ -35,12 +35,13 @@ export async function rescheduleSavedAlerts(): Promise<number> {
   const times = await readPrayerCache();
   const alerts = planAlerts({ now: new Date(), bookmarks, times });
   await Notifications.cancelAllScheduledNotificationsAsync();
+  const sounds = new Map(bookmarks.map((bookmark) => [bookmark.masjidId, soundFile(bookmark.soundId)]));
   for (const alert of alerts) {
     await Notifications.scheduleNotificationAsync({
       content: {
         title: alert.channel === 'azan' ? 'Azan' : 'Reminder',
         body: alert.prayer,
-        sound: alert.channel === 'azan' ? 'azan.wav' : undefined,
+        sound: alert.channel === 'azan' ? sounds.get(alert.masjidId) : undefined,
         data: { masjidId: alert.masjidId, channel: alert.channel },
       },
       trigger: {
@@ -51,4 +52,10 @@ export async function rescheduleSavedAlerts(): Promise<number> {
     });
   }
   return alerts.length;
+}
+
+function soundFile(soundId: string): string {
+  if (soundId === 'tone') return 'azan-tone.wav';
+  if (soundId === 'soft') return 'azan-soft.wav';
+  return 'azan.wav';
 }

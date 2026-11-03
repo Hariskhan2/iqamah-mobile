@@ -63,7 +63,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         icon: './assets/brand/notification-glyph.png',
         color: '#0F4C45',
-        sounds: ['./assets/sounds/azan.wav'],
+        sounds: ['./assets/sounds/azan.wav', './assets/sounds/azan-tone.wav', './assets/sounds/azan-soft.wav'],
       },
     ],
     [

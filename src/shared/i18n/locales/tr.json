@@ -21,7 +21,13 @@
     "azan": "Ezan",
     "reminders": "Hatırlatma dakikası",
     "walk": "Yürüyüş süresini ekle",
-    "stale": "Kayıtlı vakitler bir günden eski."
+    "stale": "Kayıtlı vakitler bir günden eski.",
+    "sound": "Ezan sesi",
+    "sounds": {
+      "default": "Varsayılan",
+      "tone": "Ton",
+      "soft": "Yumuşak"
+    }
   },
   "qibla": {
     "placeholder": "Pusula sonraki aşamada gelecek."

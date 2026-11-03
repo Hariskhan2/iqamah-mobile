@@ -21,7 +21,13 @@
     "azan": "Azan",
     "reminders": "Menit pengingat",
     "walk": "Sertakan waktu jalan",
-    "stale": "Waktu tersimpan lebih dari sehari."
+    "stale": "Waktu tersimpan lebih dari sehari.",
+    "sound": "Suara azan",
+    "sounds": {
+      "default": "Bawaan",
+      "tone": "Nada",
+      "soft": "Lembut"
+    }
   },
   "qibla": {
     "placeholder": "Kompas menyusul di fase berikutnya."

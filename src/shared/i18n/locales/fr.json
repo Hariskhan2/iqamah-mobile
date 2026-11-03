@@ -21,7 +21,13 @@
     "azan": "Azan",
     "reminders": "Minutes de rappel",
     "walk": "Inclure la marche",
-    "stale": "Les horaires enregistrés ont plus d’un jour."
+    "stale": "Les horaires enregistrés ont plus d’un jour.",
+    "sound": "Son d’azan",
+    "sounds": {
+      "default": "Défaut",
+      "tone": "Ton",
+      "soft": "Doux"
+    }
   },
   "qibla": {
     "placeholder": "La boussole arrivera dans une phase ultérieure."

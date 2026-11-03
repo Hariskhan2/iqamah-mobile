@@ -5,6 +5,7 @@ import { colors, touchTarget } from '@/src/shared/theme/tokens';
 import { AppText } from '@/src/shared/ui/AppText';
 
 const REMINDERS = [10, 15, 30];
+const SOUNDS = ['default', 'tone', 'soft'];
 
 type Props = {
   bookmark: BookmarkDto;
@@ -47,6 +48,23 @@ export function AzanCard({ bookmark, onChange }: Props) {
               <AppText numeric style={{ color: selected ? colors.white : colors.ink }}>
                 {minutes}
               </AppText>
+            </Pressable>
+          );
+        })}
+      </View>
+      <AppText style={styles.label}>{t('saved.sound')}</AppText>
+      <View style={styles.row}>
+        {SOUNDS.map((soundId) => {
+          const selected = bookmark.soundId === soundId;
+          return (
+            <Pressable
+              key={soundId}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => onChange({ ...bookmark, soundId })}
+              style={[styles.chip, selected && styles.chipSelected]}
+            >
+              <AppText style={{ color: selected ? colors.white : colors.ink }}>{t(`saved.sounds.${soundId}`)}</AppText>
             </Pressable>
           );
         })}

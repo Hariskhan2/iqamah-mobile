@@ -21,7 +21,13 @@
     "azan": "Azan",
     "reminders": "Reminder minutes",
     "walk": "Include walk time",
-    "stale": "Saved times are more than a day old."
+    "stale": "Saved times are more than a day old.",
+    "sound": "Azan sound",
+    "sounds": {
+      "default": "Default",
+      "tone": "Tone",
+      "soft": "Soft"
+    }
   },
   "qibla": {
     "placeholder": "The compass arrives in a later phase."
