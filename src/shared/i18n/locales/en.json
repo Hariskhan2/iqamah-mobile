@@ -1,4 +1,8 @@
 {
+  "common": {
+    "error": "Couldn't load this. Check your connection and try again.",
+    "retry": "Try again"
+  },
   "tabs": {
     "nearby": "Nearby",
     "saved": "Saved",
@@ -33,11 +37,12 @@
   "qibla": {
     "placeholder": "The compass arrives in a later phase.",
     "needPlace": "Set your location on Nearby to face the Kaaba.",
-    "aligned": "Facing Qibla",
+    "aligned": "You are facing the Qibla",
     "turn": "Turn toward the arrow"
   },
   "settings": {
     "language": "Language",
+    "haptics": "Haptics",
     "restart": "Right-to-left layout applies after the app reloads.",
     "units": "Units",
     "clock": "Clock",
@@ -87,7 +92,10 @@
     "wudu": "Wudu",
     "women": "Women's area",
     "parking": "Parking",
-    "saveFacilities": "Save facilities"
+    "saveFacilities": "Save facilities",
+    "saved": "Saved",
+    "saveFailed": "Couldn't save",
+    "now": "Now"
   },
   "modes": {
     "local": "Using local time",

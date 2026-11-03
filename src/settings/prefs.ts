@@ -20,6 +20,7 @@ type Prefs = {
   adjustments: Adjustments;
   digits: 'western' | 'arabic_indic';
   hijriOffset: number;
+  haptics: boolean;
   setUnit: (unit: 'km' | 'mi') => void;
   setClock: (clock: '12' | '24') => void;
   setMethod: (method: MethodId) => void;
@@ -28,6 +29,7 @@ type Prefs = {
   bumpAdjustment: (key: keyof Adjustments, delta: number) => void;
   setDigits: (digits: 'western' | 'arabic_indic') => void;
   setHijriOffset: (hijriOffset: number) => void;
+  setHaptics: (haptics: boolean) => void;
 };
 
 export const usePrefsStore = create<Prefs>((set) => ({
@@ -39,6 +41,7 @@ export const usePrefsStore = create<Prefs>((set) => ({
   adjustments: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
   digits: 'western',
   hijriOffset: 0,
+  haptics: true,
   setUnit: (unit) => set({ unit }),
   setClock: (clock) => set({ clock }),
   setMethod: (method) => set({ method }),
@@ -48,4 +51,5 @@ export const usePrefsStore = create<Prefs>((set) => ({
     set((state) => ({ adjustments: { ...state.adjustments, [key]: state.adjustments[key] + delta } })),
   setDigits: (digits) => set({ digits }),
   setHijriOffset: (hijriOffset) => set({ hijriOffset: Math.max(-2, Math.min(2, hijriOffset)) }),
+  setHaptics: (haptics) => set({ haptics }),
 }));

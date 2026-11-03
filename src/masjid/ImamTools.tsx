@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { publishTime, requestClaim, requestImam, updateFacilities, uploadSchedule } from '@/src/api/generated/imam/imam';
+import { haptic } from '@/src/shared/haptics';
 import { colors, fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { AppText } from '@/src/shared/ui/AppText';
 
@@ -21,8 +22,14 @@ export function ImamTools({ masjidId, signedIn }: Props) {
 
   async function run(action: () => Promise<unknown>, message: string) {
     setNotice(null);
-    await action();
-    setNotice(message);
+    try {
+      await action();
+      haptic('success');
+      setNotice(message);
+    } catch {
+      haptic('warning');
+      setNotice(t('common.error'));
+    }
   }
 
   return (
@@ -78,14 +85,23 @@ export function ImamTools({ masjidId, signedIn }: Props) {
       >
         <AppText>{t('detail.saveFacilities')}</AppText>
       </Pressable>
-      {notice ? <AppText>{notice}</AppText> : null}
+      {notice ? <AppText accessibilityLiveRegion="polite">{notice}</AppText> : null}
     </View>
   );
 }
 
 function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (next: boolean) => void }) {
   return (
-    <Pressable accessibilityRole="switch" accessibilityState={{ checked: value }} onPress={() => onChange(!value)} style={styles.secondary}>
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: value }}
+      onPress={() => {
+        haptic('light');
+        onChange(!value);
+      }}
+      style={styles.secondary}
+    >
       <AppText>
         {label} {value ? '✓' : ''}
       </AppText>

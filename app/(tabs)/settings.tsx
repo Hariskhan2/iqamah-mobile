@@ -8,6 +8,7 @@ import { formatClock, hijriLabel } from '@/src/settings/format';
 import { methods, usePrefsStore } from '@/src/settings/prefs';
 import { AppLocale, locales } from '@/src/shared/i18n';
 import { useLocaleStore } from '@/src/shared/i18n/locale-store';
+import { haptic } from '@/src/shared/haptics';
 import { colors, touchTarget } from '@/src/shared/theme/tokens';
 import { AppText } from '@/src/shared/ui/AppText';
 
@@ -42,6 +43,16 @@ export default function SettingsScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <AppText variant="title" accessibilityRole="header">{t('tabs.settings')}</AppText>
+      <AppText style={styles.label}>{t('settings.haptics')}</AppText>
+      <Choice
+        label={t('settings.haptics')}
+        selected={prefs.haptics}
+        onPress={() => {
+          const next = !prefs.haptics;
+          prefs.setHaptics(next);
+          if (next) haptic('light');
+        }}
+      />
       <AppText style={styles.label}>{t('settings.language')}</AppText>
       {locales.map((code) => (
         <Choice key={code} label={labels[code]} selected={code === locale} onPress={() => setLocale(code)} />

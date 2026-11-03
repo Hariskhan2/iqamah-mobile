@@ -1,41 +1,93 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Magnetometer } from 'expo-sensors';
 import { useTranslation } from 'react-i18next';
 import { usePlaceStore } from '@/src/location/place-store';
 import { headingDelta, normalizedBearing, qiblaBearing } from '@/src/qibla/bearing';
+import { haptic } from '@/src/shared/haptics';
+import { duration, easing } from '@/src/shared/theme/motion';
 import { colors } from '@/src/shared/theme/tokens';
 import { AppText } from '@/src/shared/ui/AppText';
 
 export default function QiblaScreen() {
   const { t } = useTranslation();
   const place = usePlaceStore((state) => state.place);
-  const [heading, setHeading] = useState(0);
+  const reduced = useReducedMotion();
+  const rotation = useSharedValue(0);
+  const [aligned, setAligned] = useState(false);
+  const [bearing, setBearing] = useState<number | null>(null);
 
   useEffect(() => {
-    Magnetometer.setUpdateInterval(200);
-    const subscription = Magnetometer.addListener((reading) => {
-      const degrees = (Math.atan2(reading.y, reading.x) * 180) / Math.PI;
-      setHeading((degrees + 360) % 360);
-    });
-    return () => subscription.remove();
-  }, []);
+    const located = place;
+    if (!located) {
+      setBearing(null);
+      return;
+    }
+    const latitude = located.lat;
+    const longitude = located.lng;
+    let subscription: { remove: () => void } | null = null;
+    let filtered = 0;
+    let started = false;
+    let announced = false;
 
-  const bearing = place ? normalizedBearing(qiblaBearing(place.lat, place.lng)) : null;
-  const delta = bearing === null ? null : headingDelta(bearing, heading);
-  const aligned = delta !== null && Math.abs(delta) <= 10;
+    function start() {
+      Magnetometer.setUpdateInterval(200);
+      subscription = Magnetometer.addListener((reading) => {
+        const degrees = (Math.atan2(reading.y, reading.x) * 180) / Math.PI;
+        const heading = (degrees + 360) % 360;
+        filtered = started ? filtered + 0.15 * headingDelta(heading, filtered) : heading;
+        started = true;
+        const target = normalizedBearing(qiblaBearing(latitude, longitude));
+        const smoothed = (filtered + 360) % 360;
+        const delta = headingDelta(target, smoothed);
+        const step = headingDelta(delta, rotation.value);
+        rotation.value = withTiming(rotation.value + step, {
+          duration: reduced ? 0 : duration.fast,
+          easing: easing.out,
+        });
+        const facing = Math.abs(delta) <= 3;
+        if (facing && !announced) {
+          announced = true;
+          haptic('success');
+        }
+        if (!facing) announced = false;
+        setBearing((current) => (current === target ? current : target));
+        setAligned((current) => (current === facing ? current : facing));
+      });
+    }
+
+    function stop() {
+      subscription?.remove();
+      subscription = null;
+    }
+
+    start();
+    const appState = AppState.addEventListener('change', (state) => {
+      stop();
+      if (state === 'active') start();
+    });
+    return () => {
+      stop();
+      appState.remove();
+    };
+  }, [place, reduced, rotation]);
+
+  const arrow = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${rotation.value}deg` }],
+  }));
 
   return (
     <View style={styles.screen}>
       <AppText variant="title" accessibilityRole="header">
         {t('tabs.qibla')}
       </AppText>
-      {bearing === null || delta === null ? (
+      {bearing === null ? (
         <AppText style={styles.body}>{t('qibla.needPlace')}</AppText>
       ) : (
         <View style={styles.compass}>
-          <View style={[styles.arrow, { transform: [{ rotate: `${delta}deg` }] }]} />
-          <AppText numeric style={{ color: aligned ? colors.verifiedText : colors.ink }}>
+          <Animated.View style={[styles.arrow, arrow]} />
+          <AppText accessibilityLiveRegion="polite" numeric style={{ color: aligned ? colors.verifiedText : colors.ink }}>
             {Math.round(bearing)}° · {aligned ? t('qibla.aligned') : t('qibla.turn')}
           </AppText>
         </View>

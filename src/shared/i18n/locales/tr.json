@@ -1,4 +1,8 @@
 {
+  "common": {
+    "error": "Yüklenemedi. Bağlantıyı kontrol edip yeniden deneyin.",
+    "retry": "Yeniden dene"
+  },
   "tabs": {
     "nearby": "Yakın",
     "saved": "Kayıtlı",
@@ -33,11 +37,12 @@
   "qibla": {
     "placeholder": "Pusula sonraki aşamada gelecek.",
     "needPlace": "Kâbe için Yakın sekmesinde konumunuzu seçin.",
-    "aligned": "Kıbleye dönük",
+    "aligned": "Kıbleye bakıyorsunuz",
     "turn": "Ok yönüne dönün"
   },
   "settings": {
     "language": "Dil",
+    "haptics": "Titreşim",
     "restart": "Sağdan sola düzen uygulama yeniden yüklendikten sonra uygulanır.",
     "units": "Birim",
     "clock": "Saat",
@@ -87,7 +92,10 @@
     "wudu": "Abdest",
     "women": "Kadınlar bölümü",
     "parking": "Otopark",
-    "saveFacilities": "İmkanları kaydet"
+    "saveFacilities": "İmkanları kaydet",
+    "saved": "Kaydedildi",
+    "saveFailed": "Kaydedilemedi",
+    "now": "Şimdi"
   },
   "modes": {
     "local": "Yerel saat",

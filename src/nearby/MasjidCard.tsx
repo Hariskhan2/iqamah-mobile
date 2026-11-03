@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import type { NearbyMasjidDto } from '@/src/api/generated/model';
 import { clockInZone, deviceTimeZone } from '@/src/modes/local-time';
 import { formatClock, formatDistance } from '@/src/settings/format';
 import { usePrefsStore } from '@/src/settings/prefs';
+import { duration } from '@/src/shared/theme/motion';
 import { colors, touchTarget } from '@/src/shared/theme/tokens';
 import { AppText } from '@/src/shared/ui/AppText';
 import { TrustBadge } from './TrustBadge';
@@ -24,9 +26,21 @@ export function MasjidCard({ masjid, selected, onPress }: Props) {
   const deviceZone = deviceTimeZone();
   const jamaat = masjid.nextJamaat?.jamaatTime;
   const shown = jamaat && zone && zone !== deviceZone ? clockInZone(jamaat, zone, deviceZone) : jamaat;
+  const reduced = useReducedMotion();
+  const scale = useSharedValue(1);
+  const pressed = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
+    <Animated.View style={pressed}>
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={masjid.name}
+      accessibilityState={{ selected }}
+      onPressIn={() => {
+        if (!reduced) scale.value = withTiming(0.98, { duration: duration.instant });
+      }}
+      onPressOut={() => {
+        scale.value = withTiming(1, { duration: duration.instant });
+      }}
       onPress={() => {
         onPress();
         router.push({
@@ -50,6 +64,7 @@ export function MasjidCard({ masjid, selected, onPress }: Props) {
       ) : null}
       <TrustBadge level={trust} />
     </Pressable>
+    </Animated.View>
   );
 }
 

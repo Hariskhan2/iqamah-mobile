@@ -1,4 +1,8 @@
 {
+  "common": {
+    "error": "Impossible de charger. Vérifiez la connexion et réessayez.",
+    "retry": "Réessayer"
+  },
   "tabs": {
     "nearby": "À proximité",
     "saved": "Enregistrées",
@@ -33,11 +37,12 @@
   "qibla": {
     "placeholder": "La boussole arrivera dans une phase ultérieure.",
     "needPlace": "Choisissez un lieu dans À proximité pour faire face à la Kaaba.",
-    "aligned": "Face à la Qibla",
+    "aligned": "Vous faites face à la Qibla",
     "turn": "Tournez vers la flèche"
   },
   "settings": {
     "language": "Langue",
+    "haptics": "Vibrations",
     "restart": "La mise en page de droite à gauche s’applique après le rechargement.",
     "units": "Unités",
     "clock": "Horloge",
@@ -87,7 +92,10 @@
     "wudu": "Ablutions",
     "women": "Espace femmes",
     "parking": "Parking",
-    "saveFacilities": "Enregistrer les équipements"
+    "saveFacilities": "Enregistrer les équipements",
+    "saved": "Enregistré",
+    "saveFailed": "Enregistrement impossible",
+    "now": "Maintenant"
   },
   "modes": {
     "local": "Heure locale",

@@ -14,6 +14,7 @@ import { RadiusChips } from '@/src/nearby/RadiusChips';
 import { deviceTimeZone } from '@/src/modes/local-time';
 import { colors, fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { AppText } from '@/src/shared/ui/AppText';
+import { Skeleton } from '@/src/shared/ui/Skeleton';
 
 export default function NearbyScreen() {
   const { t } = useTranslation();
@@ -75,6 +76,15 @@ export default function NearbyScreen() {
       />
       {notice ? <AppText style={styles.body}>{notice}</AppText> : null}
       {traveling ? <AppText style={styles.banner}>{t('modes.local')}</AppText> : null}
+      {nearby.isError ? (
+        <View>
+          <AppText>{t('common.error')}</AppText>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('common.retry')} onPress={() => void nearby.refetch()} style={styles.button}>
+            <AppText style={styles.buttonLabel}>{t('common.retry')}</AppText>
+          </Pressable>
+        </View>
+      ) : null}
+      {place && nearby.isFetching && masjids.length === 0 ? <Skeleton /> : null}
       {place ? (
         <AppText numeric style={styles.body}>
           {place.label}

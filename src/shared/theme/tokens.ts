@@ -11,6 +11,19 @@ export const colors = {
   white: '#FFFFFF',
 } as const;
 
+export const darkColors = {
+  primary: '#8FCCC2',
+  ink: '#F6F4EE',
+  sand: '#12261F',
+  muted: '#C5D2CB',
+  amber: '#E2B56A',
+  alertText: '#FBEFD9',
+  alertBg: '#3A2A12',
+  verifiedText: '#D7F5E3',
+  verifiedBg: '#143524',
+  white: '#1B332C',
+} as const;
+
 export const touchTarget = 44;
 
 export const fonts = {
