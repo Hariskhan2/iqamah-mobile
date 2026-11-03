@@ -31,7 +31,9 @@
     "within": "Dans {{distance}}",
     "soon": "Jamâ‘a bientôt",
     "verifiedOnly": "Vérifiées seulement",
-    "recenter": "Recentrer"
+    "recenter": "Recentrer",
+    "count": "{{count}} mosquées à proximité",
+    "offline": "Hors ligne. Dernière liste enregistrée sur ce téléphone."
   },
   "saved": {
     "placeholder": "Les mosquées enregistrées apparaîtront ici.",
@@ -79,7 +81,8 @@
     "walk_two": "{{count}} min à pied",
     "walk_few": "{{count}} min à pied",
     "walk_many": "{{count}} min à pied",
-    "walk_other": "{{count}} min à pied"
+    "walk_other": "{{count}} min à pied",
+    "in": "dans {{count}} min"
   },
   "trust": {
     "approximate": "Approximatif",
@@ -148,5 +151,16 @@
     "body": "Voyez quelle mosquée a la prochaine jamâ‘a, et combien de minutes de marche.",
     "change": "Modifier",
     "language": "Langue"
+  },
+  "prayers": {
+    "fajr": "Fajr",
+    "dhuhr": "Dhuhr",
+    "asr": "Asr",
+    "maghrib": "Maghrib",
+    "isha": "Isha",
+    "jumuah": "Jumu‘a",
+    "taraweeh": "Taraweeh",
+    "eid": "Aïd",
+    "janazah": "Janaza"
   }
 }

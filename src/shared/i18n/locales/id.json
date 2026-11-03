@@ -31,7 +31,9 @@
     "within": "Dalam {{distance}}",
     "soon": "Jamaah sebentar lagi",
     "verifiedOnly": "Hanya terverifikasi",
-    "recenter": "Pusatkan kembali"
+    "recenter": "Pusatkan kembali",
+    "count": "{{count}} masjid di dekat Anda",
+    "offline": "Offline. Menampilkan daftar terakhir di ponsel ini."
   },
   "saved": {
     "placeholder": "Masjid tersimpan akan muncul di sini.",
@@ -79,7 +81,8 @@
     "walk_two": "{{count}} menit jalan",
     "walk_few": "{{count}} menit jalan",
     "walk_many": "{{count}} menit jalan",
-    "walk_other": "{{count}} menit jalan"
+    "walk_other": "{{count}} menit jalan",
+    "in": "dalam {{count}} mnt"
   },
   "trust": {
     "approximate": "Perkiraan",
@@ -148,5 +151,16 @@
     "body": "Lihat masjid mana yang punya jamaah berikutnya, dan berapa lama berjalan ke sana.",
     "change": "Ubah",
     "language": "Bahasa"
+  },
+  "prayers": {
+    "fajr": "Subuh",
+    "dhuhr": "Zuhur",
+    "asr": "Asar",
+    "maghrib": "Maghrib",
+    "isha": "Isya",
+    "jumuah": "Jumat",
+    "taraweeh": "Tarawih",
+    "eid": "Id",
+    "janazah": "Jenazah"
   }
 }

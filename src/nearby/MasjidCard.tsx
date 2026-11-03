@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import type { NearbyMasjidDto } from '@/src/api/generated/model';
-import { clockInZone, deviceTimeZone } from '@/src/modes/local-time';
+import { clockInZone, deviceTimeZone, minutesUntil } from '@/src/modes/local-time';
 import { formatClock, formatDistance } from '@/src/settings/format';
 import { usePrefsStore } from '@/src/settings/prefs';
 import { duration } from '@/src/shared/theme/motion';
@@ -27,6 +27,8 @@ export function MasjidCard({ masjid, selected, onPress }: Props) {
   const deviceZone = deviceTimeZone();
   const jamaat = masjid.nextJamaat?.jamaatTime;
   const shown = jamaat && zone && zone !== deviceZone ? clockInZone(jamaat, zone, deviceZone) : jamaat;
+  const minutes = jamaat && zone ? minutesUntil(jamaat, zone) : null;
+  const prayer = masjid.nextJamaat?.prayer;
   const reduced = useReducedMotion();
   const palette = useColors();
   const scale = useSharedValue(1);
@@ -81,8 +83,9 @@ export function MasjidCard({ masjid, selected, onPress }: Props) {
       </View>
       {masjid.nextJamaat ? (
         <AppText numeric>
-          {t('card.next')} {masjid.nextJamaat.prayer}{' '}
+          {t('card.next')} {prayer ? t(`prayers.${prayer}`, { defaultValue: prayer }) : ''}{' '}
           {shown ? formatClock(shown, clock) : ''}
+          {minutes !== null && minutes >= 0 ? ` · ${t('card.in', { count: minutes })}` : ''}
         </AppText>
       ) : null}
       <TrustBadge level={trust} />

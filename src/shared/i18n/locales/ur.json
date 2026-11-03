@@ -31,7 +31,9 @@
     "within": "{{distance}} کے اندر",
     "soon": "جماعت جلد",
     "verifiedOnly": "صرف تصدیق شدہ",
-    "recenter": "مرکز پر واپس"
+    "recenter": "مرکز پر واپس",
+    "count": "{{count}} قریبی مساجد",
+    "offline": "آف لائن۔ اس فون کی آخری فہرست دکھائی جا رہی ہے۔"
   },
   "saved": {
     "placeholder": "محفوظ مساجد یہاں دکھائی جائیں گی۔",
@@ -79,7 +81,8 @@
     "walk_two": "{{count}} منٹ پیدل",
     "walk_few": "{{count}} منٹ پیدل",
     "walk_many": "{{count}} منٹ پیدل",
-    "walk_other": "{{count}} منٹ پیدل"
+    "walk_other": "{{count}} منٹ پیدل",
+    "in": "{{count}} منٹ میں"
   },
   "trust": {
     "approximate": "تخمینی",
@@ -148,5 +151,16 @@
     "body": "دیکھیں کس مسجد میں اگلی جماعت ہے، اور پیدل کتنا وقت لگے گا۔",
     "change": "تبدیل کریں",
     "language": "زبان"
+  },
+  "prayers": {
+    "fajr": "فجر",
+    "dhuhr": "ظہر",
+    "asr": "عصر",
+    "maghrib": "مغرب",
+    "isha": "عشاء",
+    "jumuah": "جمعہ",
+    "taraweeh": "تراویح",
+    "eid": "عید",
+    "janazah": "جنازہ"
   }
 }

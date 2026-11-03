@@ -51,7 +51,9 @@ export default function NearbyScreen() {
       request: { headers: { 'x-device-id': deviceId } },
     },
   );
-  const masjids = filterMasjids(readMasjids(nearby.data), { query, soon, verified });
+  const source = readMasjids(nearby.data);
+  const masjids = filterMasjids(source, { query, soon, verified });
+  const sheetStatus = nearby.isFetching && source.length === 0 ? 'loading' : nearby.isError && source.length > 0 ? 'offline' : nearby.isError ? 'error' : 'ready';
   const deviceZone = deviceTimeZone();
   const traveling = masjids.some((masjid) => masjid.nextJamaat && masjid.nextJamaat.timezone !== deviceZone);
   const ringStyle = useAnimatedStyle(() => ({
@@ -118,6 +120,8 @@ export default function NearbyScreen() {
             onSnap={setSheetIndex}
             onWiden={widen}
             onSearch={() => search.current?.focus()}
+            status={sheetStatus}
+            onRetry={() => void nearby.refetch()}
           />
           <Pressable
             accessibilityRole="button"

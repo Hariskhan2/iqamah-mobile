@@ -31,7 +31,9 @@
     "within": "{{distance}} içinde",
     "soon": "Cemaat yakında",
     "verifiedOnly": "Yalnızca doğrulanmış",
-    "recenter": "Yeniden ortala"
+    "recenter": "Yeniden ortala",
+    "count": "{{count}} yakın cami",
+    "offline": "Çevrimdışı. Bu telefondaki son liste gösteriliyor."
   },
   "saved": {
     "placeholder": "Kayıtlı camiler burada görünecek.",
@@ -79,7 +81,8 @@
     "walk_two": "{{count}} dk yürüyüş",
     "walk_few": "{{count}} dk yürüyüş",
     "walk_many": "{{count}} dk yürüyüş",
-    "walk_other": "{{count}} dk yürüyüş"
+    "walk_other": "{{count}} dk yürüyüş",
+    "in": "{{count}} dk içinde"
   },
   "trust": {
     "approximate": "Yaklaşık",
@@ -148,5 +151,16 @@
     "body": "Sıradaki cemaatin hangi camide olduğunu ve yürüyerek ne kadar sürdüğünü görün.",
     "change": "Değiştir",
     "language": "Dil"
+  },
+  "prayers": {
+    "fajr": "Sabah",
+    "dhuhr": "Öğle",
+    "asr": "İkindi",
+    "maghrib": "Akşam",
+    "isha": "Yatsı",
+    "jumuah": "Cuma",
+    "taraweeh": "Teravih",
+    "eid": "Bayram",
+    "janazah": "Cenaze"
   }
 }

@@ -31,7 +31,9 @@
     "within": "Within {{distance}}",
     "soon": "Jamaat soon",
     "verifiedOnly": "Verified only",
-    "recenter": "Recenter"
+    "recenter": "Recenter",
+    "count": "{{count}} masjids nearby",
+    "offline": "Offline. Showing the last list from this phone."
   },
   "saved": {
     "placeholder": "Bookmarked masjids will appear here.",
@@ -79,7 +81,8 @@
     "walk_two": "{{count}} min walk",
     "walk_few": "{{count}} min walk",
     "walk_many": "{{count}} min walk",
-    "walk_other": "{{count}} min walk"
+    "walk_other": "{{count}} min walk",
+    "in": "in {{count}} min"
   },
   "trust": {
     "approximate": "Approximate",
@@ -148,5 +151,16 @@
     "body": "See which masjid has the next jamaat, and how long the walk takes.",
     "change": "Change",
     "language": "Language"
+  },
+  "prayers": {
+    "fajr": "Fajr",
+    "dhuhr": "Dhuhr",
+    "asr": "Asr",
+    "maghrib": "Maghrib",
+    "isha": "Isha",
+    "jumuah": "Jumu'ah",
+    "taraweeh": "Taraweeh",
+    "eid": "Eid",
+    "janazah": "Janazah"
   }
 }
