@@ -95,10 +95,14 @@ export async function writeMeta(key: string, value: string): Promise<void> {
   );
 }
 
-export async function readSyncedAt(): Promise<string | null> {
+export async function readMeta(key: string): Promise<string | null> {
   const db = await database();
-  const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM meta WHERE key = ?', 'synced_at');
+  const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM meta WHERE key = ?', key);
   return row?.value ?? null;
+}
+
+export async function readSyncedAt(): Promise<string | null> {
+  return readMeta('synced_at');
 }
 
 export function isStale(syncedAt: string | null, now = Date.now()): boolean {

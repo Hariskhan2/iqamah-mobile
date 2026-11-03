@@ -137,5 +137,11 @@
   "notFound": {
     "title": "This screen is not here",
     "home": "Back to Nearby"
+  },
+  "welcome": {
+    "title": "Find the jamaat near you",
+    "body": "See which masjid has the next jamaat, and how long the walk takes.",
+    "change": "Change",
+    "language": "Language"
   }
 }

@@ -5,7 +5,7 @@ import { NotoNastaliqUrdu_400Regular } from '@expo-google-fonts/noto-nastaliq-ur
 import { NotoSansBengali_400Regular } from '@expo-google-fonts/noto-sans-bengali/400Regular';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Redirect, Stack, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as DevMenu from 'expo-dev-menu';
 import * as SplashScreen from 'expo-splash-screen';
@@ -15,11 +15,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
+import * as Localization from 'expo-localization';
 import { rescheduleSavedAlerts } from '@/src/notifications/schedule';
-import { readSession } from '@/src/saved/cache';
+import { readMeta, readSession } from '@/src/saved/cache';
 import { useSession } from '@/src/auth/session';
 import '@/src/shared/i18n';
+import { locales, type AppLocale } from '@/src/shared/i18n';
 import { useLocaleStore } from '@/src/shared/i18n/locale-store';
+import { useOnboarding } from '@/src/shared/onboarding';
 import { duration, easing } from '@/src/shared/theme/motion';
 import { useColors } from '@/src/shared/theme/useColors';
 
@@ -34,6 +37,7 @@ export default function RootLayout() {
   const palette = useColors();
   const splashOpacity = useSharedValue(1);
   const splashStyle = useAnimatedStyle(() => ({ opacity: splashOpacity.value }));
+  const seen = useOnboarding((state) => state.seen);
   const [loaded, error] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
@@ -47,10 +51,22 @@ export default function RootLayout() {
   }, [error]);
 
   useEffect(() => {
-    if (!loaded) return;
+    void (async () => {
+      const [seen, stored] = await Promise.all([readMeta('welcome_done'), readMeta('locale')]);
+      const detected = Localization.getLocales()[0]?.languageCode;
+      const next = stored ?? detected;
+      if (next && (locales as readonly string[]).includes(next)) {
+        useLocaleStore.getState().setLocale(next as AppLocale);
+      }
+      useOnboarding.getState().setSeen(seen === '1');
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (!loaded || seen === null) return;
     void SplashScreen.hideAsync();
     splashOpacity.value = withTiming(0, { duration: duration.base, easing: easing.out });
-  }, [loaded, splashOpacity]);
+  }, [loaded, seen, splashOpacity]);
 
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -67,7 +83,7 @@ export default function RootLayout() {
     return () => subscription.remove();
   }, []);
 
-  if (!loaded) return null;
+  if (!loaded || seen === null) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -82,8 +98,10 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: palette.sand },
         }}
       >
+        <Stack.Screen name="welcome" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
+      {seen === false ? <Redirect href={'/welcome' as Href} /> : null}
       <Animated.View pointerEvents="none" style={[styles.splash, splashStyle, { backgroundColor: palette.primary }]}>
         <Image source={require('../assets/brand/adaptive-foreground.png')} style={styles.mark} resizeMode="contain" />
       </Animated.View>

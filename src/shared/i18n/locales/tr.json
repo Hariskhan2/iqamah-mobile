@@ -137,5 +137,11 @@
   "notFound": {
     "title": "Bu ekran yok",
     "home": "Yakındakilere dön"
+  },
+  "welcome": {
+    "title": "Yakınınızdaki cemaati bulun",
+    "body": "Sıradaki cemaatin hangi camide olduğunu ve yürüyerek ne kadar sürdüğünü görün.",
+    "change": "Değiştir",
+    "language": "Dil"
   }
 }

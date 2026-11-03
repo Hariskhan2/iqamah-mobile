@@ -4,10 +4,12 @@ import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { deviceApproximate } from '@/src/masjid/approximate';
+import { writeMeta } from '@/src/saved/cache';
 import { usePlaceStore } from '@/src/location/place-store';
 import { formatClock, hijriLabel } from '@/src/settings/format';
 import { methods, usePrefsStore } from '@/src/settings/prefs';
-import { AppLocale, locales } from '@/src/shared/i18n';
+import { locales } from '@/src/shared/i18n';
+import { languageNames } from '@/src/shared/i18n/languages';
 import { useLocaleStore } from '@/src/shared/i18n/locale-store';
 import { haptic } from '@/src/shared/haptics';
 import { duration } from '@/src/shared/theme/motion';
@@ -16,16 +18,6 @@ import { useColors } from '@/src/shared/theme/useColors';
 import { AppIcon } from '@/src/shared/ui/AppIcon';
 import { AppText } from '@/src/shared/ui/AppText';
 import { useTabScreenInsets } from '@/src/shared/ui/screenInsets';
-
-const labels: Record<AppLocale, string> = {
-  en: 'English',
-  ar: 'العربية',
-  ur: 'اردو',
-  id: 'Indonesia',
-  tr: 'Türkçe',
-  fr: 'Français',
-  bn: 'বাংলা',
-};
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -73,7 +65,7 @@ export default function SettingsScreen() {
       />
       <AppText style={styles.label}>{t('settings.language')}</AppText>
       {locales.map((code) => (
-        <Choice key={code} label={labels[code]} selected={code === locale} onPress={() => setLocale(code)} />
+        <Choice key={code} label={languageNames[code]} selected={code === locale} onPress={() => { setLocale(code); void writeMeta('locale', code); }} />
       ))}
       {isRTL ? <AppText style={styles.note}>{t('settings.restart')}</AppText> : null}
       <AppText style={styles.label}>{t('settings.units')}</AppText>

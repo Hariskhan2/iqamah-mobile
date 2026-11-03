@@ -137,5 +137,11 @@
   "notFound": {
     "title": "Cet écran n’existe pas",
     "home": "Retour à À proximité"
+  },
+  "welcome": {
+    "title": "Trouvez la jamâ‘a près de vous",
+    "body": "Voyez quelle mosquée a la prochaine jamâ‘a, et combien de minutes de marche.",
+    "change": "Modifier",
+    "language": "Langue"
   }
 }

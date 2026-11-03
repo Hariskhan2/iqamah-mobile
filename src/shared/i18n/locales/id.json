@@ -137,5 +137,11 @@
   "notFound": {
     "title": "Layar ini tidak ada",
     "home": "Kembali ke Terdekat"
+  },
+  "welcome": {
+    "title": "Temukan jamaah di dekat Anda",
+    "body": "Lihat masjid mana yang punya jamaah berikutnya, dan berapa lama berjalan ke sana.",
+    "change": "Ubah",
+    "language": "Bahasa"
   }
 }
