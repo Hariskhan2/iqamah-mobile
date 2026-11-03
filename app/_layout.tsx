@@ -26,6 +26,7 @@ import '@/src/shared/i18n';
 import { locales, type AppLocale } from '@/src/shared/i18n';
 import { useLocaleStore } from '@/src/shared/i18n/locale-store';
 import { useOnboarding } from '@/src/shared/onboarding';
+import { usePrefsStore } from '@/src/settings/prefs';
 import { duration, easing } from '@/src/shared/theme/motion';
 import { useColors } from '@/src/shared/theme/useColors';
 
@@ -55,7 +56,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     void (async () => {
-      const [seen, stored, savedPlace] = await Promise.all([readMeta('welcome_done'), readMeta('locale'), readMeta('place')]);
+      const [seen, stored, savedPlace, theme] = await Promise.all([readMeta('welcome_done'), readMeta('locale'), readMeta('place'), readMeta('theme')]);
+      if (theme === 'system' || theme === 'light' || theme === 'dark') usePrefsStore.getState().setTheme(theme);
       if (savedPlace) {
         try {
           const place = JSON.parse(savedPlace) as Place;

@@ -21,6 +21,7 @@ type Prefs = {
   digits: 'western' | 'arabic_indic';
   hijriOffset: number;
   haptics: boolean;
+  theme: 'system' | 'light' | 'dark';
   setUnit: (unit: 'km' | 'mi') => void;
   setClock: (clock: '12' | '24') => void;
   setMethod: (method: MethodId) => void;
@@ -30,6 +31,7 @@ type Prefs = {
   setDigits: (digits: 'western' | 'arabic_indic') => void;
   setHijriOffset: (hijriOffset: number) => void;
   setHaptics: (haptics: boolean) => void;
+  setTheme: (theme: 'system' | 'light' | 'dark') => void;
 };
 
 export const usePrefsStore = create<Prefs>((set) => ({
@@ -42,6 +44,7 @@ export const usePrefsStore = create<Prefs>((set) => ({
   digits: 'western',
   hijriOffset: 0,
   haptics: true,
+  theme: 'system',
   setUnit: (unit) => set({ unit }),
   setClock: (clock) => set({ clock }),
   setMethod: (method) => set({ method }),
@@ -52,4 +55,5 @@ export const usePrefsStore = create<Prefs>((set) => ({
   setDigits: (digits) => set({ digits }),
   setHijriOffset: (hijriOffset) => set({ hijriOffset: Math.max(-2, Math.min(2, hijriOffset)) }),
   setHaptics: (haptics) => set({ haptics }),
+  setTheme: (theme) => set({ theme }),
 }));

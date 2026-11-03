@@ -122,7 +122,15 @@
     "clock24": "24 saat",
     "clock12": "12 saat",
     "western": "Batı rakamları",
-    "arabicDigits": "Arap rakamları"
+    "arabicDigits": "Arap rakamları",
+    "themes": {
+      "system": "Sistem",
+      "light": "Açık",
+      "dark": "Koyu"
+    },
+    "on": "Açık",
+    "off": "Kapalı",
+    "aboutBody": "Iqamah yakınınızdaki sıradaki cemaati gösterir."
   },
   "card": {
     "walk": "dk yürüyüş",

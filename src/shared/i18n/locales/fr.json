@@ -122,7 +122,15 @@
     "clock24": "24 heures",
     "clock12": "12 heures",
     "western": "Chiffres occidentaux",
-    "arabicDigits": "Chiffres arabes"
+    "arabicDigits": "Chiffres arabes",
+    "themes": {
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
+    "on": "Activé",
+    "off": "Désactivé",
+    "aboutBody": "Iqamah montre la prochaine jamâ‘a près de vous."
   },
   "card": {
     "walk": "min à pied",

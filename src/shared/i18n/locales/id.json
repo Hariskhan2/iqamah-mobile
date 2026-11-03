@@ -122,7 +122,15 @@
     "clock24": "24 jam",
     "clock12": "12 jam",
     "western": "Angka barat",
-    "arabicDigits": "Angka Arab"
+    "arabicDigits": "Angka Arab",
+    "themes": {
+      "system": "Sistem",
+      "light": "Terang",
+      "dark": "Gelap"
+    },
+    "on": "Nyala",
+    "off": "Mati",
+    "aboutBody": "Iqamah menampilkan jamaah berikutnya di dekat Anda."
   },
   "card": {
     "walk": "menit jalan",

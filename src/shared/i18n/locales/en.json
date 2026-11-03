@@ -122,7 +122,15 @@
     "clock24": "24-hour",
     "clock12": "12-hour",
     "western": "Western digits",
-    "arabicDigits": "Arabic digits"
+    "arabicDigits": "Arabic digits",
+    "themes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "on": "On",
+    "off": "Off",
+    "aboutBody": "Iqamah shows the next jamaat near you."
   },
   "card": {
     "walk": "min walk",
