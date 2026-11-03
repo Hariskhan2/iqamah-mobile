@@ -18,7 +18,7 @@ import { formatClock } from '@/src/settings/format';
 import { usePrefsStore } from '@/src/settings/prefs';
 import { isStale, readBookmarks, readMasjidNames, readPrayerCache, readSyncedAt, removeLocalBookmark, saveLocalBookmark, writeBookmarks, writePrayerCache } from '@/src/saved/cache';
 import { useSavedCount } from '@/src/saved/count';
-import { rescheduleSavedAlerts } from '@/src/notifications/schedule';
+import { askNotificationPermission, exactAlarmGranted, notificationPermission, openExactAlarmSettings, rescheduleSavedAlerts } from '@/src/notifications/schedule';
 import { AzanCard } from '@/src/saved/AzanCard';
 import { useTabScreenInsets } from '@/src/shared/ui/screenInsets';
 
@@ -38,6 +38,9 @@ export default function SavedScreen() {
   const [removed, setRemoved] = useState<BookmarkDto | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [syncedAt, setSyncedAt] = useState<string | null>(null);
+  const [askNotify, setAskNotify] = useState(false);
+  const [pendingAzan, setPendingAzan] = useState<BookmarkDto | null>(null);
+  const [exactOff, setExactOff] = useState(false);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -47,6 +50,7 @@ export default function SavedScreen() {
     });
     void readMasjidNames().then(setNames);
     void readPrayerCache().then(setTimes);
+    void exactAlarmGranted().then((granted) => setExactOff(!granted));
     void readSyncedAt().then((value) => {
       setSyncedAt(value);
       setStale(isStale(value));
@@ -84,12 +88,39 @@ export default function SavedScreen() {
       });
   }, [session, setCount, t]);
 
+  async function changeBookmark(next: BookmarkDto) {
+    const previous = rows.find((row) => row.masjidId === next.masjidId);
+    if (next.azanEnabled && !previous?.azanEnabled) {
+      const permission = await notificationPermission();
+      if (permission !== 'granted') {
+        setPendingAzan(next);
+        setAskNotify(true);
+        return;
+      }
+    }
+    await update(next);
+  }
+
+  async function allowNotifications() {
+    const granted = await askNotificationPermission();
+    setAskNotify(false);
+    const next = pendingAzan;
+    setPendingAzan(null);
+    if (granted && next) await update(next);
+  }
+
+  async function fixExactAlarm() {
+    await openExactAlarmSettings();
+    setExactOff(!(await exactAlarmGranted()));
+  }
+
   async function update(next: BookmarkDto) {
     if (!session) {
       const previous = rows;
       setRows(rows.map((row) => (row.masjidId === next.masjidId ? next : row)));
       try {
         await saveLocalBookmark(next, names[next.masjidId] ?? next.masjidId);
+        await rescheduleSavedAlerts();
         if (next.azanEnabled || next.reminderMinutes.length > 0) promptSignIn();
       } catch {
         setRows(previous);
@@ -142,6 +173,27 @@ export default function SavedScreen() {
       {stale ? <AppText style={[styles.banner, { color: palette.alertText, backgroundColor: palette.alertBg }]}>{failure ?? t('saved.stale')} {syncedAt ? t('common.lastUpdated') : ''}</AppText> : null}
       {failure && !stale ? <AppText style={{ color: palette.alertText }}>{failure}</AppText> : null}
       {changed ? <ChangedBanner label={t('saved.changed')} dismissLabel={t('common.dismiss')} onDismiss={() => setChanged(false)} /> : null}
+      {askNotify ? (
+        <View style={[styles.bannerRow, { backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1 }]}>
+          <View style={{ flex: 1, gap: 8 }}>
+            <AppText>{t('notify.why')}</AppText>
+            <Pressable accessibilityRole="button" onPress={() => void allowNotifications()} style={[styles.button, { backgroundColor: palette.primary }]}>
+              <AppText style={{ color: palette.onPrimary }}>{t('notify.allow')}</AppText>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => { setAskNotify(false); setPendingAzan(null); }} style={styles.button}>
+              <AppText>{t('auth.notNow')}</AppText>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
+      {exactOff ? (
+        <View style={[styles.bannerRow, { backgroundColor: palette.alertBg }]}>
+          <AppText style={{ color: palette.alertText, flex: 1 }}>{t('notify.exact')}</AppText>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('notify.fix')} onPress={() => void fixExactAlarm()} style={styles.dismiss}>
+            <AppText>{t('notify.fix')}</AppText>
+          </Pressable>
+        </View>
+      ) : null}
       <View style={styles.list}>
         {rows.length === 0 ? (
           <View style={styles.list}>
@@ -157,7 +209,7 @@ export default function SavedScreen() {
               bookmark={row}
               name={names[row.masjidId] ?? t('nearby.name')}
               nextLine={nextJamaatLine(times.filter((time) => time.masjidId === row.masjidId), clock, t)}
-              onChange={(next) => void update(next)}
+              onChange={(next) => void changeBookmark(next)}
             />
           </SwipeRow>
         ))}

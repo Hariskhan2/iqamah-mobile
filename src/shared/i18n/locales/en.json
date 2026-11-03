@@ -171,5 +171,11 @@
     "eid": "Eid",
     "janazah": "Janazah",
     "zuhr": "Dhuhr"
+  },
+  "notify": {
+    "why": "Azan needs permission so it can ring at the jamaat time.",
+    "allow": "Allow notifications",
+    "exact": "Exact alarms are off, so azan may arrive late.",
+    "fix": "Fix"
   }
 }

@@ -171,5 +171,11 @@
     "eid": "Id",
     "janazah": "Jenazah",
     "zuhr": "Zuhur"
+  },
+  "notify": {
+    "why": "Azan perlu izin agar berbunyi pada waktu jamaah.",
+    "allow": "Izinkan notifikasi",
+    "exact": "Alarm tepat mati, jadi azan bisa terlambat.",
+    "fix": "Perbaiki"
   }
 }

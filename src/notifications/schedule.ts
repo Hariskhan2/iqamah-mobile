@@ -14,9 +14,30 @@ Notifications.setNotificationHandler({
   }),
 });
 
+export async function notificationPermission(): Promise<'granted' | 'undetermined'> {
+  const status = await Notifications.getPermissionsAsync();
+  return status.granted ? 'granted' : 'undetermined';
+}
+
+export async function askNotificationPermission(): Promise<boolean> {
+  const status = await Notifications.requestPermissionsAsync();
+  return status.granted;
+}
+
+export async function exactAlarmGranted(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  const status = await Notifications.getExactAlarmPermissionsAsync();
+  return status.granted;
+}
+
+export async function openExactAlarmSettings(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.requestExactAlarmPermissionsAsync();
+}
+
 export async function rescheduleSavedAlerts(): Promise<number> {
   await publishWidget();
-  const permission = await Notifications.requestPermissionsAsync();
+  const permission = await Notifications.getPermissionsAsync();
   if (!permission.granted) return 0;
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('azan', {

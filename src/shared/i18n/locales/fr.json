@@ -171,5 +171,11 @@
     "eid": "Aïd",
     "janazah": "Janaza",
     "zuhr": "Dhuhr"
+  },
+  "notify": {
+    "why": "L’adhan a besoin de l’autorisation pour sonner à l’heure de la jamâ‘a.",
+    "allow": "Autoriser les notifications",
+    "exact": "Les alarmes exactes sont coupées, l’adhan peut arriver en retard.",
+    "fix": "Corriger"
   }
 }

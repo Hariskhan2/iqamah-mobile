@@ -171,5 +171,11 @@
     "eid": "Bayram",
     "janazah": "Cenaze",
     "zuhr": "Öğle"
+  },
+  "notify": {
+    "why": "Ezanın cemaat vaktinde çalması için izin gerekir.",
+    "allow": "Bildirimlere izin ver",
+    "exact": "Tam alarmlar kapalı, ezan geç gelebilir.",
+    "fix": "Düzelt"
   }
 }
