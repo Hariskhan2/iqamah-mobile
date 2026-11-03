@@ -5,13 +5,13 @@
  */
 import { useEffect, useRef } from 'react';
 import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/build/react-navigation/bottom-tabs/types';
+import { haptic } from '@/src/shared/haptics';
 import { duration, spring, tabBar } from '@/src/shared/theme/motion';
-import { touchTarget } from '@/src/shared/theme/tokens';
+import { fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
-import { AppText } from '@/src/shared/ui/AppText';
 import { TabIcon } from '@/src/shared/ui/TabIcon';
 
 const TAB_ICONS = {
@@ -67,33 +67,86 @@ export function AnimatedTabBar({ state, descriptors, emitter, navigateToTab }: B
         const options = descriptors[route.key]?.options;
         const label = options?.title ?? route.name;
         const icon = TAB_ICONS[route.name as keyof typeof TAB_ICONS] ?? 'pin';
-        const color = focused ? palette.primary : palette.muted;
         return (
-          <Pressable
+          <TabSlot
             key={route.key}
-            accessibilityRole="tab"
+            label={label}
             accessibilityLabel={options?.tabBarAccessibilityLabel ?? label}
-            accessibilityState={{ selected: focused }}
-            hitSlop={4}
-            onPress={() => {
-              const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-              if (!focused && !event.defaultPrevented) navigateToTab(route.key);
-            }}
-            onLayout={(event) => {
-              const { x, width } = event.nativeEvent.layout;
+            icon={icon}
+            focused={focused}
+            active={palette.primary}
+            inactive={palette.muted}
+            onLayout={(x, width) => {
               centers.current[index] = x + width / 2;
               if (index === state.index) movePill(index, false);
             }}
-            style={styles.tab}
-          >
-            <TabIcon name={icon} color={color} focused={focused} />
-            <AppText style={[styles.label, { color }]} numberOfLines={1}>
-              {label}
-            </AppText>
-          </Pressable>
+            onPress={() => {
+              const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+              if (!focused && !event.defaultPrevented) {
+                haptic('selection');
+                navigateToTab(route.key);
+              }
+            }}
+          />
         );
       })}
     </View>
+  );
+}
+
+function TabSlot({
+  label,
+  accessibilityLabel,
+  icon,
+  focused,
+  active,
+  inactive,
+  onLayout,
+  onPress,
+}: {
+  label: string;
+  accessibilityLabel: string;
+  icon: (typeof TAB_ICONS)[keyof typeof TAB_ICONS];
+  focused: boolean;
+  active: string;
+  inactive: string;
+  onLayout: (x: number, width: number) => void;
+  onPress: () => void;
+}) {
+  const reduced = useReducedMotion();
+  const progress = useSharedValue(focused ? 1 : 0);
+  const press = useSharedValue(1);
+  useEffect(() => {
+    progress.value = withTiming(focused ? 1 : 0, { duration: reduced ? duration.instant : duration.fast });
+  }, [focused, progress, reduced]);
+  const labelStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(progress.value, [0, 1], [inactive, active]),
+    transform: [{ translateY: (1 - progress.value) * tabBar.lift }],
+  }));
+  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: press.value }] }));
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ selected: focused }}
+      hitSlop={4}
+      onPressIn={() => {
+        press.value = withTiming(tabBar.press, { duration: duration.instant });
+      }}
+      onPressOut={() => {
+        press.value = reduced ? 1 : withSpring(1, spring.default);
+      }}
+      onPress={onPress}
+      onLayout={(event) => onLayout(event.nativeEvent.layout.x, event.nativeEvent.layout.width)}
+      style={styles.tab}
+    >
+      <Animated.View style={[styles.slot, pressStyle]}>
+        <TabIcon name={icon} color={focused ? active : inactive} focused={focused} />
+        <Animated.Text style={[styles.label, labelStyle]} numberOfLines={1}>
+          {label}
+        </Animated.Text>
+      </Animated.View>
+    </Pressable>
   );
 }
 
@@ -118,7 +171,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 2,
   },
-  label: { fontSize: 12, lineHeight: 16, height: 16 },
+  slot: { alignItems: 'center', gap: 2 },
+  label: { fontFamily: fonts.jakartaMedium, fontSize: 12, lineHeight: 16, height: 16 },
   pill: {
     position: 'absolute',
     top: (tabBar.height - tabBar.pillHeight) / 2 - tabBar.lift * 4,
