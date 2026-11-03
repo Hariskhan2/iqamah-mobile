@@ -18,6 +18,7 @@ import 'react-native-reanimated';
 import * as Localization from 'expo-localization';
 import { rescheduleSavedAlerts } from '@/src/notifications/schedule';
 import { readMeta, readSession } from '@/src/saved/cache';
+import { usePlaceStore, type Place } from '@/src/location/place-store';
 import { useSession } from '@/src/auth/session';
 import '@/src/shared/i18n';
 import { locales, type AppLocale } from '@/src/shared/i18n';
@@ -52,7 +53,17 @@ export default function RootLayout() {
 
   useEffect(() => {
     void (async () => {
-      const [seen, stored] = await Promise.all([readMeta('welcome_done'), readMeta('locale')]);
+      const [seen, stored, savedPlace] = await Promise.all([readMeta('welcome_done'), readMeta('locale'), readMeta('place')]);
+      if (savedPlace) {
+        try {
+          const place = JSON.parse(savedPlace) as Place;
+          if (typeof place.lat === 'number' && typeof place.lng === 'number' && typeof place.label === 'string') {
+            usePlaceStore.getState().setPlace(place);
+          }
+        } catch {
+          // A bad saved place falls through to search.
+        }
+      }
       const detected = Localization.getLocales()[0]?.languageCode;
       const next = stored ?? detected;
       if (next && (locales as readonly string[]).includes(next)) {
