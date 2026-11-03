@@ -22,7 +22,7 @@ import { AppIcon } from '@/src/shared/ui/AppIcon';
 import { usePrefsStore } from '@/src/settings/prefs';
 import { haptic } from '@/src/shared/haptics';
 import { duration, easing, spring } from '@/src/shared/theme/motion';
-import { colors, touchTarget } from '@/src/shared/theme/tokens';
+import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 import { Skeleton } from '@/src/shared/ui/Skeleton';
@@ -228,6 +228,7 @@ function firstParam(value: string | string[] | undefined): string {
 }
 
 function ModeBanner({ label }: { label: string }) {
+  const palette = useColors();
   const reduced = useReducedMotion();
   const opacity = useSharedValue(reduced ? 1 : 0);
   const translateY = useSharedValue(reduced ? 0 : -12);
@@ -241,19 +242,20 @@ function ModeBanner({ label }: { label: string }) {
   }));
   return (
     <Animated.View style={motion}>
-      <AppText style={styles.banner}>{label}</AppText>
+      <AppText style={[styles.banner, { backgroundColor: palette.alertBg, color: palette.alertText }]}>{label}</AppText>
     </Animated.View>
   );
 }
 
 function FacilityChips({ facilities }: { facilities: Record<string, unknown> }) {
   const { t } = useTranslation();
+  const palette = useColors();
   const shown = (['wudu', 'women', 'parking'] as const).filter((key) => facilities[key] === true);
   if (shown.length === 0) return null;
   return (
     <View style={styles.chips}>
       {shown.map((key) => (
-        <View key={key} style={styles.chip}>
+        <View key={key} style={[styles.chip, { backgroundColor: palette.verifiedBg }]}>
           <AppText>{t(`detail.${key}`)}</AppText>
         </View>
       ))}
@@ -330,7 +332,7 @@ function readTimes(detail: MasjidDetailDto | null): TimeRow[] {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.sand },
+  screen: { flex: 1 },
   content: { padding: 20, gap: 12 },
   meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   headerSave: { minWidth: touchTarget, minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
@@ -343,15 +345,12 @@ const styles = StyleSheet.create({
   banner: {
     minHeight: touchTarget,
     textAlignVertical: 'center',
-    backgroundColor: colors.alertBg,
-    color: colors.alertText,
     borderRadius: 12,
     paddingHorizontal: 12,
     overflow: 'hidden',
   },
   button: {
     minHeight: touchTarget,
-    backgroundColor: colors.primary,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
@@ -362,6 +361,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderRadius: 12,
-    backgroundColor: colors.verifiedBg,
   },
 });

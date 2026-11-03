@@ -3,13 +3,15 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { publishTime, requestClaim, requestImam, updateFacilities, uploadSchedule } from '@/src/api/generated/imam/imam';
 import { haptic } from '@/src/shared/haptics';
-import { colors, fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 
 type Props = { masjidId: string; signedIn: boolean };
 
 export function ImamTools({ masjidId, signedIn }: Props) {
   const { t } = useTranslation();
+  const palette = useColors();
   const [evidence, setEvidence] = useState('');
   const [prayer, setPrayer] = useState('fajr');
   const [jamaatTime, setJamaatTime] = useState('05:35');
@@ -43,8 +45,8 @@ export function ImamTools({ masjidId, signedIn }: Props) {
         value={evidence}
         onChangeText={setEvidence}
         placeholder={t('detail.evidence')}
-        placeholderTextColor={colors.muted}
-        style={styles.input}
+        placeholderTextColor={palette.muted}
+        style={[styles.input, { backgroundColor: palette.white, color: palette.ink }]}
         accessibilityLabel={t('detail.evidence')}
       />
       <Pressable
@@ -52,29 +54,29 @@ export function ImamTools({ masjidId, signedIn }: Props) {
         accessibilityState={{ disabled: busy }}
         disabled={busy}
         onPress={() => void run(() => requestClaim(masjidId, { evidence }), t('detail.claimed'))}
-        style={styles.button}
+        style={[styles.button, { backgroundColor: palette.primary }]}
       >
-        <AppText style={styles.buttonLabel}>{t('detail.claim')}</AppText>
+        <AppText style={{ color: palette.onPrimary }}>{t('detail.claim')}</AppText>
       </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ disabled: busy }}
         disabled={busy}
         onPress={() => void run(() => requestImam(masjidId), t('detail.requested'))}
-        style={styles.secondary}
+        style={[styles.secondary, { backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1 }]}
       >
         <AppText>{t('detail.imam')}</AppText>
       </Pressable>
-      <TextInput value={prayer} onChangeText={setPrayer} style={styles.input} accessibilityLabel={t('detail.publish')} />
-      <TextInput value={jamaatTime} onChangeText={setJamaatTime} style={styles.input} />
+      <TextInput value={prayer} onChangeText={setPrayer} style={[styles.input, { backgroundColor: palette.white, color: palette.ink }]} accessibilityLabel={t('detail.publish')} />
+      <TextInput value={jamaatTime} onChangeText={setJamaatTime} style={[styles.input, { backgroundColor: palette.white, color: palette.ink }]} />
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ disabled: busy }}
         disabled={busy}
         onPress={() => void run(() => publishTime(masjidId, { prayer, jamaatTime }), t('detail.published'))}
-        style={styles.button}
+        style={[styles.button, { backgroundColor: palette.primary }]}
       >
-        <AppText style={styles.buttonLabel}>{t('detail.publish')}</AppText>
+        <AppText style={{ color: palette.onPrimary }}>{t('detail.publish')}</AppText>
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -83,7 +85,7 @@ export function ImamTools({ masjidId, signedIn }: Props) {
         onPress={() =>
           void run(() => uploadSchedule(masjidId, { rows: [{ prayer, jamaatTime }] }), t('detail.uploaded'))
         }
-        style={styles.secondary}
+        style={[styles.secondary, { backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1 }]}
       >
         <AppText>{t('detail.schedule')}</AppText>
       </Pressable>
@@ -96,7 +98,7 @@ export function ImamTools({ masjidId, signedIn }: Props) {
         accessibilityState={{ disabled: busy }}
         disabled={busy}
         onPress={() => void run(() => updateFacilities(masjidId, { wudu, women, parking }), t('detail.saveFacilities'))}
-        style={styles.secondary}
+        style={[styles.secondary, { backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1 }]}
       >
         <AppText>{t('detail.saveFacilities')}</AppText>
       </Pressable>
@@ -106,6 +108,7 @@ export function ImamTools({ masjidId, signedIn }: Props) {
 }
 
 function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (next: boolean) => void }) {
+  const palette = useColors();
   return (
     <Pressable
       accessibilityRole="switch"
@@ -115,7 +118,7 @@ function Toggle({ label, value, onChange }: { label: string; value: boolean; onC
         haptic('light');
         onChange(!value);
       }}
-      style={styles.secondary}
+      style={[styles.secondary, { backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1 }]}
     >
       <AppText>
         {label} {value ? '✓' : ''}
@@ -128,25 +131,20 @@ const styles = StyleSheet.create({
   box: { gap: 8 },
   input: {
     minHeight: touchTarget,
-    backgroundColor: colors.white,
     borderRadius: 12,
     paddingHorizontal: 12,
-    color: colors.ink,
     fontFamily: fonts.jakarta,
     fontSize: 16,
   },
   button: {
     minHeight: touchTarget,
-    backgroundColor: colors.primary,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonLabel: { color: colors.white },
   secondary: {
     minHeight: touchTarget,
     justifyContent: 'center',
-    backgroundColor: colors.white,
     borderRadius: 12,
     paddingHorizontal: 12,
   },

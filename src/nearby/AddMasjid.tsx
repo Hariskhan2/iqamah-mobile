@@ -7,7 +7,8 @@ import { deviceApproximate } from '@/src/masjid/approximate';
 import { deviceId } from '@/src/nearby/device-id';
 import { formatClock } from '@/src/settings/format';
 import { usePrefsStore } from '@/src/settings/prefs';
-import { colors, fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 
 type Props = {
@@ -17,6 +18,7 @@ type Props = {
 
 export function AddMasjid({ lat, lng }: Props) {
   const { t } = useTranslation();
+  const palette = useColors();
   const clock = usePrefsStore((state) => state.clock);
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
@@ -49,13 +51,13 @@ export function AddMasjid({ lat, lng }: Props) {
       <TextInput
         accessibilityLabel={t('nearby.name')}
         placeholder={t('nearby.name')}
-        placeholderTextColor={colors.muted}
+        placeholderTextColor={palette.muted}
         value={name}
         onChangeText={setName}
-        style={styles.input}
+        style={[styles.input, { backgroundColor: palette.white, color: palette.ink }]}
       />
-      <Pressable accessibilityRole="button" onPress={() => void submit()} style={styles.button}>
-        <AppText style={styles.buttonLabel}>{t('nearby.add')}</AppText>
+      <Pressable accessibilityRole="button" onPress={() => void submit()} style={[styles.button, { backgroundColor: palette.primary }]}>
+        <AppText style={{ color: palette.onPrimary }}>{t('nearby.add')}</AppText>
       </Pressable>
       {notice ? <AppText>{notice}</AppText> : null}
     </View>
@@ -66,18 +68,14 @@ const styles = StyleSheet.create({
   box: { padding: 16, gap: 8 },
   input: {
     minHeight: touchTarget,
-    backgroundColor: colors.white,
     borderRadius: 12,
     paddingHorizontal: 12,
-    color: colors.ink,
     fontFamily: fonts.jakarta,
   },
   button: {
     minHeight: touchTarget,
-    backgroundColor: colors.primary,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonLabel: { color: colors.white },
 });

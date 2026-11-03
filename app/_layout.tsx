@@ -10,7 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as DevMenu from 'expo-dev-menu';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { AppState, Image, Platform, StyleSheet, View } from 'react-native';
+import { AppState, Image, Platform, StyleSheet, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -42,6 +42,9 @@ export default function RootLayout() {
   const splashOpacity = useSharedValue(1);
   const splashStyle = useAnimatedStyle(() => ({ opacity: splashOpacity.value }));
   const seen = useOnboarding((state) => state.seen);
+  const theme = usePrefsStore((state) => state.theme);
+  const systemScheme = useColorScheme();
+  const dark = theme === 'dark' || (theme === 'system' && systemScheme === 'dark');
   const [loaded, error] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
@@ -105,7 +108,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
     <SafeAreaProvider>
     <QueryClientProvider client={queryClient}>
-    <StatusBar style="dark" />
+    <StatusBar style={dark ? 'light' : 'dark'} />
     <View style={{ flex: 1, direction: isRTL ? 'rtl' : 'ltr', backgroundColor: palette.sand }}>
       <Stack
         screenOptions={{
