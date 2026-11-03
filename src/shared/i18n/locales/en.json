@@ -1,7 +1,11 @@
 {
   "common": {
     "error": "Couldn't load this. Check your connection and try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "lastUpdated": "Last updated from this phone.",
+    "undo": "Undo",
+    "removed": "Removed",
+    "dismiss": "Dismiss"
   },
   "tabs": {
     "nearby": "Nearby",
@@ -18,7 +22,11 @@
     "add": "Add masjid",
     "yourLocation": "Your location",
     "added": "Saved for review",
-    "name": "Masjid name"
+    "name": "Masjid name",
+    "why": "Iqamah uses your location only while the app is open, so it can show masjids near you.",
+    "continue": "Continue",
+    "wider": "Widen the search",
+    "focusSearch": "Search a city"
   },
   "saved": {
     "placeholder": "Bookmarked masjids will appear here.",
@@ -32,13 +40,16 @@
       "tone": "Tone",
       "soft": "Soft"
     },
-    "changed": "A saved masjid changed a jamaat time."
+    "changed": "A saved masjid changed a jamaat time.",
+    "emptyAction": "Find a masjid nearby"
   },
   "qibla": {
     "placeholder": "The compass arrives in a later phase.",
     "needPlace": "Set your location on Nearby to face the Kaaba.",
     "aligned": "You are facing the Qibla",
-    "turn": "Turn toward the arrow"
+    "turn": "Turn toward the arrow",
+    "calibrate": "Wave the phone in a figure eight to calibrate the compass.",
+    "openNearby": "Set location on Nearby"
   },
   "settings": {
     "language": "Language",
@@ -109,7 +120,9 @@
     "create": "Create account",
     "google": "Continue with Google",
     "apple": "Continue with Apple",
-    "out": "Sign out"
+    "out": "Sign out",
+    "failed": "Sign-in failed. Check the details and try again.",
+    "missingGoogle": "Google sign-in is not configured on this build."
   },
   "notifications": {
     "oem": "On some Android phones, allow exact alarms and autostart so azan still rings after a restart."
@@ -120,5 +133,9 @@
     "account": "Email, Google, or Apple sign-in is optional. Deleting the account removes the profile, sessions, bookmarks, and push token.",
     "notifications": "Azan alarms stay on this phone. A push token is sent only to report a changed jamaat time for a masjid you saved.",
     "delete": "Delete account"
+  },
+  "notFound": {
+    "title": "This screen is not here",
+    "home": "Back to Nearby"
   }
 }

@@ -69,6 +69,23 @@ export async function readBookmarks(): Promise<BookmarkDto[]> {
   }));
 }
 
+export async function rememberMasjid(id: string, name: string): Promise<void> {
+  const db = await database();
+  await db.execAsync('CREATE TABLE IF NOT EXISTS masjid_labels (masjid_id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL)');
+  await db.runAsync(
+    'INSERT INTO masjid_labels (masjid_id, name) VALUES (?, ?) ON CONFLICT(masjid_id) DO UPDATE SET name = excluded.name',
+    id,
+    name,
+  );
+}
+
+export async function readMasjidNames(): Promise<Record<string, string>> {
+  const db = await database();
+  await db.execAsync('CREATE TABLE IF NOT EXISTS masjid_labels (masjid_id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL)');
+  const rows = await db.getAllAsync<{ masjid_id: string; name: string }>('SELECT masjid_id, name FROM masjid_labels');
+  return Object.fromEntries(rows.map((row) => [row.masjid_id, row.name]));
+}
+
 export async function writeMeta(key: string, value: string): Promise<void> {
   const db = await database();
   await db.runAsync(
@@ -110,13 +127,23 @@ export async function readSession(): Promise<Session | null> {
 }
 
 export async function readPrayerCache(): Promise<
-  { masjidId: string; prayer: string; jamaatTime: string | null }[]
+  { masjidId: string; prayer: string; jamaatTime: string | null; trustLevel: string; updatedAt: string | null }[]
 > {
   const db = await database();
-  const rows = await db.getAllAsync<{ masjid_id: string; prayer: string; jamaat_time: string | null }>(
-    'SELECT masjid_id, prayer, jamaat_time FROM prayer_cache',
-  );
-  return rows.map((row) => ({ masjidId: row.masjid_id, prayer: row.prayer, jamaatTime: row.jamaat_time }));
+  const rows = await db.getAllAsync<{
+    masjid_id: string;
+    prayer: string;
+    jamaat_time: string | null;
+    trust_level: string | null;
+    updated_at: string | null;
+  }>('SELECT masjid_id, prayer, jamaat_time, trust_level, updated_at FROM prayer_cache');
+  return rows.map((row) => ({
+    masjidId: row.masjid_id,
+    prayer: row.prayer,
+    jamaatTime: row.jamaat_time,
+    trustLevel: row.trust_level ?? 'approximate',
+    updatedAt: row.updated_at,
+  }));
 }
 
 export async function writePrayerCache(

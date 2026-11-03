@@ -9,6 +9,8 @@ export const colors = {
   verifiedText: '#0B5A2A',
   verifiedBg: '#E3F3E8',
   white: '#FFFFFF',
+  onPrimary: '#FFFFFF',
+  line: '#E4E0D6',
 } as const;
 
 export const darkColors = {
@@ -22,6 +24,8 @@ export const darkColors = {
   verifiedText: '#D7F5E3',
   verifiedBg: '#143524',
   white: '#1B332C',
+  onPrimary: '#12261F',
+  line: '#2C463E',
 } as const;
 
 export const touchTarget = 44;

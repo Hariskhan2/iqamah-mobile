@@ -8,7 +8,8 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { AppState, View } from 'react-native';
+import { AppState, Image, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
 import { rescheduleSavedAlerts } from '@/src/notifications/schedule';
@@ -16,7 +17,8 @@ import { readSession } from '@/src/saved/cache';
 import { useSession } from '@/src/auth/session';
 import '@/src/shared/i18n';
 import { useLocaleStore } from '@/src/shared/i18n/locale-store';
-import { colors } from '@/src/shared/theme/tokens';
+import { duration, easing } from '@/src/shared/theme/motion';
+import { useColors } from '@/src/shared/theme/useColors';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -26,6 +28,9 @@ const queryClient = new QueryClient();
 
 export default function RootLayout() {
   const isRTL = useLocaleStore((state) => state.isRTL);
+  const palette = useColors();
+  const splashOpacity = useSharedValue(1);
+  const splashStyle = useAnimatedStyle(() => ({ opacity: splashOpacity.value }));
   const [loaded, error] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
@@ -39,10 +44,10 @@ export default function RootLayout() {
   }, [error]);
 
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
+    if (!loaded) return;
+    void SplashScreen.hideAsync();
+    splashOpacity.value = withTiming(0, { duration: duration.base, easing: easing.out });
+  }, [loaded, splashOpacity]);
 
   useEffect(() => {
     void readSession().then((session) => {
@@ -59,18 +64,30 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
     <QueryClientProvider client={queryClient}>
-    <View style={{ flex: 1, direction: isRTL ? 'rtl' : 'ltr', backgroundColor: colors.sand }}>
+    <View style={{ flex: 1, direction: isRTL ? 'rtl' : 'ltr', backgroundColor: palette.sand }}>
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.sand },
-          headerTintColor: colors.ink,
-          contentStyle: { backgroundColor: colors.sand },
+          headerStyle: { backgroundColor: palette.sand },
+          headerTintColor: palette.ink,
+          contentStyle: { backgroundColor: palette.sand },
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
+      <Animated.View pointerEvents="none" style={[styles.splash, splashStyle, { backgroundColor: palette.primary }]}>
+        <Image source={require('../assets/brand/adaptive-foreground.png')} style={styles.mark} resizeMode="contain" />
+      </Animated.View>
     </View>
     </QueryClientProvider>
     </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  splash: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mark: { width: 120, height: 120 },
+});

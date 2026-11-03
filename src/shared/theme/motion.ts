@@ -5,6 +5,9 @@ export const duration = {
   fast: 180,
   base: 250,
   slow: 350,
+  shimmer: 1200,
+  stagger: 40,
+  pulse: 2000,
 } as const;
 
 export const easing = {

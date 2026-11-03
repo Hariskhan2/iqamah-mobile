@@ -1,7 +1,11 @@
 {
   "common": {
     "error": "Tidak dapat dimuat. Periksa koneksi dan coba lagi.",
-    "retry": "Coba lagi"
+    "retry": "Coba lagi",
+    "lastUpdated": "Terakhir diperbarui dari ponsel ini.",
+    "undo": "Urungkan",
+    "removed": "Dihapus",
+    "dismiss": "Tutup"
   },
   "tabs": {
     "nearby": "Terdekat",
@@ -18,7 +22,11 @@
     "add": "Tambah masjid",
     "yourLocation": "Lokasi Anda",
     "added": "Disimpan untuk ditinjau",
-    "name": "Nama masjid"
+    "name": "Nama masjid",
+    "why": "Iqamah memakai lokasi hanya saat aplikasi terbuka untuk menampilkan masjid terdekat.",
+    "continue": "Lanjut",
+    "wider": "Perlebar pencarian",
+    "focusSearch": "Cari kota"
   },
   "saved": {
     "placeholder": "Masjid tersimpan akan muncul di sini.",
@@ -32,13 +40,16 @@
       "tone": "Nada",
       "soft": "Lembut"
     },
-    "changed": "Masjid tersimpan mengubah waktu jamaah."
+    "changed": "Masjid tersimpan mengubah waktu jamaah.",
+    "emptyAction": "Cari masjid terdekat"
   },
   "qibla": {
     "placeholder": "Kompas menyusul di fase berikutnya.",
     "needPlace": "Atur lokasi di Terdekat untuk menghadap Kakbah.",
     "aligned": "Anda menghadap kiblat",
-    "turn": "Putar mengikuti panah"
+    "turn": "Putar mengikuti panah",
+    "calibrate": "Gerakkan ponsel membentuk angka delapan untuk mengkalibrasi kompas.",
+    "openNearby": "Atur lokasi di Terdekat"
   },
   "settings": {
     "language": "Bahasa",
@@ -109,7 +120,9 @@
     "create": "Buat akun",
     "google": "Lanjut dengan Google",
     "apple": "Lanjut dengan Apple",
-    "out": "Keluar"
+    "out": "Keluar",
+    "failed": "Masuk gagal. Periksa data dan coba lagi.",
+    "missingGoogle": "Masuk Google belum disiapkan di versi ini."
   },
   "notifications": {
     "oem": "Di sebagian ponsel Android, izinkan alarm tepat dan mulai otomatis agar azan tetap berbunyi setelah mulai ulang."
@@ -120,5 +133,9 @@
     "account": "Masuk dengan email, Google, atau Apple bersifat pilihan. Menghapus akun menghapus profil, sesi, simpanan, dan token push.",
     "notifications": "Alarm azan tetap di ponsel ini. Token push dikirim hanya saat waktu jamaah masjid tersimpan berubah.",
     "delete": "Hapus akun"
+  },
+  "notFound": {
+    "title": "Layar ini tidak ada",
+    "home": "Kembali ke Terdekat"
   }
 }

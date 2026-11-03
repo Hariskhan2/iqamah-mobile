@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { useFindOne } from '@/src/api/generated/masjids/masjids';
 import type { MasjidDetailDto } from '@/src/api/generated/model';
@@ -10,13 +10,15 @@ import { useSession } from '@/src/auth/session';
 import { ImamTools } from '@/src/masjid/ImamTools';
 import { SuggestCorrection } from '@/src/masjid/SuggestCorrection';
 import { deviceApproximate } from '@/src/masjid/approximate';
-import { minutesUntilNext, nextPrayerName } from '@/src/masjid/countdown';
+import { JamaatClock } from '@/src/masjid/JamaatClock';
 import { clockInZone, deviceTimeZone } from '@/src/modes/local-time';
+import { rememberMasjid, readPrayerCache, writePrayerCache } from '@/src/saved/cache';
+import { useSavedCount } from '@/src/saved/count';
 import { TrustBadge } from '@/src/nearby/TrustBadge';
 import { formatClock } from '@/src/settings/format';
 import { usePrefsStore } from '@/src/settings/prefs';
 import { haptic } from '@/src/shared/haptics';
-import { duration, easing } from '@/src/shared/theme/motion';
+import { duration, easing, spring } from '@/src/shared/theme/motion';
 import { colors, touchTarget } from '@/src/shared/theme/tokens';
 import { AppText } from '@/src/shared/ui/AppText';
 import { Skeleton } from '@/src/shared/ui/Skeleton';
@@ -25,8 +27,12 @@ type TimeRow = { prayer: string; azanTime: string; jamaatTime: string | null; tr
 
 export default function MasjidDetailScreen() {
   const { t } = useTranslation();
-  const params = useLocalSearchParams<{ id: string; lat?: string; lng?: string }>();
+  const params = useLocalSearchParams<{ id: string; lat?: string; lng?: string; name?: string; prayer?: string; jamaat?: string; trust?: string }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
+  const previewName = firstParam(params.name);
+  const previewPrayer = firstParam(params.prayer);
+  const previewJamaat = firstParam(params.jamaat);
+  const previewTrust = firstParam(params.trust);
   const query = useFindOne(id);
   const session = useSession((state) => state.session);
   const prefs = usePrefsStore();
@@ -40,23 +46,56 @@ export default function MasjidDetailScreen() {
   const special = readSpecial(detail).map((row) =>
     detail && traveling ? { ...row, jamaatTime: row.jamaatTime ? clockInZone(row.jamaatTime, detail.timezone, deviceZone) : null } : row,
   );
-  const [now, setNow] = useState(() => new Date());
   const [notice, setNotice] = useState<string | null>(null);
+  const [upcoming, setUpcoming] = useState<string | null>(previewPrayer || null);
+  const [cached, setCached] = useState<TimeRow[]>([]);
+  const mark = useSharedValue(1);
+  const bookmarkMotion = useAnimatedStyle(() => ({ transform: [{ scale: mark.value }] }));
+  const setCount = useSavedCount((state) => state.setCount);
+  const count = useSavedCount((state) => state.count);
   useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  const remaining = detail ? minutesUntilNext(detail.timezone, rows, now) : null;
-  const upcoming = detail ? nextPrayerName(detail.timezone, rows, now) : null;
+    if (!id || !detail || !query.dataUpdatedAt) return;
+    const times = readTimes(detail);
+    if (times.length === 0) return;
+    const stamp = new Date(query.dataUpdatedAt).toISOString();
+    void writePrayerCache(times.map((row) => ({
+      masjidId: id,
+      prayer: row.prayer,
+      jamaatTime: row.jamaatTime,
+      trustLevel: row.trustLevel,
+      updatedAt: stamp,
+    })));
+  }, [detail, id, query.dataUpdatedAt]);
+  useEffect(() => {
+    if (!id) return;
+    void readPrayerCache().then((cachedRows) => {
+      setCached(cachedRows.filter((row) => row.masjidId === id).map((row) => ({
+        prayer: row.prayer,
+        azanTime: row.jamaatTime ?? '',
+        jamaatTime: row.jamaatTime,
+        trustLevel: row.trustLevel,
+      })));
+    });
+  }, [id]);
+  const visible = shown.length > 0 ? shown : cached.length > 0 ? cached : previewPrayer ? [{
+    prayer: previewPrayer,
+    azanTime: previewJamaat || '00:00',
+    jamaatTime: previewJamaat || null,
+    trustLevel: previewTrust || 'approximate',
+  }] : [];
 
   async function bookmark() {
-    if (!id) return;
-    setNotice(null);
+    if (!id || !session) return;
+    const previous = count;
+    setCount(previous + 1);
+    mark.value = withSequence(withSpring(1.2, spring.default), withSpring(1, spring.default));
+    haptic('light');
+    setNotice(t('detail.saved'));
     try {
       await save({ masjidId: id, azanEnabled: false, reminderMinutes: [], includeWalk: false, soundId: 'default' });
-      haptic('light');
-      setNotice(t('detail.saved'));
+      await rememberMasjid(id, String(detail?.names[0]?.name ?? previewName ?? id));
     } catch {
+      setCount(previous);
       haptic('warning');
       setNotice(t('detail.saveFailed'));
     }
@@ -64,11 +103,11 @@ export default function MasjidDetailScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: String(detail?.names[0]?.name ?? t('tabs.nearby')) }} />
-      {query.isPending && !detail ? <Skeleton /> : null}
-      {query.isError && !detail ? (
+      <Stack.Screen options={{ title: String(detail?.names[0]?.name ?? previewName ?? t('tabs.nearby')) }} />
+      {query.isPending && visible.length === 0 ? <Skeleton variant="cards" /> : null}
+      {query.isError ? (
         <View>
-          <AppText>{t('common.error')}</AppText>
+          <AppText>{t('common.error')} {cached.length > 0 ? t('common.lastUpdated') : ''}</AppText>
           <Pressable accessibilityRole="button" accessibilityLabel={t('common.retry')} onPress={() => void query.refetch()} style={styles.button}>
             <AppText style={styles.buttonLabel}>{t('common.retry')}</AppText>
           </Pressable>
@@ -77,13 +116,14 @@ export default function MasjidDetailScreen() {
       {traveling ? <ModeBanner label={t('modes.local')} /> : null}
       {special.some((row) => row.scheduleKind === 'ramadan') ? <ModeBanner label={t('modes.ramadan')} /> : null}
       {special.some((row) => row.scheduleKind === 'eid') ? <ModeBanner label={t('modes.eid')} /> : null}
-      {remaining !== null ? (
-        <AppText numeric variant="title" accessibilityLiveRegion="polite">
-          {remaining === 0 ? t('detail.now') : `${remaining} ${t('detail.countdown')}`}
-        </AppText>
-      ) : null}
-      {shown.map((row) => (
-        <View key={row.prayer} style={[styles.row, row.prayer === upcoming && styles.nextRow]}>
+      <JamaatClock
+        timezone={detail?.timezone ?? deviceZone}
+        times={visible}
+        onUpcoming={(name) => setUpcoming((current) => (current === name ? current : name))}
+      />
+      {visible.map((row) => (
+        <View key={row.prayer} style={styles.row}>
+          {row.prayer === upcoming ? <View pointerEvents="none" style={styles.nextWash} /> : null}
           <AppText>{row.prayer}</AppText>
           <AppText numeric>
             {formatClock(row.azanTime, prefs.clock)}
@@ -92,7 +132,7 @@ export default function MasjidDetailScreen() {
           {row.trustLevel === 'approximate' ? (
             <AppText style={styles.approx}>{t('detail.approximate')}</AppText>
           ) : (
-            <TrustBadge level={row.trustLevel} />
+            <TrustBadge level={row.trustLevel} celebrate={row.prayer === upcoming} />
           )}
         </View>
       ))}
@@ -115,6 +155,7 @@ export default function MasjidDetailScreen() {
       <FacilityChips facilities={detail?.facilities ?? {}} />
       {id ? <SuggestCorrection masjidId={id} lat={lat} lng={lng} signedIn={session !== null} /> : null}
       {id ? <ImamTools masjidId={id} signedIn={session !== null} /> : null}
+      <Animated.View style={bookmarkMotion}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('detail.bookmark')}
@@ -125,9 +166,14 @@ export default function MasjidDetailScreen() {
       >
         <AppText>{t('detail.bookmark')}</AppText>
       </Pressable>
+      </Animated.View>
       {notice ? <AppText accessibilityLiveRegion="polite">{notice}</AppText> : null}
     </ScrollView>
   );
+}
+
+function firstParam(value: string | string[] | undefined): string {
+  return (Array.isArray(value) ? value[0] : value) ?? '';
 }
 
 function ModeBanner({ label }: { label: string }) {
@@ -235,8 +281,8 @@ function readTimes(detail: MasjidDetailDto | null): TimeRow[] {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.sand },
   content: { padding: 20, gap: 12 },
-  row: { minHeight: touchTarget, justifyContent: 'center', gap: 4, borderRadius: 12, paddingHorizontal: 8 },
-  nextRow: { backgroundColor: colors.verifiedBg },
+  row: { minHeight: touchTarget, justifyContent: 'center', gap: 4, borderRadius: 12, paddingHorizontal: 8, overflow: 'hidden' },
+  nextWash: { ...StyleSheet.absoluteFill, backgroundColor: colors.verifiedBg },
   approx: { color: colors.alertText },
   banner: {
     minHeight: touchTarget,
@@ -261,8 +307,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.white,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.primary,
   },
-  bookmarkDisabled: { opacity: 0.45 },
+  bookmarkDisabled: { borderColor: colors.line, backgroundColor: colors.sand },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     minHeight: touchTarget,

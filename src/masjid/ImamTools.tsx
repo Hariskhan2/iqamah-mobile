@@ -17,10 +17,13 @@ export function ImamTools({ masjidId, signedIn }: Props) {
   const [women, setWomen] = useState(false);
   const [parking, setParking] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   if (!signedIn) return null;
 
   async function run(action: () => Promise<unknown>, message: string) {
+    if (busy) return;
+    setBusy(true);
     setNotice(null);
     try {
       await action();
@@ -29,6 +32,8 @@ export function ImamTools({ masjidId, signedIn }: Props) {
     } catch {
       haptic('warning');
       setNotice(t('common.error'));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -44,6 +49,8 @@ export function ImamTools({ masjidId, signedIn }: Props) {
       />
       <Pressable
         accessibilityRole="button"
+        accessibilityState={{ disabled: busy }}
+        disabled={busy}
         onPress={() => void run(() => requestClaim(masjidId, { evidence }), t('detail.claimed'))}
         style={styles.button}
       >
@@ -51,6 +58,8 @@ export function ImamTools({ masjidId, signedIn }: Props) {
       </Pressable>
       <Pressable
         accessibilityRole="button"
+        accessibilityState={{ disabled: busy }}
+        disabled={busy}
         onPress={() => void run(() => requestImam(masjidId), t('detail.requested'))}
         style={styles.secondary}
       >
@@ -60,6 +69,8 @@ export function ImamTools({ masjidId, signedIn }: Props) {
       <TextInput value={jamaatTime} onChangeText={setJamaatTime} style={styles.input} />
       <Pressable
         accessibilityRole="button"
+        accessibilityState={{ disabled: busy }}
+        disabled={busy}
         onPress={() => void run(() => publishTime(masjidId, { prayer, jamaatTime }), t('detail.published'))}
         style={styles.button}
       >
@@ -67,6 +78,8 @@ export function ImamTools({ masjidId, signedIn }: Props) {
       </Pressable>
       <Pressable
         accessibilityRole="button"
+        accessibilityState={{ disabled: busy }}
+        disabled={busy}
         onPress={() =>
           void run(() => uploadSchedule(masjidId, { rows: [{ prayer, jamaatTime }] }), t('detail.uploaded'))
         }
@@ -80,6 +93,8 @@ export function ImamTools({ masjidId, signedIn }: Props) {
       <Toggle label={t('detail.parking')} value={parking} onChange={setParking} />
       <Pressable
         accessibilityRole="button"
+        accessibilityState={{ disabled: busy }}
+        disabled={busy}
         onPress={() => void run(() => updateFacilities(masjidId, { wudu, women, parking }), t('detail.saveFacilities'))}
         style={styles.secondary}
       >

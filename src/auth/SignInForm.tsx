@@ -14,37 +14,53 @@ export function SignInForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   async function emailAuth(create: boolean) {
     setError(null);
-    const result = create ? await register({ email, password }) : await login({ email, password });
-    setSession(readTokens(result));
+    setBusy(true);
+    try {
+      const result = create ? await register({ email, password }) : await login({ email, password });
+      setSession(readTokens(result));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function withGoogle() {
     setError(null);
     const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
     if (!webClientId) {
-      setError('Google client id is not configured');
+      setError(t('auth.missingGoogle'));
       return;
     }
-    GoogleSignin.configure({
-      webClientId,
-      iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-    });
-    const response = await GoogleSignin.signIn();
-    const idToken = response.data?.idToken;
-    if (!idToken) throw new Error('Google did not return a token');
-    setSession(readTokens(await google({ idToken })));
+    setBusy(true);
+    try {
+      GoogleSignin.configure({
+        webClientId,
+        iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+      });
+      const response = await GoogleSignin.signIn();
+      const idToken = response.data?.idToken;
+      if (!idToken) throw new Error('missing token');
+      setSession(readTokens(await google({ idToken })));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function withApple() {
     setError(null);
-    const credential = await AppleAuthentication.signInAsync({
-      requestedScopes: [AppleAuthentication.AppleAuthenticationScope.EMAIL],
-    });
-    if (!credential.identityToken) throw new Error('Apple did not return a token');
-    setSession(readTokens(await apple({ identityToken: credential.identityToken })));
+    setBusy(true);
+    try {
+      const credential = await AppleAuthentication.signInAsync({
+        requestedScopes: [AppleAuthentication.AppleAuthenticationScope.EMAIL],
+      });
+      if (!credential.identityToken) throw new Error('missing token');
+      setSession(readTokens(await apple({ identityToken: credential.identityToken })));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -68,17 +84,41 @@ export function SignInForm() {
         onChangeText={setPassword}
         style={styles.input}
       />
-      <Pressable accessibilityRole="button" onPress={() => void emailAuth(false).catch((reason: Error) => setError(reason.message))} style={styles.button}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: busy }}
+        onPress={() => void emailAuth(false).catch(() => setError(t('auth.failed')))}
+        disabled={busy}
+        style={[styles.button, busy && styles.busy]}
+      >
         <AppText style={styles.buttonLabel}>{t('auth.signIn')}</AppText>
       </Pressable>
-      <Pressable accessibilityRole="button" onPress={() => void emailAuth(true).catch((reason: Error) => setError(reason.message))} style={styles.secondary}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: busy }}
+        onPress={() => void emailAuth(true).catch(() => setError(t('auth.failed')))}
+        disabled={busy}
+        style={[styles.secondary, busy && styles.busy]}
+      >
         <AppText>{t('auth.create')}</AppText>
       </Pressable>
-      <Pressable accessibilityRole="button" onPress={() => void withGoogle().catch((reason: Error) => setError(reason.message))} style={styles.secondary}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: busy }}
+        onPress={() => void withGoogle().catch(() => setError(t('auth.failed')))}
+        disabled={busy}
+        style={[styles.secondary, busy && styles.busy]}
+      >
         <AppText>{t('auth.google')}</AppText>
       </Pressable>
       {Platform.OS === 'ios' ? (
-        <Pressable accessibilityRole="button" onPress={() => void withApple().catch((reason: Error) => setError(reason.message))} style={styles.secondary}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: busy }}
+          onPress={() => void withApple().catch(() => setError(t('auth.failed')))}
+          disabled={busy}
+          style={[styles.secondary, busy && styles.busy]}
+        >
           <AppText>{t('auth.apple')}</AppText>
         </Pressable>
       ) : null}
@@ -110,8 +150,11 @@ const styles = StyleSheet.create({
     minHeight: touchTarget,
     backgroundColor: colors.white,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  busy: { backgroundColor: colors.sand, borderWidth: 1, borderColor: colors.muted },
   error: { color: colors.alertText },
 });

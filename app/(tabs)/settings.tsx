@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { router } from 'expo-router';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { deviceApproximate } from '@/src/masjid/approximate';
 import { usePlaceStore } from '@/src/location/place-store';
@@ -9,6 +10,7 @@ import { methods, usePrefsStore } from '@/src/settings/prefs';
 import { AppLocale, locales } from '@/src/shared/i18n';
 import { useLocaleStore } from '@/src/shared/i18n/locale-store';
 import { haptic } from '@/src/shared/haptics';
+import { duration } from '@/src/shared/theme/motion';
 import { colors, touchTarget } from '@/src/shared/theme/tokens';
 import { AppText } from '@/src/shared/ui/AppText';
 
@@ -29,6 +31,16 @@ export default function SettingsScreen() {
   const setLocale = useLocaleStore((state) => state.setLocale);
   const prefs = usePrefsStore();
   const place = usePlaceStore((state) => state.place);
+  const reduced = useReducedMotion();
+  const fade = useSharedValue(1);
+  useEffect(() => {
+    if (reduced) return;
+    fade.value = withSequence(
+      withTiming(0.45, { duration: duration.instant }),
+      withTiming(1, { duration: duration.fast }),
+    );
+  }, [fade, locale, prefs.unit, reduced]);
+  const crossfade = useAnimatedStyle(() => ({ opacity: fade.value }));
   const preview = deviceApproximate({
     lat: place?.lat ?? 24.86,
     lng: place?.lng ?? 67.01,
@@ -42,6 +54,7 @@ export default function SettingsScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Animated.View style={[crossfade, styles.fade]}>
       <AppText variant="title" accessibilityRole="header">{t('tabs.settings')}</AppText>
       <AppText style={styles.label}>{t('settings.haptics')}</AppText>
       <Choice
@@ -118,6 +131,7 @@ export default function SettingsScreen() {
       <AppText numeric>
         {preview ? `${formatClock(preview.azanTime, prefs.clock)} · ${t('detail.approximate')}` : ''}
       </AppText>
+      </Animated.View>
     </ScrollView>
   );
 }
@@ -142,6 +156,7 @@ function Row({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.sand },
   content: { padding: 20, paddingTop: 64, gap: 8 },
+  fade: { gap: 8 },
   label: { color: colors.muted, marginTop: 12 },
   inline: { flexDirection: 'row', gap: 8 },
   row: {

@@ -1,30 +1,39 @@
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { useNearby } from '@/src/api/generated/masjids/masjids';
 import type { NearbyMasjidDto } from '@/src/api/generated/model';
 import { readDeviceLocation } from '@/src/location/device-location';
 import { searchPlaces, type GeocodeHit } from '@/src/location/nominatim';
 import { usePlaceStore } from '@/src/location/place-store';
-import { AddMasjid } from '@/src/nearby/AddMasjid';
 import { deviceId } from '@/src/nearby/device-id';
+import { MasjidPin } from '@/src/shared/ui/MasjidPin';
 import { MasjidSheet } from '@/src/nearby/MasjidSheet';
 import { NearbyMap } from '@/src/nearby/NearbyMap';
 import { RadiusChips } from '@/src/nearby/RadiusChips';
 import { deviceTimeZone } from '@/src/modes/local-time';
-import { colors, fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { duration } from '@/src/shared/theme/motion';
+import { fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 import { Skeleton } from '@/src/shared/ui/Skeleton';
 
+const SHEET_PADDING = [140, 280, 480];
+
 export default function NearbyScreen() {
   const { t } = useTranslation();
+  const palette = useColors();
   const setPlace = usePlaceStore((state) => state.setPlace);
   const place = usePlaceStore((state) => state.place);
+  const search = useRef<ComponentRef<typeof TextInput>>(null);
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<GeocodeHit[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [radiusM, setRadiusM] = useState(1000);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [sheetIndex, setSheetIndex] = useState(0);
+  const ring = useSharedValue(0);
   const nearby = useNearby(
     { lat: place?.lat ?? 0, lng: place?.lng ?? 0, radiusM },
     {
@@ -35,6 +44,10 @@ export default function NearbyScreen() {
   const masjids = readMasjids(nearby.data);
   const deviceZone = deviceTimeZone();
   const traveling = masjids.some((masjid) => masjid.nextJamaat && masjid.nextJamaat.timezone !== deviceZone);
+  const ringStyle = useAnimatedStyle(() => ({
+    opacity: ring.value,
+    transform: [{ scale: 0.8 + ring.value * 0.4 }],
+  }));
 
   async function useLocation() {
     setNotice(null);
@@ -52,68 +65,102 @@ export default function NearbyScreen() {
     setNotice(next.length === 0 ? t('nearby.noResults') : null);
   }
 
+  function chooseRadius(next: number) {
+    ring.value = 0;
+    ring.value = withSequence(
+      withTiming(1, { duration: duration.fast }),
+      withTiming(0, { duration: duration.fast }),
+    );
+    setTimeout(() => setRadiusM(next), duration.fast);
+  }
+
+  function widen() {
+    const steps = [500, 1000, 2000, 5000];
+    const next = steps.find((step) => step > radiusM) ?? 5000;
+    chooseRadius(next);
+  }
+
   return (
-    <View style={styles.screen}>
+    <View style={[styles.screen, { backgroundColor: palette.sand }]}>
       <AppText variant="title" style={styles.title} accessibilityRole="header">
         {t('tabs.nearby')}
       </AppText>
+      {place ? null : (
+        <View style={styles.explain}>
+          <MasjidPin />
+          <AppText>{t('nearby.why')}</AppText>
+        </View>
+      )}
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={t('nearby.useLocation')}
         onPress={() => void useLocation()}
-        style={styles.button}
+        style={[styles.button, { backgroundColor: palette.primary }]}
       >
-        <AppText style={styles.buttonLabel}>{t('nearby.useLocation')}</AppText>
+        <AppText style={{ color: palette.onPrimary }}>{t('nearby.continue')}</AppText>
       </Pressable>
       <TextInput
+        ref={search}
         accessibilityLabel={t('nearby.searchPlaceholder')}
         placeholder={t('nearby.searchPlaceholder')}
-        placeholderTextColor={colors.muted}
+        placeholderTextColor={palette.muted}
         value={query}
         onChangeText={setQuery}
         onSubmitEditing={() => void onSearch()}
         returnKeyType="search"
-        style={styles.input}
+        style={[styles.input, { backgroundColor: palette.white, color: palette.ink, borderColor: palette.line }]}
       />
-      {notice ? <AppText style={styles.body}>{notice}</AppText> : null}
-      {traveling ? <AppText style={styles.banner}>{t('modes.local')}</AppText> : null}
+      {notice ? <AppText style={{ color: palette.muted }}>{notice}</AppText> : null}
+      {traveling ? <AppText style={[styles.banner, { backgroundColor: palette.alertBg, color: palette.alertText }]}>{t('modes.local')}</AppText> : null}
       {nearby.isError ? (
         <View>
-          <AppText>{t('common.error')}</AppText>
-          <Pressable accessibilityRole="button" accessibilityLabel={t('common.retry')} onPress={() => void nearby.refetch()} style={styles.button}>
-            <AppText style={styles.buttonLabel}>{t('common.retry')}</AppText>
-          </Pressable>
+          <AppText>
+            {t('common.error')}
+            {nearby.dataUpdatedAt ? ` ${t('common.lastUpdated')}` : ''}
+          </AppText>
+          {masjids.length === 0 ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={t('common.retry')} onPress={() => void nearby.refetch()} style={[styles.button, { backgroundColor: palette.primary }]}>
+              <AppText style={{ color: palette.onPrimary }}>{t('common.retry')}</AppText>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
-      {place && nearby.isFetching && masjids.length === 0 ? <Skeleton /> : null}
-      {place ? (
-        <AppText numeric style={styles.body}>
-          {place.label}
-        </AppText>
-      ) : (
-        <AppText style={styles.body}>{t('nearby.placeholder')}</AppText>
-      )}
-      <RadiusChips value={radiusM} onChange={setRadiusM} />
+      {place && nearby.isFetching && masjids.length === 0 ? <Skeleton variant="cards" /> : null}
+      {place ? <AppText numeric style={{ color: palette.muted }}>{place.label}</AppText> : null}
+      <RadiusChips value={radiusM} onChange={chooseRadius} />
       {place ? (
         <View style={styles.map}>
           <NearbyMap
             center={place}
             masjids={masjids}
             selectedId={selectedId}
+            paddingBottom={SHEET_PADDING[sheetIndex] ?? 140}
             onSelect={setSelectedId}
           />
-          {masjids.length === 0 ? <AddMasjid lat={place.lat} lng={place.lng} /> : null}
-          <MasjidSheet masjids={masjids} selectedId={selectedId} onSelect={setSelectedId} />
+          <Animated.View pointerEvents="none" style={[styles.ring, { borderColor: palette.primary }, ringStyle]} />
+          <MasjidSheet
+            masjids={masjids}
+            selectedId={selectedId}
+            radiusM={radiusM}
+            lat={place.lat}
+            lng={place.lng}
+            onSelect={setSelectedId}
+            onSnap={setSheetIndex}
+            onWiden={widen}
+            onSearch={() => search.current?.focus()}
+          />
         </View>
       ) : null}
       {hits.map((hit) => (
         <Pressable
           key={`${hit.lat},${hit.lng}`}
           accessibilityRole="button"
+          accessibilityLabel={hit.label}
           onPress={() => {
             setPlace(hit);
             setHits([]);
           }}
-          style={styles.hit}
+          style={[styles.hit, { backgroundColor: palette.white, borderColor: palette.line }]}
         >
           <AppText>{hit.label}</AppText>
         </Pressable>
@@ -129,44 +176,48 @@ function readMasjids(value: unknown): NearbyMasjidDto[] {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.sand, padding: 20, paddingTop: 64 },
-  title: { color: colors.ink, marginBottom: 12 },
-  body: { color: colors.muted, marginTop: 12 },
+  screen: { flex: 1, padding: 20, paddingTop: 64 },
+  title: { marginBottom: 12 },
+  explain: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
   banner: {
     minHeight: touchTarget,
     marginTop: 12,
-    backgroundColor: colors.alertBg,
-    color: colors.alertText,
     borderRadius: 12,
     paddingHorizontal: 12,
     overflow: 'hidden',
   },
   button: {
     minHeight: touchTarget,
-    backgroundColor: colors.primary,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
   },
-  buttonLabel: { color: colors.white },
   input: {
     minHeight: touchTarget,
     marginTop: 12,
     borderRadius: 12,
-    backgroundColor: colors.white,
+    borderWidth: 1,
     paddingHorizontal: 14,
-    color: colors.ink,
     fontFamily: fonts.jakarta,
     fontSize: 16,
   },
   map: { flex: 1, marginTop: 12, borderRadius: 16, overflow: 'hidden' },
+  ring: {
+    position: 'absolute',
+    top: '30%',
+    alignSelf: 'center',
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    borderWidth: 2,
+  },
   hit: {
     minHeight: touchTarget,
     justifyContent: 'center',
     marginTop: 8,
     paddingHorizontal: 12,
-    backgroundColor: colors.white,
     borderRadius: 12,
+    borderWidth: 1,
   },
 });

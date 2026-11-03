@@ -1,7 +1,11 @@
 {
   "common": {
     "error": "Yüklenemedi. Bağlantıyı kontrol edip yeniden deneyin.",
-    "retry": "Yeniden dene"
+    "retry": "Yeniden dene",
+    "lastUpdated": "Bu telefondan son güncelleme.",
+    "undo": "Geri al",
+    "removed": "Kaldırıldı",
+    "dismiss": "Kapat"
   },
   "tabs": {
     "nearby": "Yakın",
@@ -18,7 +22,11 @@
     "add": "Cami ekle",
     "yourLocation": "Konumunuz",
     "added": "İnceleme için kaydedildi",
-    "name": "Cami adı"
+    "name": "Cami adı",
+    "why": "Iqamah konumunuzu yalnızca uygulama açıkken, yakındaki camileri göstermek için kullanır.",
+    "continue": "Devam",
+    "wider": "Aramayı genişlet",
+    "focusSearch": "Şehir ara"
   },
   "saved": {
     "placeholder": "Kayıtlı camiler burada görünecek.",
@@ -32,13 +40,16 @@
       "tone": "Ton",
       "soft": "Yumuşak"
     },
-    "changed": "Kayıtlı bir cami cemaat vaktini değiştirdi."
+    "changed": "Kayıtlı bir cami cemaat vaktini değiştirdi.",
+    "emptyAction": "Yakında cami bul"
   },
   "qibla": {
     "placeholder": "Pusula sonraki aşamada gelecek.",
     "needPlace": "Kâbe için Yakın sekmesinde konumunuzu seçin.",
     "aligned": "Kıbleye bakıyorsunuz",
-    "turn": "Ok yönüne dönün"
+    "turn": "Ok yönüne dönün",
+    "calibrate": "Pusulayı ayarlamak için telefonu sekiz çizer gibi sallayın.",
+    "openNearby": "Konumu Yakındakiler’de ayarla"
   },
   "settings": {
     "language": "Dil",
@@ -109,7 +120,9 @@
     "create": "Hesap oluştur",
     "google": "Google ile devam",
     "apple": "Apple ile devam",
-    "out": "Çıkış"
+    "out": "Çıkış",
+    "failed": "Giriş olmadı. Bilgileri kontrol edip yeniden deneyin.",
+    "missingGoogle": "Google girişi bu sürümde ayarlı değil."
   },
   "notifications": {
     "oem": "Bazı Android telefonlarda yeniden başlatmadan sonra ezan için tam alarm ve otomatik başlatmaya izin verin."
@@ -120,5 +133,9 @@
     "account": "E-posta, Google veya Apple ile giriş isteğe bağlıdır. Hesabı silmek profili, oturumları, kayıtları ve push belirtecini kaldırır.",
     "notifications": "Ezan alarmları bu telefonda kalır. Push belirteci yalnızca kayıtlı bir caminin cemaat vakti değişince gönderilir.",
     "delete": "Hesabı sil"
+  },
+  "notFound": {
+    "title": "Bu ekran yok",
+    "home": "Yakındakilere dön"
   }
 }

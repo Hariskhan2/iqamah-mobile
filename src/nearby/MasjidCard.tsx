@@ -7,7 +7,8 @@ import { clockInZone, deviceTimeZone } from '@/src/modes/local-time';
 import { formatClock, formatDistance } from '@/src/settings/format';
 import { usePrefsStore } from '@/src/settings/prefs';
 import { duration } from '@/src/shared/theme/motion';
-import { colors, touchTarget } from '@/src/shared/theme/tokens';
+import { touchTarget } from '@/src/shared/theme/tokens';
+import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 import { TrustBadge } from './TrustBadge';
 
@@ -27,32 +28,54 @@ export function MasjidCard({ masjid, selected, onPress }: Props) {
   const jamaat = masjid.nextJamaat?.jamaatTime;
   const shown = jamaat && zone && zone !== deviceZone ? clockInZone(jamaat, zone, deviceZone) : jamaat;
   const reduced = useReducedMotion();
+  const palette = useColors();
   const scale = useSharedValue(1);
+  const tint = useSharedValue(0);
   const pressed = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const wash = useAnimatedStyle(() => ({ opacity: tint.value }));
   return (
-    <Animated.View style={pressed}>
+    <Animated.View
+      style={[
+        styles.card,
+        { borderColor: selected ? palette.amber : palette.line, backgroundColor: palette.white },
+        pressed,
+      ]}
+    >
+    <Animated.View pointerEvents="none" style={[styles.wash, { backgroundColor: palette.alertBg }, wash]} />
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={masjid.name}
       accessibilityState={{ selected }}
       onPressIn={() => {
-        if (!reduced) scale.value = withTiming(0.98, { duration: duration.instant });
+        if (!reduced) {
+          scale.value = withTiming(0.98, { duration: duration.instant });
+          tint.value = withTiming(0.45, { duration: duration.instant });
+        }
       }}
       onPressOut={() => {
         scale.value = withTiming(1, { duration: duration.instant });
+        tint.value = withTiming(0, { duration: duration.instant });
       }}
       onPress={() => {
         onPress();
         router.push({
           pathname: '/masjid/[id]',
-          params: { id: masjid.id, lat: String(masjid.lat), lng: String(masjid.lng) },
+          params: {
+            id: masjid.id,
+            lat: String(masjid.lat),
+            lng: String(masjid.lng),
+            name: masjid.name,
+            prayer: masjid.nextJamaat?.prayer ?? '',
+            jamaat: shown ?? '',
+            trust: trust,
+          },
         });
       }}
-      style={[styles.card, selected && styles.selected]}
+      style={styles.press}
     >
       <AppText variant="title">{masjid.name}</AppText>
       <View style={styles.row}>
-        <AppText numeric style={styles.muted}>
+        <AppText numeric style={{ color: palette.muted }}>
           {formatDistance(masjid.distanceM, unit)} · {t('card.walk', { count: masjid.walkMinutes })}
         </AppText>
       </View>
@@ -71,14 +94,12 @@ export function MasjidCard({ masjid, selected, onPress }: Props) {
 const styles = StyleSheet.create({
   card: {
     minHeight: touchTarget,
-    backgroundColor: colors.white,
     borderRadius: 16,
-    padding: 14,
+    borderWidth: 1,
     marginHorizontal: 16,
     marginBottom: 10,
-    gap: 6,
   },
-  selected: { borderWidth: 2, borderColor: colors.amber },
+  press: { padding: 14, gap: 6 },
+  wash: { ...StyleSheet.absoluteFill, borderRadius: 16 },
   row: { flexDirection: 'row' },
-  muted: { color: colors.muted },
 });

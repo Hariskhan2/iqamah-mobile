@@ -21,6 +21,7 @@ export function SuggestCorrection({ masjidId, lat, lng, signedIn }: Props) {
   const [jamaatTime, setJamaatTime] = useState('05:40');
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending[]>([]);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!signedIn) return;
@@ -30,9 +31,17 @@ export function SuggestCorrection({ masjidId, lat, lng, signedIn }: Props) {
   if (!signedIn || !Number.isFinite(lat) || !Number.isFinite(lng)) return null;
 
   async function submit() {
+    if (busy) return;
+    setBusy(true);
     setNotice(null);
-    await suggestTime(masjidId, { prayer, jamaatTime, userLat: lat, userLng: lng });
-    setNotice(t('detail.suggested'));
+    try {
+      await suggestTime(masjidId, { prayer, jamaatTime, userLat: lat, userLng: lng });
+      setNotice(t('detail.suggested'));
+    } catch {
+      setNotice(t('common.error'));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function confirm(id: string) {
@@ -45,7 +54,7 @@ export function SuggestCorrection({ masjidId, lat, lng, signedIn }: Props) {
       <AppText>{t('detail.suggest')}</AppText>
       <TextInput value={prayer} onChangeText={setPrayer} style={styles.input} accessibilityLabel={t('detail.suggest')} />
       <TextInput value={jamaatTime} onChangeText={setJamaatTime} style={styles.input} />
-      <Pressable accessibilityRole="button" onPress={() => void submit()} style={styles.button}>
+      <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy }} disabled={busy} onPress={() => void submit()} style={styles.button}>
         <AppText style={styles.buttonLabel}>{t('detail.suggest')}</AppText>
       </Pressable>
       {pending.map((item) => (
