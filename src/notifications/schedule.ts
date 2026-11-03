@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { readBookmarks, readPrayerCache } from '@/src/saved/cache';
+import { publishWidget } from '@/src/widget/publish';
 import { planAlerts } from './plan';
 
 Notifications.setNotificationHandler({
@@ -14,6 +15,7 @@ Notifications.setNotificationHandler({
 });
 
 export async function rescheduleSavedAlerts(): Promise<number> {
+  await publishWidget();
   const permission = await Notifications.requestPermissionsAsync();
   if (!permission.granted) return 0;
   if (Platform.OS === 'android') {
@@ -55,7 +57,7 @@ export async function rescheduleSavedAlerts(): Promise<number> {
 }
 
 function soundFile(soundId: string): string {
-  if (soundId === 'tone') return 'azan-tone.wav';
-  if (soundId === 'soft') return 'azan-soft.wav';
+  if (soundId === 'tone') return 'azan_tone.wav';
+  if (soundId === 'soft') return 'azan_soft.wav';
   return 'azan.wav';
 }

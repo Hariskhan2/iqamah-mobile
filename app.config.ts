@@ -16,6 +16,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     supportsTablet: true,
     bundleIdentifier: 'com.iqamah.app',
     usesAppleSignIn: true,
+    entitlements: {
+      'com.apple.security.application-groups': ['group.com.iqamah.app'],
+    },
   },
   android: {
     package: 'com.iqamah.app',
@@ -38,6 +41,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     'expo-router',
+    '@bacons/apple-targets',
+    './plugins/withIqamahWidget',
     'expo-dev-client',
     'expo-localization',
     'expo-sqlite',
@@ -63,7 +68,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         icon: './assets/brand/notification-glyph.png',
         color: '#0F4C45',
-        sounds: ['./assets/sounds/azan.wav', './assets/sounds/azan-tone.wav', './assets/sounds/azan-soft.wav'],
+        sounds: ['./assets/sounds/azan.wav', './assets/sounds/azan_tone.wav', './assets/sounds/azan_soft.wav'],
       },
     ],
     [
