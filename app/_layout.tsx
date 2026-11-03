@@ -17,7 +17,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
 import * as Localization from 'expo-localization';
 import { rescheduleSavedAlerts } from '@/src/notifications/schedule';
-import { readMeta, readSession } from '@/src/saved/cache';
+import { readBookmarks, readMeta, readSession } from '@/src/saved/cache';
+import { useSavedCount } from '@/src/saved/count';
 import { usePlaceStore, type Place } from '@/src/location/place-store';
 import { useSession } from '@/src/auth/session';
 import '@/src/shared/i18n';
@@ -88,6 +89,7 @@ export default function RootLayout() {
     void readSession().then((session) => {
       if (session) useSession.setState({ session });
     });
+    void readBookmarks().then((rows) => useSavedCount.getState().setCount(rows.length));
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void rescheduleSavedAlerts();
     });

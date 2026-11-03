@@ -69,6 +69,38 @@ export async function readBookmarks(): Promise<BookmarkDto[]> {
   }));
 }
 
+export async function saveLocalBookmark(row: BookmarkDto, name: string): Promise<number> {
+  const db = await database();
+  await rememberMasjid(row.masjidId, name);
+  await db.runAsync(
+    `INSERT INTO bookmarks (masjid_id, azan_enabled, reminder_minutes, include_walk, sound_id)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(masjid_id) DO UPDATE SET
+       azan_enabled = excluded.azan_enabled,
+       reminder_minutes = excluded.reminder_minutes,
+       include_walk = excluded.include_walk,
+       sound_id = excluded.sound_id`,
+    row.masjidId,
+    row.azanEnabled ? 1 : 0,
+    JSON.stringify(row.reminderMinutes),
+    row.includeWalk ? 1 : 0,
+    row.soundId,
+  );
+  return countBookmarks();
+}
+
+export async function removeLocalBookmark(masjidId: string): Promise<number> {
+  const db = await database();
+  await db.runAsync('DELETE FROM bookmarks WHERE masjid_id = ?', masjidId);
+  return countBookmarks();
+}
+
+async function countBookmarks(): Promise<number> {
+  const db = await database();
+  const row = await db.getFirstAsync<{ count: number }>('SELECT COUNT(*) AS count FROM bookmarks');
+  return row?.count ?? 0;
+}
+
 export async function rememberMasjid(id: string, name: string): Promise<void> {
   const db = await database();
   await db.execAsync('CREATE TABLE IF NOT EXISTS masjid_labels (masjid_id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL)');

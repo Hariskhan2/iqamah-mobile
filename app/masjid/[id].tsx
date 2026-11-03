@@ -6,14 +6,14 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSeque
 import { useTranslation } from 'react-i18next';
 import { useFindOne } from '@/src/api/generated/masjids/masjids';
 import type { MasjidDetailDto } from '@/src/api/generated/model';
-import { save } from '@/src/api/generated/bookmarks/bookmarks';
+import { removeBookmark, save } from '@/src/api/generated/bookmarks/bookmarks';
 import { useSession } from '@/src/auth/session';
 import { ImamTools } from '@/src/masjid/ImamTools';
 import { SuggestCorrection } from '@/src/masjid/SuggestCorrection';
 import { deviceApproximate } from '@/src/masjid/approximate';
 import { JamaatClock } from '@/src/masjid/JamaatClock';
 import { clockInZone, deviceTimeZone } from '@/src/modes/local-time';
-import { rememberMasjid, readPrayerCache, writePrayerCache } from '@/src/saved/cache';
+import { readBookmarks, readPrayerCache, removeLocalBookmark, saveLocalBookmark, writePrayerCache } from '@/src/saved/cache';
 import { useSavedCount } from '@/src/saved/count';
 import { TrustBadge } from '@/src/nearby/TrustBadge';
 import { formatClock, formatDistance } from '@/src/settings/format';
@@ -60,7 +60,6 @@ export default function MasjidDetailScreen() {
   const mark = useSharedValue(1);
   const bookmarkMotion = useAnimatedStyle(() => ({ transform: [{ scale: mark.value }] }));
   const setCount = useSavedCount((state) => state.setCount);
-  const count = useSavedCount((state) => state.count);
   useEffect(() => {
     if (!id || !detail || !query.dataUpdatedAt) return;
     const times = readTimes(detail);
@@ -76,6 +75,7 @@ export default function MasjidDetailScreen() {
   }, [detail, id, query.dataUpdatedAt]);
   useEffect(() => {
     if (!id) return;
+    void readBookmarks().then((rows) => setSaved(rows.some((row) => row.masjidId === id)));
     void readPrayerCache().then((cachedRows) => {
       const rowsForMasjid = cachedRows.filter((row) => row.masjidId === id);
       setCached(rowsForMasjid.map((row) => ({
@@ -96,21 +96,35 @@ export default function MasjidDetailScreen() {
 
   async function bookmark() {
     if (!id) return;
-    if (!session) {
-      setNotice(t('auth.signIn'));
-      return;
-    }
-    const previous = count;
-    setCount(previous + 1);
+    const name = String(detail?.names[0]?.name ?? previewName ?? id);
     mark.value = withSequence(withSpring(1.2, spring.default), withSpring(1, spring.default));
     haptic('light');
+    if (saved) {
+      const next = await removeLocalBookmark(id);
+      setCount(next);
+      setSaved(false);
+      setNotice(t('common.removed'));
+      if (session) {
+        try {
+          await removeBookmark(id);
+        } catch {
+          haptic('warning');
+          setNotice(t('detail.saveFailed'));
+        }
+      }
+      return;
+    }
+    const next = await saveLocalBookmark(
+      { masjidId: id, azanEnabled: false, reminderMinutes: [], includeWalk: false, soundId: 'default' },
+      name,
+    );
+    setCount(next);
+    setSaved(true);
     setNotice(t('detail.saved'));
+    if (!session) return;
     try {
       await save({ masjidId: id, azanEnabled: false, reminderMinutes: [], includeWalk: false, soundId: 'default' });
-      await rememberMasjid(id, String(detail?.names[0]?.name ?? previewName ?? id));
-      setSaved(true);
     } catch {
-      setCount(previous);
       haptic('warning');
       setNotice(t('detail.saveFailed'));
     }
