@@ -48,7 +48,8 @@
       "soft": "Soft"
     },
     "changed": "A saved masjid changed a jamaat time.",
-    "emptyAction": "Find a masjid nearby"
+    "emptyAction": "Find a masjid nearby",
+    "localOnly": "Saved on this phone only"
   },
   "qibla": {
     "placeholder": "The compass arrives in a later phase.",

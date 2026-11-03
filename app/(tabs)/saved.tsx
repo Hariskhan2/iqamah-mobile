@@ -6,7 +6,6 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { removeBookmark, save, sync } from '@/src/api/generated/bookmarks/bookmarks';
 import type { BookmarkDto } from '@/src/api/generated/model';
-import { SignInForm } from '@/src/auth/SignInForm';
 import { promptSignIn } from '@/src/auth/sign-in-sheet';
 import { useSession } from '@/src/auth/session';
 import { haptic } from '@/src/shared/haptics';
@@ -14,7 +13,10 @@ import { duration, easing } from '@/src/shared/theme/motion';
 import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
-import { isStale, readBookmarks, readMasjidNames, readSyncedAt, saveLocalBookmark, writeBookmarks, writePrayerCache } from '@/src/saved/cache';
+import { deviceTimeZone, minutesUntil } from '@/src/modes/local-time';
+import { formatClock } from '@/src/settings/format';
+import { usePrefsStore } from '@/src/settings/prefs';
+import { isStale, readBookmarks, readMasjidNames, readPrayerCache, readSyncedAt, removeLocalBookmark, saveLocalBookmark, writeBookmarks, writePrayerCache } from '@/src/saved/cache';
 import { useSavedCount } from '@/src/saved/count';
 import { rescheduleSavedAlerts } from '@/src/notifications/schedule';
 import { AzanCard } from '@/src/saved/AzanCard';
@@ -27,7 +29,9 @@ export default function SavedScreen() {
   const session = useSession((state) => state.session);
   const clear = useSession((state) => state.clear);
   const setCount = useSavedCount((state) => state.setCount);
+  const clock = usePrefsStore((state) => state.clock);
   const [rows, setRows] = useState<BookmarkDto[]>([]);
+  const [times, setTimes] = useState<Awaited<ReturnType<typeof readPrayerCache>>>([]);
   const [names, setNames] = useState<Record<string, string>>({});
   const [stale, setStale] = useState(false);
   const [changed, setChanged] = useState(false);
@@ -42,6 +46,7 @@ export default function SavedScreen() {
       setCount(cached.length);
     });
     void readMasjidNames().then(setNames);
+    void readPrayerCache().then(setTimes);
     void readSyncedAt().then((value) => {
       setSyncedAt(value);
       setStale(isStale(value));
@@ -116,7 +121,8 @@ export default function SavedScreen() {
     setCount(Math.max(0, useSavedCount.getState().count - 1));
     if (undoTimer.current) clearTimeout(undoTimer.current);
     undoTimer.current = setTimeout(() => {
-      void removeBookmark(row.masjidId);
+      void removeLocalBookmark(row.masjidId);
+      if (useSession.getState().session) void removeBookmark(row.masjidId);
       setRemoved(null);
     }, 5000);
   }
@@ -132,35 +138,44 @@ export default function SavedScreen() {
   return (
     <ScrollView style={[styles.screen, { backgroundColor: palette.sand }]} contentContainerStyle={[styles.content, insets]}>
       <AppText variant="title" accessibilityRole="header">{t('tabs.saved')}</AppText>
+      {!session ? <AppText style={{ color: palette.muted }}>{t('saved.localOnly')}</AppText> : null}
       {stale ? <AppText style={[styles.banner, { color: palette.alertText, backgroundColor: palette.alertBg }]}>{failure ?? t('saved.stale')} {syncedAt ? t('common.lastUpdated') : ''}</AppText> : null}
+      {failure && !stale ? <AppText style={{ color: palette.alertText }}>{failure}</AppText> : null}
       {changed ? <ChangedBanner label={t('saved.changed')} dismissLabel={t('common.dismiss')} onDismiss={() => setChanged(false)} /> : null}
-      {session ? (
-        <View style={styles.list}>
-          {rows.length === 0 ? (
-            <View style={styles.list}>
-              <AppText style={{ color: palette.muted }}>{t('saved.placeholder')}</AppText>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('saved.emptyAction')} onPress={() => router.push('/')} style={[styles.button, { backgroundColor: palette.primary }]}>
-                <AppText style={{ color: palette.onPrimary }}>{t('saved.emptyAction')}</AppText>
-              </Pressable>
-            </View>
-          ) : null}
-          {rows.map((row) => (
-            <SwipeRow key={row.masjidId} onRemove={() => queueRemove(row)}>
-              <AzanCard bookmark={row} name={names[row.masjidId] ?? t('nearby.name')} onChange={(next) => void update(next)} />
-            </SwipeRow>
-          ))}
-          {removed ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={t('common.undo')} onPress={undo} style={[styles.button, { backgroundColor: palette.alertBg }]}>
-              <AppText>{t('common.removed')} · {t('common.undo')}</AppText>
+      <View style={styles.list}>
+        {rows.length === 0 ? (
+          <View style={styles.list}>
+            <AppText style={{ color: palette.muted }}>{t('saved.placeholder')}</AppText>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('saved.emptyAction')} onPress={() => router.push('/')} style={[styles.button, { backgroundColor: palette.primary }]}>
+              <AppText style={{ color: palette.onPrimary }}>{t('saved.emptyAction')}</AppText>
             </Pressable>
-          ) : null}
+          </View>
+        ) : null}
+        {rows.map((row) => (
+          <SwipeRow key={row.masjidId} onRemove={() => queueRemove(row)}>
+            <AzanCard
+              bookmark={row}
+              name={names[row.masjidId] ?? t('nearby.name')}
+              nextLine={nextJamaatLine(times.filter((time) => time.masjidId === row.masjidId), clock, t)}
+              onChange={(next) => void update(next)}
+            />
+          </SwipeRow>
+        ))}
+        {removed ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={t('common.undo')} onPress={undo} style={[styles.button, { backgroundColor: palette.alertBg }]}>
+            <AppText>{t('common.removed')} · {t('common.undo')}</AppText>
+          </Pressable>
+        ) : null}
+        {session ? (
           <Pressable accessibilityRole="button" accessibilityLabel={t('auth.out')} onPress={clear} style={[styles.button, { backgroundColor: palette.white, borderColor: palette.line }]}>
             <AppText>{t('auth.out')}</AppText>
           </Pressable>
-        </View>
-      ) : (
-        <SignInForm />
-      )}
+        ) : (
+          <Pressable accessibilityRole="button" accessibilityLabel={t('auth.signIn')} onPress={promptSignIn} style={[styles.button, { backgroundColor: palette.white, borderColor: palette.line }]}>
+            <AppText>{t('auth.signIn')}</AppText>
+          </Pressable>
+        )}
+      </View>
     </ScrollView>
   );
 }
@@ -208,6 +223,24 @@ function SwipeRow({ children, onRemove }: { children: ReactNode; onRemove: () =>
       <Animated.View style={style}>{children}</Animated.View>
     </GestureDetector>
   );
+}
+
+function nextJamaatLine(
+  rows: { prayer: string; jamaatTime: string | null }[],
+  clock: '12' | '24',
+  t: (key: string, options?: Record<string, unknown>) => string,
+): string | null {
+  const zone = deviceTimeZone();
+  const upcoming = rows
+    .flatMap((row) => {
+      if (!row.jamaatTime) return [];
+      const minutes = minutesUntil(row.jamaatTime, zone);
+      if (minutes === null || minutes < 0) return [];
+      return [{ prayer: row.prayer, jamaatTime: row.jamaatTime, minutes }];
+    })
+    .sort((left, right) => left.minutes - right.minutes)[0];
+  if (!upcoming) return null;
+  return `${t('card.next')} ${t(`prayers.${upcoming.prayer}`, { defaultValue: upcoming.prayer })} ${formatClock(upcoming.jamaatTime, clock)} · ${t('card.in', { count: upcoming.minutes })}`;
 }
 
 function readSync(value: unknown): {

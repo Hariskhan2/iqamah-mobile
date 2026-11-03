@@ -48,7 +48,8 @@
       "soft": "Yumuşak"
     },
     "changed": "Kayıtlı bir cami cemaat vaktini değiştirdi.",
-    "emptyAction": "Yakında cami bul"
+    "emptyAction": "Yakında cami bul",
+    "localOnly": "Yalnızca bu telefonda kayıtlı"
   },
   "qibla": {
     "placeholder": "Pusula sonraki aşamada gelecek.",

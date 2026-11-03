@@ -48,7 +48,8 @@
       "soft": "Lembut"
     },
     "changed": "Masjid tersimpan mengubah waktu jamaah.",
-    "emptyAction": "Cari masjid terdekat"
+    "emptyAction": "Cari masjid terdekat",
+    "localOnly": "Tersimpan hanya di ponsel ini"
   },
   "qibla": {
     "placeholder": "Kompas menyusul di fase berikutnya.",

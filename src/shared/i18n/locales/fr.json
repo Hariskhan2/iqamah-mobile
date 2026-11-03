@@ -48,7 +48,8 @@
       "soft": "Doux"
     },
     "changed": "Une mosquée enregistrée a changé un horaire.",
-    "emptyAction": "Trouver une mosquée proche"
+    "emptyAction": "Trouver une mosquée proche",
+    "localOnly": "Enregistré seulement sur ce téléphone"
   },
   "qibla": {
     "placeholder": "La boussole arrivera dans une phase ultérieure.",

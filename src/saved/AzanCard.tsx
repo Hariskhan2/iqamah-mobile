@@ -15,10 +15,11 @@ const SOUNDS = ['default', 'tone', 'soft'] as const;
 type Props = {
   bookmark: BookmarkDto;
   name: string;
+  nextLine?: string | null;
   onChange: (next: BookmarkDto) => void;
 };
 
-export function AzanCard({ bookmark, name, onChange }: Props) {
+export function AzanCard({ bookmark, name, nextLine, onChange }: Props) {
   const { t } = useTranslation();
   const palette = useColors();
   function toggleReminder(minutes: number) {
@@ -32,6 +33,7 @@ export function AzanCard({ bookmark, name, onChange }: Props) {
   return (
     <View style={[styles.card, { backgroundColor: palette.white, borderColor: palette.line }]}>
       <AppText variant="title">{name}</AppText>
+      {nextLine ? <AppText numeric style={{ color: palette.muted }}>{nextLine}</AppText> : null}
       <View style={styles.row}>
         <AppText>{t('saved.azan')}</AppText>
         <SpringSwitch label={t('saved.azan')} value={bookmark.azanEnabled} onChange={(azanEnabled) => onChange({ ...bookmark, azanEnabled })} />
