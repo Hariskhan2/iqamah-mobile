@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { duration, easing, spring } from '@/src/shared/theme/motion';
 import { useSession } from '@/src/auth/session';
 import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
@@ -9,6 +12,7 @@ import { AppText } from '@/src/shared/ui/AppText';
 import { SignInForm } from './SignInForm';
 import { mergeLocalBookmarks, useSignInSheet } from './sign-in-sheet';
 import { appleSignIn, googleSignIn } from './providers';
+import { BusyLabel } from './BusyLabel';
 import { setTabBarHidden } from '@/src/shared/ui/tabBarVisibility';
 
 export function SignInSheet() {
@@ -22,6 +26,37 @@ export function SignInSheet() {
   const session = useSession((state) => state.session);
   const [email, setEmail] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [mounted, setMounted] = useState(open);
+  const reduced = useReducedMotion();
+  const translate = useSharedValue(reduced ? 0 : 420);
+  const scrim = useSharedValue(open ? 1 : 0);
+  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translate.value }] }));
+  const scrimStyle = useAnimatedStyle(() => ({ opacity: scrim.value }));
+  const pan = Gesture.Pan()
+    .activeOffsetY(12)
+    .onUpdate((event) => {
+      translate.value = Math.max(0, event.translationY);
+    })
+    .onEnd((event) => {
+      if (event.translationY > 80 || event.velocityY > 800) runOnJS(hide)();
+      else translate.value = reduced ? 0 : withSpring(0, spring.soft);
+    });
+
+  useEffect(() => {
+    if (open) setMounted(true);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) {
+      translate.value = reduced ? 0 : withSpring(0, spring.soft);
+      scrim.value = reduced ? 1 : withTiming(1, { duration: duration.base, easing: easing.out });
+      return;
+    }
+    translate.value = reduced ? 420 : withTiming(420, { duration: duration.base, easing: easing.in }, (finished) => {
+      if (finished) runOnJS(setMounted)(false);
+    });
+    scrim.value = withTiming(0, { duration: reduced ? 0 : duration.base });
+  }, [open, reduced, scrim, translate]);
 
   useEffect(() => {
     setTabBarHidden('signin', open);
@@ -49,18 +84,24 @@ export function SignInSheet() {
     }
   }
 
+  if (!mounted) return null;
+
   return (
-    <Modal visible={open} transparent animationType="slide" onRequestClose={hide}>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('auth.notNow')} style={styles.backdrop} onPress={hide} />
-      <View style={[styles.sheet, { backgroundColor: palette.sand, paddingBottom: insets.bottom + 16 }]}>
+    <Modal visible={mounted} transparent animationType="none" onRequestClose={hide}>
+      <View style={styles.fill}>
+      <Animated.View style={[styles.backdrop, scrimStyle]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('auth.notNow')} style={styles.fill} onPress={hide} />
+      </Animated.View>
+      <GestureDetector gesture={pan}>
+      <Animated.View style={[styles.sheet, sheetStyle, { backgroundColor: palette.sand, paddingBottom: insets.bottom + 16 }]}>
         <AppText variant="title">{t('auth.keep')}</AppText>
         <AppText style={{ color: palette.muted }}>{t('auth.keepBody')}</AppText>
         <Pressable accessibilityRole="button" disabled={busy} onPress={() => void run(googleSignIn)} style={({ pressed }) => [styles.button, pressed && styles.pressed, { backgroundColor: palette.primary }]}>
-          <AppText style={{ color: palette.onPrimary }}>{t('auth.google')}</AppText>
+          <BusyLabel busy={busy} color={palette.onPrimary}>{t('auth.google')}</BusyLabel>
         </Pressable>
         {Platform.OS === 'ios' ? (
           <Pressable accessibilityRole="button" disabled={busy} onPress={() => void run(appleSignIn)} style={({ pressed }) => [styles.button, pressed && styles.pressed, { backgroundColor: palette.white, borderColor: palette.line }]}>
-            <AppText>{t('auth.apple')}</AppText>
+            <BusyLabel busy={busy} color={palette.ink}>{t('auth.apple')}</BusyLabel>
           </Pressable>
         ) : null}
         <Pressable accessibilityRole="button" onPress={() => setEmail(true)} style={({ pressed }) => [styles.button, pressed && styles.pressed, { backgroundColor: palette.white, borderColor: palette.line }]}>
@@ -71,13 +112,16 @@ export function SignInSheet() {
         <Pressable accessibilityRole="button" onPress={hide} style={styles.button}>
           <AppText>{t('auth.notNow')}</AppText>
         </Pressable>
+      </Animated.View>
+      </GestureDetector>
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(18, 38, 31, 0.35)' },
+  fill: { flex: 1, justifyContent: 'flex-end' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(18, 38, 31, 0.35)' },
   sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 10 },
   button: { minHeight: touchTarget, borderRadius: 14, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
   pressed: { transform: [{ scale: 0.98 }] },

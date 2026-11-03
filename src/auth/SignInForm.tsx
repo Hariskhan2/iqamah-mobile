@@ -7,6 +7,7 @@ import { apple, google, login, register } from '@/src/api/generated/auth/auth';
 import { fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
+import { BusyLabel } from './BusyLabel';
 import { Reveal } from '@/src/shared/ui/Reveal';
 import { readTokens, useSession } from './session';
 
@@ -93,9 +94,9 @@ export function SignInForm({ mode = 'full' }: { mode?: 'full' | 'email' }) {
           accessibilityState={{ disabled: busy }}
           onPress={() => void emailAuth(false).catch(() => setError(t('auth.failed')))}
           disabled={busy}
-          style={({ pressed }) => [styles.button, { backgroundColor: busy ? palette.sand : palette.primary, borderColor: busy ? palette.muted : palette.primary }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.button, { backgroundColor: palette.primary, borderColor: palette.primary }, pressed && styles.pressed]}
         >
-          <AppText style={{ color: busy ? palette.muted : palette.onPrimary }}>{t('auth.signIn')}</AppText>
+          <BusyLabel busy={busy} color={palette.onPrimary}>{t('auth.signIn')}</BusyLabel>
         </Pressable>
         <Pressable
           accessibilityRole="button"
