@@ -1,4 +1,3 @@
-import * as StoreReview from 'expo-store-review';
 import { readMeta, writeMeta } from '@/src/saved/cache';
 
 const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
@@ -46,7 +45,12 @@ export async function maybeAskForReview(): Promise<void> {
   }
   if (await readMeta('review_prompted')) return;
   if (now - Number(first) < TWO_WEEKS) return;
-  if (!(await StoreReview.isAvailableAsync())) return;
-  await StoreReview.requestReview();
-  await writeMeta('review_prompted', '1');
+  try {
+    const storeReview = await import('expo-store-review');
+    if (!(await storeReview.isAvailableAsync())) return;
+    await storeReview.requestReview();
+    await writeMeta('review_prompted', '1');
+  } catch {
+    // The installed dev client was built before expo-store-review.
+  }
 }
