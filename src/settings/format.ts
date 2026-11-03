@@ -15,8 +15,16 @@ export function formatClock(hhmm: string, clock: '12' | '24'): string {
 }
 
 export function formatDistance(meters: number, unit: 'km' | 'mi'): string {
-  if (unit === 'mi') return `${(meters / 1609.344).toFixed(2)} mi`;
-  if (meters >= 1000) return `${(meters / 1000).toFixed(1)} km`;
+  if (unit === 'mi') {
+    const miles = meters / 1609.344;
+    const text = miles >= 10 ? miles.toFixed(0) : miles.toFixed(1);
+    return `${text} mi`;
+  }
+  if (meters >= 1000) {
+    const km = meters / 1000;
+    const text = Number.isInteger(km) ? String(km) : km.toFixed(1);
+    return `${text} km`;
+  }
   return `${Math.round(meters)} m`;
 }
 

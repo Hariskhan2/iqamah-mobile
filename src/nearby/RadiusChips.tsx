@@ -1,4 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { formatDistance } from '@/src/settings/format';
+import { usePrefsStore } from '@/src/settings/prefs';
 import { AppText } from '@/src/shared/ui/AppText';
 import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
@@ -12,21 +14,23 @@ type Props = {
 
 export function RadiusChips({ value, onChange }: Props) {
   const palette = useColors();
+  const unit = usePrefsStore((state) => state.unit);
   return (
     <View style={[styles.row, { backgroundColor: palette.white, borderColor: palette.line }]}>
       {RADII.map((radius) => {
         const selected = radius === value;
+        const label = formatDistance(radius, unit);
         return (
           <Pressable
             key={radius}
             accessibilityRole="button"
-            accessibilityLabel={`${radius} m`}
+            accessibilityLabel={label}
             accessibilityState={{ selected }}
             onPress={() => onChange(radius)}
             style={[styles.chip, { backgroundColor: selected ? palette.primary : 'transparent' }]}
           >
             <AppText numeric style={{ color: selected ? palette.onPrimary : palette.ink }}>
-              {radius}
+              {label}
             </AppText>
           </Pressable>
         );
