@@ -16,14 +16,18 @@ import { deviceTimeZone } from '@/src/modes/local-time';
 import { duration } from '@/src/shared/theme/motion';
 import { fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
+import { AppIcon } from '@/src/shared/ui/AppIcon';
 import { AppText } from '@/src/shared/ui/AppText';
+import { Reveal } from '@/src/shared/ui/Reveal';
 import { Skeleton } from '@/src/shared/ui/Skeleton';
+import { useTabScreenInsets } from '@/src/shared/ui/screenInsets';
 
 const SHEET_PADDING = [140, 280, 480];
 
 export default function NearbyScreen() {
   const { t } = useTranslation();
   const palette = useColors();
+  const insets = useTabScreenInsets();
   const setPlace = usePlaceStore((state) => state.setPlace);
   const place = usePlaceStore((state) => state.place);
   const search = useRef<ComponentRef<typeof TextInput>>(null);
@@ -81,35 +85,46 @@ export default function NearbyScreen() {
   }
 
   return (
-    <View style={[styles.screen, { backgroundColor: palette.sand }]}>
-      <AppText variant="title" style={styles.title} accessibilityRole="header">
-        {t('tabs.nearby')}
-      </AppText>
+    <View style={[styles.screen, insets, { backgroundColor: palette.sand }]}>
+      <Reveal>
+        <AppText variant="title" style={styles.title} accessibilityRole="header">
+          {t('tabs.nearby')}
+        </AppText>
+      </Reveal>
       {place ? null : (
-        <View style={styles.explain}>
-          <MasjidPin />
-          <AppText>{t('nearby.why')}</AppText>
-        </View>
+        <Reveal delay={40}>
+          <View style={[styles.hero, { backgroundColor: palette.white, borderColor: palette.line }]}>
+            <MasjidPin />
+            <AppText style={[styles.heroCopy, { color: palette.muted }]}>{t('nearby.why')}</AppText>
+          </View>
+        </Reveal>
       )}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('nearby.useLocation')}
-        onPress={() => void useLocation()}
-        style={[styles.button, { backgroundColor: palette.primary }]}
-      >
-        <AppText style={{ color: palette.onPrimary }}>{t('nearby.continue')}</AppText>
-      </Pressable>
-      <TextInput
-        ref={search}
-        accessibilityLabel={t('nearby.searchPlaceholder')}
-        placeholder={t('nearby.searchPlaceholder')}
-        placeholderTextColor={palette.muted}
-        value={query}
-        onChangeText={setQuery}
-        onSubmitEditing={() => void onSearch()}
-        returnKeyType="search"
-        style={[styles.input, { backgroundColor: palette.white, color: palette.ink, borderColor: palette.line }]}
-      />
+      <Reveal delay={80}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('nearby.useLocation')}
+          onPress={() => void useLocation()}
+          style={({ pressed }) => [styles.button, { backgroundColor: palette.primary }, pressed && styles.pressed]}
+        >
+          <AppText style={{ color: palette.onPrimary }}>{t('nearby.continue')}</AppText>
+        </Pressable>
+      </Reveal>
+      <Reveal delay={120}>
+        <View style={[styles.search, { backgroundColor: palette.white, borderColor: palette.line }]}>
+          <AppIcon name="search" color={palette.muted} size={20} />
+          <TextInput
+            ref={search}
+            accessibilityLabel={t('nearby.searchPlaceholder')}
+            placeholder={t('nearby.searchPlaceholder')}
+            placeholderTextColor={palette.muted}
+            value={query}
+            onChangeText={setQuery}
+            onSubmitEditing={() => void onSearch()}
+            returnKeyType="search"
+            style={[styles.input, { color: palette.ink }]}
+          />
+        </View>
+      </Reveal>
       {notice ? <AppText style={{ color: palette.muted }}>{notice}</AppText> : null}
       {traveling ? <AppText style={[styles.banner, { backgroundColor: palette.alertBg, color: palette.alertText }]}>{t('modes.local')}</AppText> : null}
       {nearby.isError ? (
@@ -176,9 +191,18 @@ function readMasjids(value: unknown): NearbyMasjidDto[] {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, padding: 20, paddingTop: 64 },
-  title: { marginBottom: 12 },
-  explain: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
+  screen: { flex: 1, paddingHorizontal: 20 },
+  title: { marginBottom: 16 },
+  hero: {
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1,
+    borderRadius: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 22,
+    marginBottom: 14,
+  },
+  heroCopy: { textAlign: 'center', fontSize: 15, lineHeight: 22 },
   banner: {
     minHeight: touchTarget,
     marginTop: 12,
@@ -188,17 +212,30 @@ const styles = StyleSheet.create({
   },
   button: {
     minHeight: touchTarget,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
+    marginBottom: 12,
   },
-  input: {
-    minHeight: touchTarget,
-    marginTop: 12,
-    borderRadius: 12,
+  pressed: { transform: [{ scale: 0.98 }] },
+  search: {
+    minHeight: 52,
+    borderRadius: 16,
     borderWidth: 1,
     paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    shadowColor: '#12261F',
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  },
+  input: {
+    flex: 1,
+    minHeight: touchTarget,
     fontFamily: fonts.jakarta,
     fontSize: 16,
   },

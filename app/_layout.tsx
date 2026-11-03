@@ -6,9 +6,12 @@ import { NotoSansBengali_400Regular } from '@expo-google-fonts/noto-sans-bengali
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import * as DevMenu from 'expo-dev-menu';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { AppState, Image, StyleSheet, View } from 'react-native';
+import { AppState, Image, Platform, StyleSheet, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
@@ -50,6 +53,11 @@ export default function RootLayout() {
   }, [loaded, splashOpacity]);
 
   useEffect(() => {
+    if (Platform.OS === 'web') return;
+    DevMenu.setToolsButtonVisible(false);
+  }, []);
+
+  useEffect(() => {
     void readSession().then((session) => {
       if (session) useSession.setState({ session });
     });
@@ -63,7 +71,9 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+    <SafeAreaProvider>
     <QueryClientProvider client={queryClient}>
+    <StatusBar style="dark" />
     <View style={{ flex: 1, direction: isRTL ? 'rtl' : 'ltr', backgroundColor: palette.sand }}>
       <Stack
         screenOptions={{
@@ -79,6 +89,7 @@ export default function RootLayout() {
       </Animated.View>
     </View>
     </QueryClientProvider>
+    </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }

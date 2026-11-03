@@ -12,7 +12,10 @@ import { useLocaleStore } from '@/src/shared/i18n/locale-store';
 import { haptic } from '@/src/shared/haptics';
 import { duration } from '@/src/shared/theme/motion';
 import { colors, touchTarget } from '@/src/shared/theme/tokens';
+import { useColors } from '@/src/shared/theme/useColors';
+import { AppIcon } from '@/src/shared/ui/AppIcon';
 import { AppText } from '@/src/shared/ui/AppText';
+import { useTabScreenInsets } from '@/src/shared/ui/screenInsets';
 
 const labels: Record<AppLocale, string> = {
   en: 'English',
@@ -31,6 +34,8 @@ export default function SettingsScreen() {
   const setLocale = useLocaleStore((state) => state.setLocale);
   const prefs = usePrefsStore();
   const place = usePlaceStore((state) => state.place);
+  const palette = useColors();
+  const insets = useTabScreenInsets();
   const reduced = useReducedMotion();
   const fade = useSharedValue(1);
   useEffect(() => {
@@ -53,7 +58,7 @@ export default function SettingsScreen() {
   }).find((row) => row.prayer === 'fajr');
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.screen, { backgroundColor: palette.sand }]} contentContainerStyle={[styles.content, insets]}>
       <Animated.View style={[crossfade, styles.fade]}>
       <AppText variant="title" accessibilityRole="header">{t('tabs.settings')}</AppText>
       <AppText style={styles.label}>{t('settings.haptics')}</AppText>
@@ -137,14 +142,16 @@ export default function SettingsScreen() {
 }
 
 function Choice({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  const palette = useColors();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.row, selected && styles.rowSelected]}
+      style={[styles.row, { backgroundColor: selected ? palette.verifiedBg : palette.white, borderColor: palette.line }]}
     >
-      <AppText style={{ color: selected ? colors.white : colors.ink }}>{label}</AppText>
+      <AppText style={{ color: selected ? palette.primary : palette.ink, flex: 1 }}>{label}</AppText>
+      {selected ? <AppIcon name="check" color={palette.primary} size={18} /> : null}
     </Pressable>
   );
 }
@@ -154,20 +161,20 @@ function Row({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.sand },
-  content: { padding: 20, paddingTop: 64, gap: 8 },
+  screen: { flex: 1 },
+  content: { paddingHorizontal: 20, gap: 8 },
   fade: { gap: 8 },
   label: { color: colors.muted, marginTop: 12 },
   inline: { flexDirection: 'row', gap: 8 },
   row: {
     minHeight: touchTarget,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 16,
-    borderRadius: 12,
-    backgroundColor: colors.white,
+    borderRadius: 14,
+    borderWidth: 1,
     flexGrow: 1,
   },
-  rowSelected: { backgroundColor: colors.primary },
   note: { color: colors.alertText, backgroundColor: colors.alertBg, padding: 12, borderRadius: 12 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   step: {

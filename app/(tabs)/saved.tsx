@@ -17,10 +17,12 @@ import { isStale, readBookmarks, readMasjidNames, readSyncedAt, writeBookmarks, 
 import { useSavedCount } from '@/src/saved/count';
 import { rescheduleSavedAlerts } from '@/src/notifications/schedule';
 import { AzanCard } from '@/src/saved/AzanCard';
+import { useTabScreenInsets } from '@/src/shared/ui/screenInsets';
 
 export default function SavedScreen() {
   const { t } = useTranslation();
   const palette = useColors();
+  const insets = useTabScreenInsets();
   const session = useSession((state) => state.session);
   const clear = useSession((state) => state.clear);
   const setCount = useSavedCount((state) => state.setCount);
@@ -110,7 +112,7 @@ export default function SavedScreen() {
   }
 
   return (
-    <ScrollView style={[styles.screen, { backgroundColor: palette.sand }]} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.screen, { backgroundColor: palette.sand }]} contentContainerStyle={[styles.content, insets]}>
       <AppText variant="title" accessibilityRole="header">{t('tabs.saved')}</AppText>
       {stale ? <AppText style={[styles.banner, { color: palette.alertText, backgroundColor: palette.alertBg }]}>{failure ?? t('saved.stale')} {syncedAt ? t('common.lastUpdated') : ''}</AppText> : null}
       {changed ? <ChangedBanner label={t('saved.changed')} dismissLabel={t('common.dismiss')} onDismiss={() => setChanged(false)} /> : null}
@@ -218,7 +220,7 @@ function readBookmark(value: unknown): BookmarkDto | null {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: 20, paddingTop: 64, gap: 12, paddingBottom: 32 },
+  content: { paddingHorizontal: 20, gap: 12 },
   list: { gap: 10 },
   banner: { padding: 12, borderRadius: 12 },
   bannerRow: { minHeight: touchTarget, borderRadius: 12, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },

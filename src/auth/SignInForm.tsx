@@ -4,12 +4,15 @@ import { useTranslation } from 'react-i18next';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { apple, google, login, register } from '@/src/api/generated/auth/auth';
-import { colors, fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
+import { Reveal } from '@/src/shared/ui/Reveal';
 import { readTokens, useSession } from './session';
 
 export function SignInForm() {
   const { t } = useTranslation();
+  const palette = useColors();
   const setSession = useSession((state) => state.setSession);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -64,97 +67,93 @@ export function SignInForm() {
   }
 
   return (
-    <View style={styles.box}>
-      <TextInput
-        accessibilityLabel={t('auth.email')}
-        autoCapitalize="none"
-        keyboardType="email-address"
-        placeholder={t('auth.email')}
-        placeholderTextColor={colors.muted}
-        value={email}
-        onChangeText={setEmail}
-        style={styles.input}
-      />
-      <TextInput
-        accessibilityLabel={t('auth.password')}
-        secureTextEntry
-        placeholder={t('auth.password')}
-        placeholderTextColor={colors.muted}
-        value={password}
-        onChangeText={setPassword}
-        style={styles.input}
-      />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: busy }}
-        onPress={() => void emailAuth(false).catch(() => setError(t('auth.failed')))}
-        disabled={busy}
-        style={[styles.button, busy && styles.busy]}
-      >
-        <AppText style={styles.buttonLabel}>{t('auth.signIn')}</AppText>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: busy }}
-        onPress={() => void emailAuth(true).catch(() => setError(t('auth.failed')))}
-        disabled={busy}
-        style={[styles.secondary, busy && styles.busy]}
-      >
-        <AppText>{t('auth.create')}</AppText>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: busy }}
-        onPress={() => void withGoogle().catch(() => setError(t('auth.failed')))}
-        disabled={busy}
-        style={[styles.secondary, busy && styles.busy]}
-      >
-        <AppText>{t('auth.google')}</AppText>
-      </Pressable>
-      {Platform.OS === 'ios' ? (
+    <Reveal>
+      <View style={[styles.box, { backgroundColor: palette.white, borderColor: palette.line }]}>
+        <TextInput
+          accessibilityLabel={t('auth.email')}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          placeholder={t('auth.email')}
+          placeholderTextColor={palette.muted}
+          value={email}
+          onChangeText={setEmail}
+          style={[styles.input, { backgroundColor: palette.sand, color: palette.ink }]}
+        />
+        <TextInput
+          accessibilityLabel={t('auth.password')}
+          secureTextEntry
+          placeholder={t('auth.password')}
+          placeholderTextColor={palette.muted}
+          value={password}
+          onChangeText={setPassword}
+          style={[styles.input, { backgroundColor: palette.sand, color: palette.ink }]}
+        />
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ disabled: busy }}
-          onPress={() => void withApple().catch(() => setError(t('auth.failed')))}
+          onPress={() => void emailAuth(false).catch(() => setError(t('auth.failed')))}
           disabled={busy}
-          style={[styles.secondary, busy && styles.busy]}
+          style={({ pressed }) => [styles.button, { backgroundColor: busy ? palette.sand : palette.primary, borderColor: busy ? palette.muted : palette.primary }, pressed && styles.pressed]}
         >
-          <AppText>{t('auth.apple')}</AppText>
+          <AppText style={{ color: busy ? palette.muted : palette.onPrimary }}>{t('auth.signIn')}</AppText>
         </Pressable>
-      ) : null}
-      {error ? <AppText style={styles.error}>{error}</AppText> : null}
-    </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: busy }}
+          onPress={() => void emailAuth(true).catch(() => setError(t('auth.failed')))}
+          disabled={busy}
+          style={[styles.secondary, { borderColor: palette.line }]}
+        >
+          <AppText>{t('auth.create')}</AppText>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: busy }}
+          onPress={() => void withGoogle().catch(() => setError(t('auth.failed')))}
+          disabled={busy}
+          style={[styles.secondary, { borderColor: palette.line }]}
+        >
+          <AppText>{t('auth.google')}</AppText>
+        </Pressable>
+        {Platform.OS === 'ios' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: busy }}
+            onPress={() => void withApple().catch(() => setError(t('auth.failed')))}
+            disabled={busy}
+            style={[styles.secondary, { borderColor: palette.line }]}
+          >
+            <AppText>{t('auth.apple')}</AppText>
+          </Pressable>
+        ) : null}
+        {error ? <AppText style={{ color: palette.alertText }}>{error}</AppText> : null}
+      </View>
+    </Reveal>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { gap: 10 },
+  box: { gap: 10, borderWidth: 1, borderRadius: 20, padding: 16 },
   input: {
     minHeight: touchTarget,
-    backgroundColor: colors.white,
     borderRadius: 12,
     paddingHorizontal: 14,
-    color: colors.ink,
     fontFamily: fonts.jakarta,
     fontSize: 16,
   },
   button: {
     minHeight: touchTarget,
-    backgroundColor: colors.primary,
-    borderRadius: 12,
+    borderRadius: 14,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonLabel: { color: colors.white },
+  pressed: { transform: [{ scale: 0.98 }] },
   secondary: {
     minHeight: touchTarget,
-    backgroundColor: colors.white,
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  busy: { backgroundColor: colors.sand, borderWidth: 1, borderColor: colors.muted },
-  error: { color: colors.alertText },
 });

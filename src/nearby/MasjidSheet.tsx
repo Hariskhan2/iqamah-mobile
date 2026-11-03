@@ -7,6 +7,7 @@ import { haptic } from '@/src/shared/haptics';
 import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
+import { useSheetBottomInset } from '@/src/shared/ui/screenInsets';
 import { AddMasjid } from './AddMasjid';
 import { MasjidCard } from './MasjidCard';
 
@@ -25,6 +26,7 @@ type Props = {
 export function MasjidSheet({ masjids, selectedId, radiusM, lat, lng, onSelect, onSnap, onWiden, onSearch }: Props) {
   const { t } = useTranslation();
   const palette = useColors();
+  const bottomInset = useSheetBottomInset();
   const snaps = useMemo(() => [120, '50%', '100%'], []);
   const list = useRef<{ scrollToIndex: (args: { index: number; animated?: boolean }) => void } | null>(null);
 
@@ -36,6 +38,7 @@ export function MasjidSheet({ masjids, selectedId, radiusM, lat, lng, onSelect, 
   return (
     <BottomSheet
       snapPoints={snaps}
+      bottomInset={bottomInset}
       backgroundStyle={[styles.sheet, { backgroundColor: palette.sand }]}
       handleIndicatorStyle={{ backgroundColor: palette.muted }}
       onChange={(index) => {

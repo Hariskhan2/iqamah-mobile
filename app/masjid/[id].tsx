@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocalSearchParams, Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +21,7 @@ import { usePrefsStore } from '@/src/settings/prefs';
 import { haptic } from '@/src/shared/haptics';
 import { duration, easing, spring } from '@/src/shared/theme/motion';
 import { colors, touchTarget } from '@/src/shared/theme/tokens';
+import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 import { Skeleton } from '@/src/shared/ui/Skeleton';
 
@@ -27,6 +29,7 @@ type TimeRow = { prayer: string; azanTime: string; jamaatTime: string | null; tr
 
 export default function MasjidDetailScreen() {
   const { t } = useTranslation();
+  const palette = useColors();
   const params = useLocalSearchParams<{ id: string; lat?: string; lng?: string; name?: string; prayer?: string; jamaat?: string; trust?: string }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const previewName = firstParam(params.name);
@@ -102,8 +105,16 @@ export default function MasjidDetailScreen() {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: String(detail?.names[0]?.name ?? previewName ?? t('tabs.nearby')) }} />
+    <ScrollView style={[styles.screen, { backgroundColor: palette.sand }]} contentContainerStyle={styles.content}>
+      <StatusBar style="light" />
+      <Stack.Screen
+        options={{
+          title: String(detail?.names[0]?.name ?? previewName ?? t('tabs.nearby')),
+          headerStyle: { backgroundColor: palette.primary },
+          headerTintColor: palette.onPrimary,
+          headerTitleStyle: { color: palette.onPrimary },
+        }}
+      />
       {query.isPending && visible.length === 0 ? <Skeleton variant="cards" /> : null}
       {query.isError ? (
         <View>

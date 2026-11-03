@@ -8,11 +8,16 @@ import { usePlaceStore } from '@/src/location/place-store';
 import { headingDelta, normalizedBearing, qiblaBearing } from '@/src/qibla/bearing';
 import { haptic } from '@/src/shared/haptics';
 import { duration, easing } from '@/src/shared/theme/motion';
-import { colors } from '@/src/shared/theme/tokens';
+import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
+import { Reveal } from '@/src/shared/ui/Reveal';
+import { CompassFace } from '@/src/qibla/CompassFace';
+import { useTabScreenInsets } from '@/src/shared/ui/screenInsets';
 
 export default function QiblaScreen() {
   const { t } = useTranslation();
+  const palette = useColors();
+  const insets = useTabScreenInsets();
   const place = usePlaceStore((state) => state.place);
   const focused = useIsFocused();
   const reduced = useReducedMotion();
@@ -87,25 +92,32 @@ export default function QiblaScreen() {
   const ring = useAnimatedStyle(() => ({ opacity: glow.value }));
 
   return (
-    <View style={styles.screen}>
-      <AppText variant="title" accessibilityRole="header">
-        {t('tabs.qibla')}
-      </AppText>
+    <View style={[styles.screen, insets, { backgroundColor: palette.sand }]}>
+      <Reveal>
+        <AppText variant="title" accessibilityRole="header">
+          {t('tabs.qibla')}
+        </AppText>
+      </Reveal>
       {bearing === null ? (
-        <View style={styles.stack}>
-          <AppText style={styles.body}>{t('qibla.needPlace')}</AppText>
-          <Pressable accessibilityRole="button" accessibilityLabel={t('qibla.openNearby')} onPress={() => router.push('/')} style={styles.button}>
-            <AppText style={styles.buttonLabel}>{t('qibla.openNearby')}</AppText>
-          </Pressable>
-        </View>
+        <Reveal delay={60}>
+          <View style={styles.stack}>
+            <CompassFace />
+            <AppText style={[styles.body, { color: palette.muted }]}>{t('qibla.needPlace')}</AppText>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('qibla.openNearby')} onPress={() => router.push('/')} style={({ pressed }) => [styles.button, { backgroundColor: palette.primary }, pressed && styles.pressed]}>
+              <AppText style={{ color: palette.onPrimary }}>{t('qibla.openNearby')}</AppText>
+            </Pressable>
+          </View>
+        </Reveal>
       ) : (
         <View style={styles.compass}>
-          <Animated.View pointerEvents="none" style={[styles.glow, ring]} />
-          <Animated.View style={[styles.arrow, arrow]} />
-          <AppText accessibilityLiveRegion="polite" numeric style={{ color: aligned ? colors.verifiedText : colors.ink }}>
+          <Animated.View pointerEvents="none" style={[styles.glow, { borderColor: palette.verifiedBg }, ring]} />
+          <Animated.View style={arrow}>
+            <CompassFace />
+          </Animated.View>
+          <AppText accessibilityLiveRegion="polite" numeric style={{ color: aligned ? palette.verifiedText : palette.ink }}>
             {Math.round(bearing)}° · {aligned ? t('qibla.aligned') : t('qibla.turn')}
           </AppText>
-          {weak ? <AppText style={styles.body}>{t('qibla.calibrate')}</AppText> : null}
+          {weak ? <AppText style={[styles.body, { color: palette.muted }]}>{t('qibla.calibrate')}</AppText> : null}
         </View>
       )}
     </View>
@@ -113,31 +125,25 @@ export default function QiblaScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.sand, padding: 20, paddingTop: 64, gap: 24 },
-  body: { color: colors.muted },
+  screen: { flex: 1, paddingHorizontal: 20, gap: 24 },
+  body: { textAlign: 'center', fontSize: 15, lineHeight: 22 },
   compass: { alignItems: 'center', gap: 24 },
-  stack: { gap: 12 },
+  stack: { alignItems: 'center', gap: 16 },
   glow: {
     position: 'absolute',
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    borderWidth: 8,
-    borderColor: colors.verifiedBg,
+    top: 8,
+    width: 236,
+    height: 236,
+    borderRadius: 118,
+    borderWidth: 10,
   },
   button: {
-    minHeight: 44,
-    borderRadius: 12,
-    backgroundColor: colors.primary,
+    minHeight: 48,
+    alignSelf: 'stretch',
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
   },
-  buttonLabel: { color: colors.onPrimary },
-  arrow: {
-    width: 8,
-    height: 160,
-    borderRadius: 4,
-    backgroundColor: colors.primary,
-  },
+  pressed: { transform: [{ scale: 0.98 }] },
 });
