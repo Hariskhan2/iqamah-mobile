@@ -130,7 +130,12 @@
     },
     "on": "Nyala",
     "off": "Mati",
-    "aboutBody": "Iqamah menampilkan jamaah berikutnya di dekat Anda."
+    "aboutBody": "Iqamah menampilkan jamaah berikutnya di dekat Anda.",
+    "issues": {
+      "notifications": "Notifikasi mati",
+      "exact": "Alarm tepat mati",
+      "azan": "Tidak ada masjid tersimpan dengan azan"
+    }
   },
   "card": {
     "walk": "menit jalan",

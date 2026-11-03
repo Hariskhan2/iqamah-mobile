@@ -130,7 +130,12 @@
     },
     "on": "Açık",
     "off": "Kapalı",
-    "aboutBody": "Iqamah yakınınızdaki sıradaki cemaati gösterir."
+    "aboutBody": "Iqamah yakınınızdaki sıradaki cemaati gösterir.",
+    "issues": {
+      "notifications": "Bildirimler kapalı",
+      "exact": "Tam alarmlar kapalı",
+      "azan": "Kayıtlı camide ezan açık değil"
+    }
   },
   "card": {
     "walk": "dk yürüyüş",

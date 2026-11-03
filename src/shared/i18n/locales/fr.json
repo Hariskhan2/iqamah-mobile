@@ -130,7 +130,12 @@
     },
     "on": "Activé",
     "off": "Désactivé",
-    "aboutBody": "Iqamah montre la prochaine jamâ‘a près de vous."
+    "aboutBody": "Iqamah montre la prochaine jamâ‘a près de vous.",
+    "issues": {
+      "notifications": "Les notifications sont coupées",
+      "exact": "Les alarmes exactes sont coupées",
+      "azan": "Aucune mosquée enregistrée n’a l’adhan"
+    }
   },
   "card": {
     "walk": "min à pied",

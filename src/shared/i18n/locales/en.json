@@ -130,7 +130,12 @@
     },
     "on": "On",
     "off": "Off",
-    "aboutBody": "Iqamah shows the next jamaat near you."
+    "aboutBody": "Iqamah shows the next jamaat near you.",
+    "issues": {
+      "notifications": "Notifications are off",
+      "exact": "Exact alarms are off",
+      "azan": "No saved masjid has azan on"
+    }
   },
   "card": {
     "walk": "min walk",
