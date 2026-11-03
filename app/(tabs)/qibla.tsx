@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { AppState, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AppState, Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Magnetometer } from 'expo-sensors';
@@ -14,7 +14,7 @@ import { formatDistance } from '@/src/settings/format';
 import { usePrefsStore } from '@/src/settings/prefs';
 import { fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { haptic } from '@/src/shared/haptics';
-import { duration, easing } from '@/src/shared/theme/motion';
+import { duration, easing, tabBar } from '@/src/shared/theme/motion';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 import { Reveal } from '@/src/shared/ui/Reveal';
@@ -38,6 +38,15 @@ export default function QiblaScreen() {
   const [bearing, setBearing] = useState<number | null>(null);
   const [weak, setWeak] = useState(false);
   const glow = useSharedValue(0);
+  const city = useRef<TextInputInstance>(null);
+  const cityY = useSharedValue(0);
+  const pre = useSharedValue(1);
+  const [leaving, setLeaving] = useState(false);
+  const cityStyle = useAnimatedStyle(() => ({ transform: [{ translateY: cityY.value }] }));
+  const preStyle = useAnimatedStyle(() => ({
+    opacity: pre.value,
+    transform: [{ scale: 0.4 + pre.value * 0.6 }],
+  }));
 
   useEffect(() => {
     const located = place;
@@ -105,12 +114,19 @@ export default function QiblaScreen() {
     if (!result.ok) {
       void track('location_deny');
       setNotice(t('nearby.permissionDenied'));
+      cityY.value = tabBar.welcomeTravel;
+      cityY.value = reduced ? 0 : withTiming(0, { duration: duration.base, easing: easing.out });
+      city.current?.focus();
       return;
     }
     void track('location_allow');
     const next = { lat: result.lat, lng: result.lng, label: t('nearby.yourLocation') };
+    setLeaving(true);
+    pre.value = reduced ? 0 : withTiming(0, { duration: duration.slow, easing: easing.in });
     setPlace(next);
     await writeMeta('place', JSON.stringify(next));
+    if (!reduced) await new Promise((resolve) => setTimeout(resolve, duration.slow));
+    setLeaving(false);
   }
 
   async function chooseCity(hit: GeocodeHit) {
@@ -131,16 +147,35 @@ export default function QiblaScreen() {
           {t('tabs.qibla')}
         </AppText>
       </Reveal>
-      {bearing === null || !place ? (
+      {place ? (
+        <FadeIn>
+          <View style={styles.compass}>
+            <Animated.View pointerEvents="none" style={[styles.glow, { borderColor: palette.verifiedBg }, ring]} />
+            <Animated.View style={arrow}>
+              <CompassFace />
+            </Animated.View>
+            <AppText accessibilityLiveRegion="polite" numeric style={{ color: aligned ? palette.verifiedText : palette.ink }}>
+              {bearing === null ? '' : `${Math.round(bearing)}° · ${aligned ? t('qibla.aligned') : t('qibla.turn')}`}
+            </AppText>
+            <AppText numeric style={{ color: palette.muted }}>
+              {t('qibla.away', { distance: formatDistance(kaabaDistanceM(place.lat, place.lng), unit) })}
+            </AppText>
+            {weak ? <AppText style={[styles.body, { color: palette.muted }]}>{t('qibla.calibrate')}</AppText> : null}
+          </View>
+        </FadeIn>
+      ) : null}
+      {!place || leaving ? (
         <Reveal delay={60}>
-          <View style={styles.stack}>
+          <Animated.View pointerEvents={place ? 'none' : 'auto'} style={[styles.stack, place ? styles.overlay : null, preStyle]}>
             <CompassFace />
             <AppText style={[styles.body, { color: palette.muted }]}>{t('nearby.why')}</AppText>
             {notice ? <AppText style={[styles.body, { color: palette.muted }]}>{notice}</AppText> : null}
             <Pressable accessibilityRole="button" onPress={() => void useLocation()} style={({ pressed }) => [styles.button, { backgroundColor: palette.primary }, pressed && styles.pressed]}>
               <AppText style={{ color: palette.onPrimary }}>{t('nearby.useLocation')}</AppText>
             </Pressable>
+            <Animated.View style={cityStyle}>
             <TextInput
+              ref={city}
               accessibilityLabel={t('nearby.searchPlaceholder')}
               placeholder={t('nearby.searchPlaceholder')}
               placeholderTextColor={palette.muted}
@@ -153,30 +188,27 @@ export default function QiblaScreen() {
               returnKeyType="search"
               style={[styles.input, { color: palette.ink, borderColor: palette.line, backgroundColor: palette.white }]}
             />
+            </Animated.View>
             {hits.map((hit) => (
               <Pressable key={`${hit.lat},${hit.lng}`} accessibilityRole="button" onPress={() => void chooseCity(hit)} style={[styles.button, { backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1 }]}>
                 <AppText numberOfLines={2}>{hit.label}</AppText>
               </Pressable>
             ))}
-          </View>
-        </Reveal>
-      ) : (
-        <View style={styles.compass}>
-          <Animated.View pointerEvents="none" style={[styles.glow, { borderColor: palette.verifiedBg }, ring]} />
-          <Animated.View style={arrow}>
-            <CompassFace />
           </Animated.View>
-          <AppText accessibilityLiveRegion="polite" numeric style={{ color: aligned ? palette.verifiedText : palette.ink }}>
-            {Math.round(bearing)}° · {aligned ? t('qibla.aligned') : t('qibla.turn')}
-          </AppText>
-          <AppText numeric style={{ color: palette.muted }}>
-            {t('qibla.away', { distance: formatDistance(kaabaDistanceM(place.lat, place.lng), unit) })}
-          </AppText>
-          {weak ? <AppText style={[styles.body, { color: palette.muted }]}>{t('qibla.calibrate')}</AppText> : null}
-        </View>
-      )}
+        </Reveal>
+      ) : null}
     </View>
   );
+}
+
+function FadeIn({ children }: { children: ReactNode }) {
+  const reduced = useReducedMotion();
+  const opacity = useSharedValue(reduced ? 1 : 0);
+  useEffect(() => {
+    opacity.value = reduced ? 1 : withTiming(1, { duration: duration.slow, easing: easing.out });
+  }, [opacity, reduced]);
+  const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  return <Animated.View style={style}>{children}</Animated.View>;
 }
 
 const styles = StyleSheet.create({
@@ -184,6 +216,7 @@ const styles = StyleSheet.create({
   body: { textAlign: 'center', fontSize: 15, lineHeight: 22 },
   compass: { alignItems: 'center', gap: 24 },
   stack: { alignItems: 'center', gap: 16 },
+  overlay: { ...StyleSheet.absoluteFill, justifyContent: 'center' },
   glow: {
     position: 'absolute',
     top: 8,

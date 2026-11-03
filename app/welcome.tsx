@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -33,10 +33,27 @@ export default function WelcomeScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [skipped, setSkipped] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const reduced = useReducedMotion();
+  const field = useRef<TextInputInstance>(null);
+  const fieldY = useSharedValue<number>(tabBar.welcomeTravel);
+  const fade = useSharedValue(1);
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
+  const fieldStyle = useAnimatedStyle(() => ({
+    opacity: searching ? 1 : 0,
+    transform: [{ translateY: fieldY.value }],
+  }));
 
   useEffect(() => {
     void track('welcome_view');
   }, []);
+
+  useEffect(() => {
+    if (!searching) return;
+    fieldY.value = reduced ? 0 : withTiming(0, { duration: duration.base, easing: easing.out });
+    const focus = setTimeout(() => field.current?.focus(), reduced ? 0 : duration.fast);
+    return () => clearTimeout(focus);
+  }, [fieldY, reduced, searching]);
 
   async function choose(next: AppLocale) {
     setLocale(next);
@@ -64,6 +81,11 @@ export default function WelcomeScreen() {
       return;
     }
     void track('location_allow');
+    if (!reduced) {
+      setLeaving(true);
+      fade.value = withTiming(0, { duration: duration.slow, easing: easing.in });
+      await new Promise((resolve) => setTimeout(resolve, duration.slow));
+    }
     await enter({ lat: result.lat, lng: result.lng, label: t('nearby.yourLocation') });
   }
 
@@ -75,11 +97,11 @@ export default function WelcomeScreen() {
   }
 
   return (
-    <View
+    <Animated.View
       onTouchStart={() => setSkipped(true)}
-      style={[styles.screen, { backgroundColor: palette.sand, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16 }]}
+      style={[styles.screen, fadeStyle, { backgroundColor: palette.sand, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16 }]}
     >
-      <WelcomeArt outer={palette.verifiedBg} inner={palette.white} skipped={skipped} />
+      <WelcomeArt outer={palette.verifiedBg} inner={palette.white} skipped={skipped} leaving={leaving} />
       <WelcomeCopy skipped={skipped}>
         <AppText variant="title" style={styles.title}>
           {t('welcome.title')}
@@ -116,9 +138,10 @@ export default function WelcomeScreen() {
       <View style={styles.spacer} />
       {notice ? <AppText style={[styles.notice, { color: palette.muted }]}>{notice}</AppText> : null}
       {searching ? (
-        <View>
+        <Animated.View style={fieldStyle}>
           <View style={[styles.search, { backgroundColor: palette.white, borderColor: palette.line }]}>
             <TextInput
+              ref={field}
               accessibilityLabel={t('nearby.searchPlaceholder')}
               placeholder={t('nearby.searchPlaceholder')}
               placeholderTextColor={palette.muted}
@@ -139,7 +162,7 @@ export default function WelcomeScreen() {
               <AppText numberOfLines={2}>{hit.label}</AppText>
             </Pressable>
           ))}
-        </View>
+        </Animated.View>
       ) : null}
       <Pressable
         accessibilityRole="button"
@@ -156,11 +179,11 @@ export default function WelcomeScreen() {
       >
         <AppText>{t('nearby.focusSearch')}</AppText>
       </Pressable>
-    </View>
+    </Animated.View>
   );
 }
 
-function WelcomeArt({ outer, inner, skipped }: { outer: string; inner: string; skipped: boolean }) {
+function WelcomeArt({ outer, inner, skipped, leaving }: { outer: string; inner: string; skipped: boolean; leaving: boolean }) {
   const reduced = useReducedMotion();
   const still = reduced || skipped;
   const wide = useSharedValue(still ? 1 : 0);
@@ -177,6 +200,12 @@ function WelcomeArt({ outer, inner, skipped }: { outer: string; inner: string; s
     tight.value = withDelay(duration.stagger * 4, withTiming(1, { duration: duration.slow, easing: easing.out }));
     pin.value = withDelay(duration.fast, withSpring(1, spring.soft));
   }, [pin, still, tight, wide]);
+  useEffect(() => {
+    if (!leaving) return;
+    wide.value = withTiming(0.12, { duration: duration.slow, easing: easing.in });
+    tight.value = withTiming(0.12, { duration: duration.slow, easing: easing.in });
+    pin.value = withTiming(0.2, { duration: duration.slow, easing: easing.in });
+  }, [leaving, pin, tight, wide]);
   const wideStyle = useAnimatedStyle(() => ({ opacity: wide.value, transform: [{ scale: 0.6 + wide.value * 0.4 }] }));
   const tightStyle = useAnimatedStyle(() => ({ opacity: tight.value, transform: [{ scale: 0.6 + tight.value * 0.4 }] }));
   const pinStyle = useAnimatedStyle(() => ({ opacity: pin.value, transform: [{ scale: pin.value }] }));
