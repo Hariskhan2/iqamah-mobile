@@ -732,6 +732,294 @@
           "moderation"
         ]
       }
+    },
+    "/v1/masjids/{id}/imam": {
+      "post": {
+        "description": "The request stays pending until a country moderator approves it.",
+        "operationId": "requestImam",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Request imam access",
+        "tags": [
+          "imam"
+        ]
+      }
+    },
+    "/v1/masjids/{id}/imam/{userId}/approve": {
+      "post": {
+        "description": "Only a moderator for the masjid country can approve.",
+        "operationId": "approveImam",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve an imam",
+        "tags": [
+          "imam"
+        ]
+      }
+    },
+    "/v1/masjids/{id}/claims": {
+      "post": {
+        "description": "Creates a pending claim and imam request. A country moderator approves it.",
+        "operationId": "requestClaim",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Claim a masjid",
+        "tags": [
+          "imam"
+        ]
+      }
+    },
+    "/v1/masjids/{id}/schedules": {
+      "post": {
+        "description": "Approved imams upload rows. They apply after a country moderator approves.",
+        "operationId": "uploadSchedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a jamaat schedule",
+        "tags": [
+          "imam"
+        ]
+      }
+    },
+    "/v1/masjids/{id}/facilities": {
+      "patch": {
+        "description": "Approved imams can set wudu, women, and parking. Unset keys stay as they were.",
+        "operationId": "updateFacilities",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FacilitiesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update facilities",
+        "tags": [
+          "imam"
+        ]
+      }
+    },
+    "/v1/masjids/{id}/verified-times": {
+      "post": {
+        "description": "Unapproved imams receive 403. The previous community row is closed, not deleted.",
+        "operationId": "publishTime",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImamTimeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Publish a masjid-verified time",
+        "tags": [
+          "imam"
+        ]
+      }
+    },
+    "/v1/claims/{claimId}/approve": {
+      "post": {
+        "description": "Country moderators approve the claim and the imam role. The decision is audited.",
+        "operationId": "approveClaim",
+        "parameters": [
+          {
+            "name": "claimId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve a masjid claim",
+        "tags": [
+          "imam"
+        ]
+      }
+    },
+    "/v1/schedules/{uploadId}/approve": {
+      "post": {
+        "description": "Applies each row as masjid-verified and writes an audit entry.",
+        "operationId": "approveSchedule",
+        "parameters": [
+          {
+            "name": "uploadId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve a schedule upload",
+        "tags": [
+          "imam"
+        ]
+      }
     }
   },
   "info": {
@@ -1221,6 +1509,74 @@
         },
         "required": [
           "action"
+        ]
+      },
+      "ClaimDto": {
+        "type": "object",
+        "properties": {
+          "evidence": {
+            "type": "string"
+          }
+        }
+      },
+      "ScheduleRowDto": {
+        "type": "object",
+        "properties": {
+          "prayer": {
+            "type": "string"
+          },
+          "jamaatTime": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "prayer",
+          "jamaatTime"
+        ]
+      },
+      "ScheduleUploadDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleRowDto"
+            }
+          }
+        },
+        "required": [
+          "rows"
+        ]
+      },
+      "FacilitiesDto": {
+        "type": "object",
+        "properties": {
+          "wudu": {
+            "type": "boolean"
+          },
+          "women": {
+            "type": "boolean"
+          },
+          "parking": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ImamTimeDto": {
+        "type": "object",
+        "properties": {
+          "prayer": {
+            "type": "string",
+            "example": "fajr"
+          },
+          "jamaatTime": {
+            "type": "string",
+            "example": "05:35"
+          }
+        },
+        "required": [
+          "prayer",
+          "jamaatTime"
         ]
       }
     }
