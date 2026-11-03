@@ -89,7 +89,34 @@
     "about": "Iqamah hakkında",
     "aboutSummary": "Sürüm {{version}}",
     "reliability": "Ezan güvenilirliği",
-    "reliabilityCount": "{{count}} düzeltme gerekli"
+    "reliabilityCount": "{{count}} düzeltme gerekli",
+    "methods": {
+      "karachi": "Karaçi İslam İlimleri",
+      "singapore": "Singapur",
+      "moonsighting": "Moonsighting Komitesi",
+      "mwl": "Dünya İslam Birliği",
+      "isna": "ISNA",
+      "egyptian": "Mısır otoritesi",
+      "umm_al_qura": "Ümmü’l-Kurâ"
+    },
+    "methodWho": {
+      "karachi": "Pakistan ve çevresi",
+      "singapore": "Singapur, Malezya ve Endonezya",
+      "moonsighting": "Kuzey Amerika’nın bir kısmı",
+      "mwl": "Avrupa ve Uzak Doğu",
+      "isna": "Kuzey Amerika",
+      "egyptian": "Mısır ve Afrika’nın bir kısmı",
+      "umm_al_qura": "Suudi Arabistan"
+    },
+    "high": {
+      "middle_of_night": "Gecenin ortası",
+      "seventh": "Gecenin yedide biri",
+      "twilight_angle": "Şafak açısı"
+    },
+    "asrStandard": "Standart",
+    "asrHanafi": "Hanefi",
+    "recommended": "Bölgeniz için önerilen",
+    "previewWhy": "Cami kendi vaktini yayımlayana kadar bu saatler telefonda hesaplanır."
   },
   "card": {
     "walk": "dk yürüyüş",
@@ -188,7 +215,8 @@
     "taraweeh": "Teravih",
     "eid": "Bayram",
     "janazah": "Cenaze",
-    "zuhr": "Öğle"
+    "zuhr": "Öğle",
+    "sunrise": "Güneş"
   },
   "notify": {
     "why": "Ezanın cemaat vaktinde çalması için izin gerekir.",

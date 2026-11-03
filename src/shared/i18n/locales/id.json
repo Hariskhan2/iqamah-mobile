@@ -89,7 +89,34 @@
     "about": "Tentang Iqamah",
     "aboutSummary": "Versi {{version}}",
     "reliability": "Keandalan azan",
-    "reliabilityCount": "{{count}} perbaikan diperlukan"
+    "reliabilityCount": "{{count}} perbaikan diperlukan",
+    "methods": {
+      "karachi": "Universitas Ilmu Islam, Karachi",
+      "singapore": "Singapura",
+      "moonsighting": "Komite Moonsighting",
+      "mwl": "Liga Muslim Dunia",
+      "isna": "ISNA",
+      "egyptian": "Otoritas Mesir",
+      "umm_al_qura": "Umm al-Qura"
+    },
+    "methodWho": {
+      "karachi": "Pakistan dan sekitarnya",
+      "singapore": "Singapura, Malaysia, dan Indonesia",
+      "moonsighting": "Sebagian Amerika Utara",
+      "mwl": "Eropa dan sebagian Timur Jauh",
+      "isna": "Amerika Utara",
+      "egyptian": "Mesir dan sebagian Afrika",
+      "umm_al_qura": "Arab Saudi"
+    },
+    "high": {
+      "middle_of_night": "Tengah malam",
+      "seventh": "Sepertujuh malam",
+      "twilight_angle": "Sudut senja"
+    },
+    "asrStandard": "Standar",
+    "asrHanafi": "Hanafi",
+    "recommended": "Disarankan untuk wilayah Anda",
+    "previewWhy": "Waktu ini dihitung di ponsel sampai masjid menerbitkan waktunya."
   },
   "card": {
     "walk": "menit jalan",
@@ -188,7 +215,8 @@
     "taraweeh": "Tarawih",
     "eid": "Id",
     "janazah": "Jenazah",
-    "zuhr": "Zuhur"
+    "zuhr": "Zuhur",
+    "sunrise": "Terbit"
   },
   "notify": {
     "why": "Azan perlu izin agar berbunyi pada waktu jamaah.",

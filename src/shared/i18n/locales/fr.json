@@ -89,7 +89,34 @@
     "about": "À propos d’Iqamah",
     "aboutSummary": "Version {{version}}",
     "reliability": "Fiabilité de l’adhan",
-    "reliabilityCount": "{{count}} corrections nécessaires"
+    "reliabilityCount": "{{count}} corrections nécessaires",
+    "methods": {
+      "karachi": "Université des sciences islamiques, Karachi",
+      "singapore": "Singapour",
+      "moonsighting": "Comité Moonsighting",
+      "mwl": "Ligue islamique mondiale",
+      "isna": "ISNA",
+      "egyptian": "Autorité égyptienne",
+      "umm_al_qura": "Umm al-Qura"
+    },
+    "methodWho": {
+      "karachi": "Pakistan et alentours",
+      "singapore": "Singapour, Malaisie et Indonésie",
+      "moonsighting": "Une partie de l’Amérique du Nord",
+      "mwl": "Europe et une grande partie de l’Orient",
+      "isna": "Amérique du Nord",
+      "egyptian": "Égypte et une partie de l’Afrique",
+      "umm_al_qura": "Arabie saoudite"
+    },
+    "high": {
+      "middle_of_night": "Milieu de la nuit",
+      "seventh": "Septième de la nuit",
+      "twilight_angle": "Angle du crépuscule"
+    },
+    "asrStandard": "Standard",
+    "asrHanafi": "Hanafi",
+    "recommended": "Recommandé pour votre région",
+    "previewWhy": "Ces heures sont calculées sur ce téléphone jusqu’à ce qu’une mosquée publie les siennes."
   },
   "card": {
     "walk": "min à pied",
@@ -188,7 +215,8 @@
     "taraweeh": "Taraweeh",
     "eid": "Aïd",
     "janazah": "Janaza",
-    "zuhr": "Dhuhr"
+    "zuhr": "Dhuhr",
+    "sunrise": "Lever"
   },
   "notify": {
     "why": "L’adhan a besoin de l’autorisation pour sonner à l’heure de la jamâ‘a.",

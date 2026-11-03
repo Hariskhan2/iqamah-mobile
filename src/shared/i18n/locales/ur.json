@@ -89,7 +89,34 @@
     "about": "اقامہ کے بارے میں",
     "aboutSummary": "ورژن {{version}}",
     "reliability": "اذان کی بھروسہ مندی",
-    "reliabilityCount": "{{count}} اصلاحیں درکار"
+    "reliabilityCount": "{{count}} اصلاحیں درکار",
+    "methods": {
+      "karachi": "جامعہ علوم اسلامیہ، کراچی",
+      "singapore": "سنگاپور",
+      "moonsighting": "رؤیتِ ہلال کمیٹی",
+      "mwl": "رابطہ عالم اسلامی",
+      "isna": "اسنا",
+      "egyptian": "مصری اتھارٹی",
+      "umm_al_qura": "ام القریٰ"
+    },
+    "methodWho": {
+      "karachi": "پاکستان اور آس پاس",
+      "singapore": "سنگاپور، ملائیشیا، اور انڈونیشیا",
+      "moonsighting": "شمالی امریکہ کے کچھ حصے",
+      "mwl": "یورپ اور مشرق",
+      "isna": "شمالی امریکہ",
+      "egyptian": "مصر اور افریقہ کے حصے",
+      "umm_al_qura": "سعودی عرب"
+    },
+    "high": {
+      "middle_of_night": "آدھی رات",
+      "seventh": "رات کا ساتواں حصہ",
+      "twilight_angle": "شفق کا زاویہ"
+    },
+    "asrStandard": "معیاری",
+    "asrHanafi": "حنفی",
+    "recommended": "آپ کے علاقے کے لیے تجویز",
+    "previewWhy": "یہ وقت اس فون پر تب تک ہے جب تک مسجد اپنا وقت شائع نہ کرے۔"
   },
   "card": {
     "walk": "منٹ پیدل",
@@ -188,7 +215,8 @@
     "taraweeh": "تراویح",
     "eid": "عید",
     "janazah": "جنازہ",
-    "zuhr": "ظہر"
+    "zuhr": "ظہر",
+    "sunrise": "طلوع"
   },
   "notify": {
     "why": "اذان کے لیے اجازت چاہیے تاکہ جماعت کے وقت بجے۔",

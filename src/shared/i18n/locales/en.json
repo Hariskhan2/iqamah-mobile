@@ -89,7 +89,34 @@
     "about": "About Iqamah",
     "aboutSummary": "Version {{version}}",
     "reliability": "Azan reliability",
-    "reliabilityCount": "{{count}} fixes needed"
+    "reliabilityCount": "{{count}} fixes needed",
+    "methods": {
+      "karachi": "University of Islamic Sciences, Karachi",
+      "singapore": "Singapore",
+      "moonsighting": "Moonsighting Committee",
+      "mwl": "Muslim World League",
+      "isna": "ISNA",
+      "egyptian": "Egyptian General Authority",
+      "umm_al_qura": "Umm al-Qura"
+    },
+    "methodWho": {
+      "karachi": "Pakistan and nearby",
+      "singapore": "Singapore, Malaysia, and Indonesia",
+      "moonsighting": "Parts of North America",
+      "mwl": "Europe and much of the Far East",
+      "isna": "North America",
+      "egyptian": "Egypt and parts of Africa",
+      "umm_al_qura": "Saudi Arabia"
+    },
+    "high": {
+      "middle_of_night": "Middle of the night",
+      "seventh": "Seventh of the night",
+      "twilight_angle": "Twilight angle"
+    },
+    "asrStandard": "Standard",
+    "asrHanafi": "Hanafi",
+    "recommended": "Recommended for your region",
+    "previewWhy": "These times are calculated on this phone until a masjid publishes its own."
   },
   "card": {
     "walk": "min walk",
@@ -188,7 +215,8 @@
     "taraweeh": "Taraweeh",
     "eid": "Eid",
     "janazah": "Janazah",
-    "zuhr": "Dhuhr"
+    "zuhr": "Dhuhr",
+    "sunrise": "Sunrise"
   },
   "notify": {
     "why": "Azan needs permission so it can ring at the jamaat time.",
