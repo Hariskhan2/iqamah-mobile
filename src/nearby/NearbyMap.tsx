@@ -6,13 +6,14 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withRepeat,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { useIsFocused } from 'expo-router';
 import type { NearbyMasjidDto } from '@/src/api/generated/model';
-import { duration, spring } from '@/src/shared/theme/motion';
+import { duration, spring, tabBar } from '@/src/shared/theme/motion';
 import { useColors } from '@/src/shared/theme/useColors';
 import { MasjidPin } from '@/src/shared/ui/MasjidPin';
 import { mapStyleForDevice } from './map-style';
@@ -69,20 +70,12 @@ function AnimatedPin({ index, selected }: { index: number; selected: boolean }) 
   const scale = useSharedValue(reduced ? 1 : 0.6);
   const opacity = useSharedValue(reduced ? 1 : 0);
   useEffect(() => {
-    const delay = reduced ? 0 : Math.min(index, 6) * duration.stagger;
-    const timer = setTimeout(() => {
-      appeared.current = true;
-      opacity.value = withTiming(1, { duration: reduced ? 0 : duration.fast });
-    }, delay);
-    return () => clearTimeout(timer);
-  }, [index, opacity, reduced]);
-  useEffect(() => {
     const delay = reduced || appeared.current ? 0 : Math.min(index, 6) * duration.stagger;
-    const timer = setTimeout(() => {
-      scale.value = reduced ? (selected ? 1.25 : 1) : withSpring(selected ? 1.25 : 1, spring.default);
-    }, delay);
-    return () => clearTimeout(timer);
-  }, [index, reduced, scale, selected]);
+    const target = selected ? tabBar.pinScale : 1;
+    opacity.value = withDelay(delay, withTiming(1, { duration: reduced ? 0 : duration.fast }));
+    scale.value = reduced ? target : withDelay(delay, withSpring(target, spring.default));
+    appeared.current = true;
+  }, [index, opacity, reduced, scale, selected]);
   const style = useAnimatedStyle(() => ({ opacity: opacity.value, transform: [{ scale: scale.value }] }));
   return (
     <Animated.View style={style}>
