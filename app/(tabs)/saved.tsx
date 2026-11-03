@@ -155,6 +155,7 @@ export default function SavedScreen() {
       setRows(previous);
       haptic('warning');
       setFailure(t('detail.saveFailed'));
+      useToast.getState().show(t('detail.saveFailed'));
     }
   }
 
