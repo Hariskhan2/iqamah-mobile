@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import type { BookmarkDto } from '@/src/api/generated/model';
@@ -92,7 +92,8 @@ function SpringSwitch({ value, onChange, label }: { value: boolean; onChange: (n
   useEffect(() => {
     progress.value = reduced ? (value ? 1 : 0) : withSpring(value ? 1 : 0, spring.default);
   }, [progress, reduced, value]);
-  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: progress.value * 22 }] }));
+  const direction = I18nManager.isRTL ? -1 : 1;
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: progress.value * 20 * direction }] }));
   const track = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(progress.value, [0, 1], [palette.muted, palette.primary]),
   }));
