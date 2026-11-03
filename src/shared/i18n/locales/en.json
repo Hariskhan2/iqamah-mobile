@@ -73,7 +73,21 @@
     "countdown": "until next jamaat",
     "suggest": "Suggest a jamaat time",
     "confirm": "Confirm",
-    "suggested": "Suggestion sent"
+    "suggested": "Suggestion sent",
+    "claim": "Claim this masjid",
+    "evidence": "How you serve here",
+    "claimed": "Claim sent",
+    "imam": "Request imam access",
+    "requested": "Request sent",
+    "publish": "Publish masjid time",
+    "published": "Time published",
+    "schedule": "Upload schedule",
+    "uploaded": "Schedule sent",
+    "facilities": "Facilities",
+    "wudu": "Wudu",
+    "women": "Women's area",
+    "parking": "Parking",
+    "saveFacilities": "Save facilities"
   },
   "auth": {
     "email": "Email",

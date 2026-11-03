@@ -73,7 +73,21 @@
     "countdown": "menuju jamaah berikutnya",
     "suggest": "Usulkan waktu jamaah",
     "confirm": "Konfirmasi",
-    "suggested": "Usulan terkirim"
+    "suggested": "Usulan terkirim",
+    "claim": "Klaim masjid ini",
+    "evidence": "Bagaimana Anda mengabdi di sini",
+    "claimed": "Klaim terkirim",
+    "imam": "Minta akses imam",
+    "requested": "Permintaan terkirim",
+    "publish": "Terbitkan waktu masjid",
+    "published": "Waktu diterbitkan",
+    "schedule": "Unggah jadwal",
+    "uploaded": "Jadwal terkirim",
+    "facilities": "Fasilitas",
+    "wudu": "Wudu",
+    "women": "Area wanita",
+    "parking": "Parkir",
+    "saveFacilities": "Simpan fasilitas"
   },
   "auth": {
     "email": "Email",

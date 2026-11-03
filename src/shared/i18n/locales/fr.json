@@ -73,7 +73,21 @@
     "countdown": "avant la prochaine jamaat",
     "suggest": "Proposer un horaire",
     "confirm": "Confirmer",
-    "suggested": "Proposition envoyée"
+    "suggested": "Proposition envoyée",
+    "claim": "Revendiquer cette mosquée",
+    "evidence": "Comment vous servez ici",
+    "claimed": "Demande envoyée",
+    "imam": "Demander l'accès imam",
+    "requested": "Demande envoyée",
+    "publish": "Publier l'heure de la mosquée",
+    "published": "Heure publiée",
+    "schedule": "Envoyer le calendrier",
+    "uploaded": "Calendrier envoyé",
+    "facilities": "Équipements",
+    "wudu": "Ablutions",
+    "women": "Espace femmes",
+    "parking": "Parking",
+    "saveFacilities": "Enregistrer les équipements"
   },
   "auth": {
     "email": "E-mail",

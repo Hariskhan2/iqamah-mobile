@@ -5,6 +5,7 @@ import { useFindOne } from '@/src/api/generated/masjids/masjids';
 import type { MasjidDetailDto } from '@/src/api/generated/model';
 import { save } from '@/src/api/generated/bookmarks/bookmarks';
 import { useSession } from '@/src/auth/session';
+import { ImamTools } from '@/src/masjid/ImamTools';
 import { SuggestCorrection } from '@/src/masjid/SuggestCorrection';
 import { deviceApproximate } from '@/src/masjid/approximate';
 import { minutesUntilNext } from '@/src/masjid/countdown';
@@ -59,7 +60,9 @@ export default function MasjidDetailScreen() {
       >
         <AppText style={styles.buttonLabel}>{t('detail.directions')}</AppText>
       </Pressable>
+      <FacilityChips facilities={detail?.facilities ?? {}} />
       {id ? <SuggestCorrection masjidId={id} lat={lat} lng={lng} signedIn={session !== null} /> : null}
+      {id ? <ImamTools masjidId={id} signedIn={session !== null} /> : null}
       <Pressable
         accessibilityRole="button"
         disabled={!session || !id}
@@ -72,6 +75,21 @@ export default function MasjidDetailScreen() {
         <AppText>{t('detail.bookmark')}</AppText>
       </Pressable>
     </ScrollView>
+  );
+}
+
+function FacilityChips({ facilities }: { facilities: Record<string, unknown> }) {
+  const { t } = useTranslation();
+  const shown = (['wudu', 'women', 'parking'] as const).filter((key) => facilities[key] === true);
+  if (shown.length === 0) return null;
+  return (
+    <View style={styles.chips}>
+      {shown.map((key) => (
+        <View key={key} style={styles.chip}>
+          <AppText>{t(`detail.${key}`)}</AppText>
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -141,4 +159,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   bookmarkDisabled: { opacity: 0.45 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: {
+    minHeight: touchTarget,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: colors.verifiedBg,
+  },
 });

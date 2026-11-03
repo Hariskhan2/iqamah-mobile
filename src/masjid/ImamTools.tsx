@@ -1,0 +1,122 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { publishTime, requestClaim, requestImam, updateFacilities, uploadSchedule } from '@/src/api/generated/imam/imam';
+import { colors, fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { AppText } from '@/src/shared/ui/AppText';
+
+type Props = { masjidId: string; signedIn: boolean };
+
+export function ImamTools({ masjidId, signedIn }: Props) {
+  const { t } = useTranslation();
+  const [evidence, setEvidence] = useState('');
+  const [prayer, setPrayer] = useState('fajr');
+  const [jamaatTime, setJamaatTime] = useState('05:35');
+  const [wudu, setWudu] = useState(false);
+  const [women, setWomen] = useState(false);
+  const [parking, setParking] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  if (!signedIn) return null;
+
+  async function run(action: () => Promise<unknown>, message: string) {
+    setNotice(null);
+    await action();
+    setNotice(message);
+  }
+
+  return (
+    <View style={styles.box}>
+      <TextInput
+        value={evidence}
+        onChangeText={setEvidence}
+        placeholder={t('detail.evidence')}
+        placeholderTextColor={colors.muted}
+        style={styles.input}
+        accessibilityLabel={t('detail.evidence')}
+      />
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => void run(() => requestClaim(masjidId, { evidence }), t('detail.claimed'))}
+        style={styles.button}
+      >
+        <AppText style={styles.buttonLabel}>{t('detail.claim')}</AppText>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => void run(() => requestImam(masjidId), t('detail.requested'))}
+        style={styles.secondary}
+      >
+        <AppText>{t('detail.imam')}</AppText>
+      </Pressable>
+      <TextInput value={prayer} onChangeText={setPrayer} style={styles.input} accessibilityLabel={t('detail.publish')} />
+      <TextInput value={jamaatTime} onChangeText={setJamaatTime} style={styles.input} />
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => void run(() => publishTime(masjidId, { prayer, jamaatTime }), t('detail.published'))}
+        style={styles.button}
+      >
+        <AppText style={styles.buttonLabel}>{t('detail.publish')}</AppText>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() =>
+          void run(() => uploadSchedule(masjidId, { rows: [{ prayer, jamaatTime }] }), t('detail.uploaded'))
+        }
+        style={styles.secondary}
+      >
+        <AppText>{t('detail.schedule')}</AppText>
+      </Pressable>
+      <AppText>{t('detail.facilities')}</AppText>
+      <Toggle label={t('detail.wudu')} value={wudu} onChange={setWudu} />
+      <Toggle label={t('detail.women')} value={women} onChange={setWomen} />
+      <Toggle label={t('detail.parking')} value={parking} onChange={setParking} />
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => void run(() => updateFacilities(masjidId, { wudu, women, parking }), t('detail.saveFacilities'))}
+        style={styles.secondary}
+      >
+        <AppText>{t('detail.saveFacilities')}</AppText>
+      </Pressable>
+      {notice ? <AppText>{notice}</AppText> : null}
+    </View>
+  );
+}
+
+function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (next: boolean) => void }) {
+  return (
+    <Pressable accessibilityRole="switch" accessibilityState={{ checked: value }} onPress={() => onChange(!value)} style={styles.secondary}>
+      <AppText>
+        {label} {value ? '✓' : ''}
+      </AppText>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  box: { gap: 8 },
+  input: {
+    minHeight: touchTarget,
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    color: colors.ink,
+    fontFamily: fonts.jakarta,
+    fontSize: 16,
+  },
+  button: {
+    minHeight: touchTarget,
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonLabel: { color: colors.white },
+  secondary: {
+    minHeight: touchTarget,
+    justifyContent: 'center',
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+  },
+});

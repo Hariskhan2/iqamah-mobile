@@ -73,7 +73,21 @@
     "countdown": "sonraki cemaate",
     "suggest": "Cemaat vakti öner",
     "confirm": "Onayla",
-    "suggested": "Öneri gönderildi"
+    "suggested": "Öneri gönderildi",
+    "claim": "Bu camiyi üstlen",
+    "evidence": "Burada nasıl hizmet ediyorsunuz",
+    "claimed": "Talep gönderildi",
+    "imam": "İmam erişimi iste",
+    "requested": "İstek gönderildi",
+    "publish": "Cami vaktini yayımla",
+    "published": "Vakit yayımlandı",
+    "schedule": "Çizelge yükle",
+    "uploaded": "Çizelge gönderildi",
+    "facilities": "İmkanlar",
+    "wudu": "Abdest",
+    "women": "Kadınlar bölümü",
+    "parking": "Otopark",
+    "saveFacilities": "İmkanları kaydet"
   },
   "auth": {
     "email": "E-posta",
