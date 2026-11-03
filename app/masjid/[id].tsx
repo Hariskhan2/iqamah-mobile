@@ -5,6 +5,7 @@ import { useFindOne } from '@/src/api/generated/masjids/masjids';
 import type { MasjidDetailDto } from '@/src/api/generated/model';
 import { save } from '@/src/api/generated/bookmarks/bookmarks';
 import { useSession } from '@/src/auth/session';
+import { SuggestCorrection } from '@/src/masjid/SuggestCorrection';
 import { deviceApproximate } from '@/src/masjid/approximate';
 import { minutesUntilNext } from '@/src/masjid/countdown';
 import { TrustBadge } from '@/src/nearby/TrustBadge';
@@ -58,6 +59,7 @@ export default function MasjidDetailScreen() {
       >
         <AppText style={styles.buttonLabel}>{t('detail.directions')}</AppText>
       </Pressable>
+      {id ? <SuggestCorrection masjidId={id} lat={lat} lng={lng} signedIn={session !== null} /> : null}
       <Pressable
         accessibilityRole="button"
         disabled={!session || !id}

@@ -27,7 +27,8 @@
       "default": "Bawaan",
       "tone": "Nada",
       "soft": "Lembut"
-    }
+    },
+    "changed": "Masjid tersimpan mengubah waktu jamaah."
   },
   "qibla": {
     "placeholder": "Kompas menyusul di fase berikutnya.",
@@ -69,7 +70,10 @@
     "directions": "Arah",
     "bookmark": "Simpan",
     "approximate": "Perkiraan",
-    "countdown": "menuju jamaah berikutnya"
+    "countdown": "menuju jamaah berikutnya",
+    "suggest": "Usulkan waktu jamaah",
+    "confirm": "Konfirmasi",
+    "suggested": "Usulan terkirim"
   },
   "auth": {
     "email": "Email",

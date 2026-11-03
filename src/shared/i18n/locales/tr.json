@@ -27,7 +27,8 @@
       "default": "Varsayılan",
       "tone": "Ton",
       "soft": "Yumuşak"
-    }
+    },
+    "changed": "Kayıtlı bir cami cemaat vaktini değiştirdi."
   },
   "qibla": {
     "placeholder": "Pusula sonraki aşamada gelecek.",
@@ -69,7 +70,10 @@
     "directions": "Yol tarifi",
     "bookmark": "Kaydet",
     "approximate": "Yaklaşık",
-    "countdown": "sonraki cemaate"
+    "countdown": "sonraki cemaate",
+    "suggest": "Cemaat vakti öner",
+    "confirm": "Onayla",
+    "suggested": "Öneri gönderildi"
   },
   "auth": {
     "email": "E-posta",

@@ -27,7 +27,8 @@
       "default": "Default",
       "tone": "Tone",
       "soft": "Soft"
-    }
+    },
+    "changed": "A saved masjid changed a jamaat time."
   },
   "qibla": {
     "placeholder": "The compass arrives in a later phase.",
@@ -69,7 +70,10 @@
     "directions": "Directions",
     "bookmark": "Save",
     "approximate": "Approximate",
-    "countdown": "until next jamaat"
+    "countdown": "until next jamaat",
+    "suggest": "Suggest a jamaat time",
+    "confirm": "Confirm",
+    "suggested": "Suggestion sent"
   },
   "auth": {
     "email": "Email",

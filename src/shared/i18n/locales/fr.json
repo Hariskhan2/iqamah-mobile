@@ -27,7 +27,8 @@
       "default": "Défaut",
       "tone": "Ton",
       "soft": "Doux"
-    }
+    },
+    "changed": "Une mosquée enregistrée a changé un horaire."
   },
   "qibla": {
     "placeholder": "La boussole arrivera dans une phase ultérieure.",
@@ -69,7 +70,10 @@
     "directions": "Itinéraire",
     "bookmark": "Enregistrer",
     "approximate": "Approximatif",
-    "countdown": "avant la prochaine jamaat"
+    "countdown": "avant la prochaine jamaat",
+    "suggest": "Proposer un horaire",
+    "confirm": "Confirmer",
+    "suggested": "Proposition envoyée"
   },
   "auth": {
     "email": "E-mail",

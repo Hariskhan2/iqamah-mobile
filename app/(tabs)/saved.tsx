@@ -17,6 +17,7 @@ export default function SavedScreen() {
   const clear = useSession((state) => state.clear);
   const [rows, setRows] = useState<BookmarkDto[]>([]);
   const [stale, setStale] = useState(false);
+  const [changed, setChanged] = useState(false);
 
   useEffect(() => {
     void readBookmarks().then(setRows);
@@ -30,6 +31,7 @@ export default function SavedScreen() {
         const body = readSync(result);
         setRows(body.bookmarks);
         setStale(false);
+        setChanged(body.times.some((row) => row.updatedAt !== null && Date.now() - Date.parse(row.updatedAt) < 24 * 60 * 60 * 1000));
         await writeBookmarks(body.bookmarks);
         await writePrayerCache(body.times);
         await rescheduleSavedAlerts();
@@ -54,6 +56,7 @@ export default function SavedScreen() {
         {t('tabs.saved')}
       </AppText>
       {stale ? <AppText style={styles.banner}>{t('saved.stale')}</AppText> : null}
+      {changed ? <AppText style={styles.banner}>{t('saved.changed')}</AppText> : null}
       {session ? (
         <View style={styles.list}>
           {rows.length === 0 ? <AppText style={styles.body}>{t('saved.placeholder')}</AppText> : null}
