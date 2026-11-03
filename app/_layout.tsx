@@ -21,6 +21,7 @@ import { readBookmarks, readMeta, readSession } from '@/src/saved/cache';
 import { useSavedCount } from '@/src/saved/count';
 import { usePlaceStore, type Place } from '@/src/location/place-store';
 import { SignInSheet } from '@/src/auth/SignInSheet';
+import { Toast } from '@/src/shared/ui/toast';
 import { useSession } from '@/src/auth/session';
 import '@/src/shared/i18n';
 import { locales, type AppLocale } from '@/src/shared/i18n';
@@ -124,6 +125,7 @@ export default function RootLayout() {
       </Stack>
       {seen === false ? <Redirect href={'/welcome' as Href} /> : null}
       <SignInSheet />
+      <Toast />
       <Animated.View pointerEvents="none" style={[styles.splash, splashStyle, { backgroundColor: palette.primary }]}>
         <Image source={require('../assets/brand/adaptive-foreground.png')} style={styles.mark} resizeMode="contain" />
       </Animated.View>

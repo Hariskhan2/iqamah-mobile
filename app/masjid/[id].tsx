@@ -27,6 +27,7 @@ import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 import { Skeleton } from '@/src/shared/ui/Skeleton';
+import { useToast } from '@/src/shared/ui/toast';
 
 type TimeRow = { prayer: string; azanTime: string; jamaatTime: string | null; trustLevel: string };
 
@@ -123,8 +124,14 @@ export default function MasjidDetailScreen() {
         try {
           await removeBookmark(id);
         } catch {
+          const restored = await saveLocalBookmark(
+            { masjidId: id, azanEnabled: false, reminderMinutes: [], includeWalk: false, soundId: 'default' },
+            name,
+          );
+          setCount(restored);
+          setSaved(true);
           haptic('warning');
-          setNotice(t('detail.saveFailed'));
+          useToast.getState().show(t('detail.saveFailed'));
         }
       }
       return;
@@ -148,8 +155,11 @@ export default function MasjidDetailScreen() {
     try {
       await save({ masjidId: id, azanEnabled: false, reminderMinutes: [], includeWalk: false, soundId: 'default' });
     } catch {
+      const rolled = await removeLocalBookmark(id);
+      setCount(rolled);
+      setSaved(false);
       haptic('warning');
-      setNotice(t('detail.saveFailed'));
+      useToast.getState().show(t('detail.saveFailed'));
     }
   }
 
@@ -181,7 +191,7 @@ export default function MasjidDetailScreen() {
                 onPress={() => void bookmark()}
                 style={styles.headerSave}
               >
-                <AppIcon name="bookmark" color={palette.onPrimary} filled={saved} />
+                <SaveIcon saved={saved} color={palette.onPrimary} />
               </Pressable>
             </Animated.View>
           ),
@@ -246,6 +256,26 @@ export default function MasjidDetailScreen() {
       {id ? <ImamTools masjidId={id} signedIn={session !== null} /> : null}
       {notice ? <AppText accessibilityLiveRegion="polite">{notice}</AppText> : null}
     </Animated.ScrollView>
+  );
+}
+
+function SaveIcon({ saved, color }: { saved: boolean; color: string }) {
+  const reduced = useReducedMotion();
+  const filled = useSharedValue(saved ? 1 : 0);
+  useEffect(() => {
+    filled.value = withTiming(saved ? 1 : 0, { duration: reduced ? 0 : duration.fast });
+  }, [filled, reduced, saved]);
+  const outline = useAnimatedStyle(() => ({ opacity: 1 - filled.value }));
+  const solid = useAnimatedStyle(() => ({ opacity: filled.value }));
+  return (
+    <View>
+      <Animated.View style={outline}>
+        <AppIcon name="bookmark" color={color} filled={false} />
+      </Animated.View>
+      <Animated.View style={[styles.filledIcon, solid]}>
+        <AppIcon name="bookmark" color={color} filled />
+      </Animated.View>
+    </View>
   );
 }
 
@@ -362,6 +392,7 @@ const styles = StyleSheet.create({
   content: { padding: 20, gap: 12 },
   meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   headerSave: { minWidth: touchTarget, minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
+  filledIcon: { position: 'absolute' },
   table: { borderWidth: 1, borderRadius: 16, overflow: 'hidden' },
   highlight: { position: 'absolute', start: 0, end: 0, height: touchTarget },
   row: { minHeight: touchTarget, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 },
