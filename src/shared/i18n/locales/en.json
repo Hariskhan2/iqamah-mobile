@@ -133,7 +133,11 @@
     "apple": "Continue with Apple",
     "out": "Sign out",
     "failed": "Sign-in failed. Check the details and try again.",
-    "missingGoogle": "Google sign-in is not configured on this build."
+    "missingGoogle": "Google sign-in is not configured on this build.",
+    "keep": "Keep your saved masjids",
+    "keepBody": "Sign in so they stay with you if you change phones.",
+    "emailInstead": "Use email",
+    "notNow": "Not now"
   },
   "notifications": {
     "oem": "On some Android phones, allow exact alarms and autostart so azan still rings after a restart."

@@ -13,7 +13,8 @@ import { SuggestCorrection } from '@/src/masjid/SuggestCorrection';
 import { deviceApproximate } from '@/src/masjid/approximate';
 import { JamaatClock } from '@/src/masjid/JamaatClock';
 import { clockInZone, deviceTimeZone } from '@/src/modes/local-time';
-import { readBookmarks, readPrayerCache, removeLocalBookmark, saveLocalBookmark, writePrayerCache } from '@/src/saved/cache';
+import { promptSignIn } from '@/src/auth/sign-in-sheet';
+import { readBookmarks, readMeta, readPrayerCache, removeLocalBookmark, saveLocalBookmark, writeMeta, writePrayerCache } from '@/src/saved/cache';
 import { useSavedCount } from '@/src/saved/count';
 import { TrustBadge } from '@/src/nearby/TrustBadge';
 import { formatClock, formatDistance } from '@/src/settings/format';
@@ -121,7 +122,14 @@ export default function MasjidDetailScreen() {
     setCount(next);
     setSaved(true);
     setNotice(t('detail.saved'));
-    if (!session) return;
+    if (!session) {
+      const prompted = await readMeta('signin_prompted');
+      if (!prompted) {
+        await writeMeta('signin_prompted', '1');
+        promptSignIn();
+      }
+      return;
+    }
     try {
       await save({ masjidId: id, azanEnabled: false, reminderMinutes: [], includeWalk: false, soundId: 'default' });
     } catch {

@@ -133,7 +133,11 @@
     "apple": "Continuer avec Apple",
     "out": "Déconnexion",
     "failed": "Connexion impossible. Vérifiez les informations et réessayez.",
-    "missingGoogle": "La connexion Google n’est pas configurée sur cette version."
+    "missingGoogle": "La connexion Google n’est pas configurée sur cette version.",
+    "keep": "Gardez vos mosquées enregistrées",
+    "keepBody": "Connectez-vous pour les retrouver si vous changez de téléphone.",
+    "emailInstead": "Utiliser un e-mail",
+    "notNow": "Pas maintenant"
   },
   "notifications": {
     "oem": "Sur certains Android, autorisez les alarmes exactes et le démarrage auto pour que l’azan sonne après redémarrage."

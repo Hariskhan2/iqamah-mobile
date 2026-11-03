@@ -7,13 +7,14 @@ import { useTranslation } from 'react-i18next';
 import { removeBookmark, save, sync } from '@/src/api/generated/bookmarks/bookmarks';
 import type { BookmarkDto } from '@/src/api/generated/model';
 import { SignInForm } from '@/src/auth/SignInForm';
+import { promptSignIn } from '@/src/auth/sign-in-sheet';
 import { useSession } from '@/src/auth/session';
 import { haptic } from '@/src/shared/haptics';
 import { duration, easing } from '@/src/shared/theme/motion';
 import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
-import { isStale, readBookmarks, readMasjidNames, readSyncedAt, writeBookmarks, writePrayerCache } from '@/src/saved/cache';
+import { isStale, readBookmarks, readMasjidNames, readSyncedAt, saveLocalBookmark, writeBookmarks, writePrayerCache } from '@/src/saved/cache';
 import { useSavedCount } from '@/src/saved/count';
 import { rescheduleSavedAlerts } from '@/src/notifications/schedule';
 import { AzanCard } from '@/src/saved/AzanCard';
@@ -52,14 +53,18 @@ export default function SavedScreen() {
     void sync()
       .then(async (result) => {
         const body = readSync(result);
-        setRows(body.bookmarks);
-        setCount(body.bookmarks.length);
+        const local = await readBookmarks();
+        const serverIds = new Set(body.bookmarks.map((row) => row.masjidId));
+        const kept = local.filter((row) => !serverIds.has(row.masjidId));
+        const merged = [...body.bookmarks, ...kept];
+        setRows(merged);
+        setCount(merged.length);
         setStale(false);
-        setFailure(null);
+        setFailure(kept.length > 0 ? t('detail.saveFailed') : null);
         setChanged(body.times.some((row) => row.updatedAt !== null && Date.now() - Date.parse(row.updatedAt) < 24 * 60 * 60 * 1000));
         const stamp = new Date().toISOString();
         setSyncedAt(stamp);
-        await writeBookmarks(body.bookmarks, stamp);
+        await writeBookmarks(merged, stamp);
         await writePrayerCache(body.times);
         await rescheduleSavedAlerts();
       })
@@ -75,6 +80,19 @@ export default function SavedScreen() {
   }, [session, setCount, t]);
 
   async function update(next: BookmarkDto) {
+    if (!session) {
+      const previous = rows;
+      setRows(rows.map((row) => (row.masjidId === next.masjidId ? next : row)));
+      try {
+        await saveLocalBookmark(next, names[next.masjidId] ?? next.masjidId);
+        if (next.azanEnabled || next.reminderMinutes.length > 0) promptSignIn();
+      } catch {
+        setRows(previous);
+        haptic('warning');
+        setFailure(t('detail.saveFailed'));
+      }
+      return;
+    }
     const previous = rows;
     const updated = rows.map((row) => (row.masjidId === next.masjidId ? next : row));
     setRows(updated);

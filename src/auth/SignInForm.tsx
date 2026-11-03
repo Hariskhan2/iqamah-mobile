@@ -10,7 +10,7 @@ import { AppText } from '@/src/shared/ui/AppText';
 import { Reveal } from '@/src/shared/ui/Reveal';
 import { readTokens, useSession } from './session';
 
-export function SignInForm() {
+export function SignInForm({ mode = 'full' }: { mode?: 'full' | 'email' }) {
   const { t } = useTranslation();
   const palette = useColors();
   const setSession = useSession((state) => state.setSession);
@@ -106,6 +106,7 @@ export function SignInForm() {
         >
           <AppText>{t('auth.create')}</AppText>
         </Pressable>
+        {mode === 'full' ? (
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ disabled: busy }}
@@ -115,7 +116,8 @@ export function SignInForm() {
         >
           <AppText>{t('auth.google')}</AppText>
         </Pressable>
-        {Platform.OS === 'ios' ? (
+        ) : null}
+        {mode === 'full' && Platform.OS === 'ios' ? (
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ disabled: busy }}

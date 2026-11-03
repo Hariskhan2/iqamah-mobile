@@ -133,7 +133,11 @@
     "apple": "Apple ile devam",
     "out": "Çıkış",
     "failed": "Giriş olmadı. Bilgileri kontrol edip yeniden deneyin.",
-    "missingGoogle": "Google girişi bu sürümde ayarlı değil."
+    "missingGoogle": "Google girişi bu sürümde ayarlı değil.",
+    "keep": "Kayıtlı camileriniz kalsın",
+    "keepBody": "Telefon değiştirseniz de kalsın diye giriş yapın.",
+    "emailInstead": "E-posta kullan",
+    "notNow": "Şimdi değil"
   },
   "notifications": {
     "oem": "Bazı Android telefonlarda yeniden başlatmadan sonra ezan için tam alarm ve otomatik başlatmaya izin verin."

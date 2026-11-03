@@ -1,0 +1,78 @@
+import { useEffect, useState } from 'react';
+import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSession } from '@/src/auth/session';
+import { touchTarget } from '@/src/shared/theme/tokens';
+import { useColors } from '@/src/shared/theme/useColors';
+import { AppText } from '@/src/shared/ui/AppText';
+import { SignInForm } from './SignInForm';
+import { mergeLocalBookmarks, useSignInSheet } from './sign-in-sheet';
+import { appleSignIn, googleSignIn } from './providers';
+
+export function SignInSheet() {
+  const { t } = useTranslation();
+  const palette = useColors();
+  const insets = useSafeAreaInsets();
+  const open = useSignInSheet((state) => state.open);
+  const error = useSignInSheet((state) => state.error);
+  const hide = useSignInSheet((state) => state.hide);
+  const setError = useSignInSheet((state) => state.setError);
+  const session = useSession((state) => state.session);
+  const [email, setEmail] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!open || !session) return;
+    void mergeLocalBookmarks().then((ok) => {
+      if (ok) hide();
+      else setError(t('detail.saveFailed'));
+    });
+  }, [hide, open, session, setError, t]);
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await action();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      setError(message && message !== 'missing token' ? message : t('auth.failed'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal visible={open} transparent animationType="slide" onRequestClose={hide}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('auth.notNow')} style={styles.backdrop} onPress={hide} />
+      <View style={[styles.sheet, { backgroundColor: palette.sand, paddingBottom: insets.bottom + 16 }]}>
+        <AppText variant="title">{t('auth.keep')}</AppText>
+        <AppText style={{ color: palette.muted }}>{t('auth.keepBody')}</AppText>
+        <Pressable accessibilityRole="button" disabled={busy} onPress={() => void run(googleSignIn)} style={({ pressed }) => [styles.button, pressed && styles.pressed, { backgroundColor: palette.primary }]}>
+          <AppText style={{ color: palette.onPrimary }}>{t('auth.google')}</AppText>
+        </Pressable>
+        {Platform.OS === 'ios' ? (
+          <Pressable accessibilityRole="button" disabled={busy} onPress={() => void run(appleSignIn)} style={({ pressed }) => [styles.button, pressed && styles.pressed, { backgroundColor: palette.white, borderColor: palette.line }]}>
+            <AppText>{t('auth.apple')}</AppText>
+          </Pressable>
+        ) : null}
+        <Pressable accessibilityRole="button" onPress={() => setEmail(true)} style={({ pressed }) => [styles.button, pressed && styles.pressed, { backgroundColor: palette.white, borderColor: palette.line }]}>
+          <AppText>{t('auth.emailInstead')}</AppText>
+        </Pressable>
+        {email ? <SignInForm mode="email" /> : null}
+        {error ? <AppText style={{ color: palette.alertText }}>{error}</AppText> : null}
+        <Pressable accessibilityRole="button" onPress={hide} style={styles.button}>
+          <AppText>{t('auth.notNow')}</AppText>
+        </Pressable>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: 'rgba(18, 38, 31, 0.35)' },
+  sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 10 },
+  button: { minHeight: touchTarget, borderRadius: 14, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  pressed: { transform: [{ scale: 0.98 }] },
+});
