@@ -6,13 +6,22 @@
  * OpenAPI spec version: 0.1.0
  */
 import {
-  useMutation
+  useMutation,
+  useQuery
 } from '@tanstack/react-query';
 import type {
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   MutationFunction,
   QueryClient,
+  QueryFunction,
+  QueryKey,
+  UndefinedInitialDataOptions,
   UseMutationOptions,
-  UseMutationResult
+  UseMutationResult,
+  UseQueryOptions,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -25,6 +34,134 @@ import { apiFetch } from '../../mutator';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
+
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue;
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    });
+  }
+  return result;
+};
+
+export type listSuggestionsResponse200 = {
+  data: void
+  status: 200
+}
+
+export type listSuggestionsResponseSuccess = (listSuggestionsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type listSuggestionsResponse = (listSuggestionsResponseSuccess)
+
+export const getListSuggestionsUrl = (id: unknown,) => {
+
+
+
+
+  return `/v1/masjids/${id}/suggestions`
+}
+
+/**
+ * Hidden and own suggestions are omitted.
+ * @summary Pending suggestions from other people
+ */
+export const listSuggestions = async (id: unknown, options?: Parameters<typeof apiFetch>[1]): Promise<listSuggestionsResponse> => {
+
+  return apiFetch<listSuggestionsResponse>(getListSuggestionsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListSuggestionsQueryKey = (id: unknown,) => {
+    return [
+    `/v1/masjids/${id}/suggestions`
+    ] as const;
+    }
+
+
+export const getListSuggestionsQueryOptions = <TData = Awaited<ReturnType<typeof listSuggestions>>, TError = unknown>(id: unknown, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSuggestions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListSuggestionsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listSuggestions>>> = ({ signal }) => listSuggestions(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listSuggestions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListSuggestionsQueryResult = NonNullable<Awaited<ReturnType<typeof listSuggestions>>>
+export type ListSuggestionsQueryError = unknown
+
+
+export function useListSuggestions<TData = Awaited<ReturnType<typeof listSuggestions>>, TError = unknown>(
+ id: unknown, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSuggestions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSuggestions>>,
+          TError,
+          Awaited<ReturnType<typeof listSuggestions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListSuggestions<TData = Awaited<ReturnType<typeof listSuggestions>>, TError = unknown>(
+ id: unknown, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSuggestions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSuggestions>>,
+          TError,
+          Awaited<ReturnType<typeof listSuggestions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListSuggestions<TData = Awaited<ReturnType<typeof listSuggestions>>, TError = unknown>(
+ id: unknown, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSuggestions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Pending suggestions from other people
+ */
+
+export function useListSuggestions<TData = Awaited<ReturnType<typeof listSuggestions>>, TError = unknown>(
+ id: unknown, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSuggestions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListSuggestionsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
 
 
 
