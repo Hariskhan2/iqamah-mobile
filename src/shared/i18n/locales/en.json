@@ -73,5 +73,12 @@
   },
   "notifications": {
     "oem": "On some Android phones, allow exact alarms and autostart so azan still rings after a restart."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "location": "Location is used only while Iqamah is open to find nearby masjids. The app does not use background location.",
+    "account": "Email, Google, or Apple sign-in is optional. Deleting the account removes the profile, sessions, bookmarks, and push token.",
+    "notifications": "Azan alarms stay on this phone. A push token is sent only to report a changed jamaat time for a masjid you saved.",
+    "delete": "Delete account"
   }
 }

@@ -73,5 +73,12 @@
   },
   "notifications": {
     "oem": "Di sebagian ponsel Android, izinkan alarm tepat dan mulai otomatis agar azan tetap berbunyi setelah mulai ulang."
+  },
+  "privacy": {
+    "title": "Privasi",
+    "location": "Lokasi dipakai hanya saat Iqamah terbuka untuk mencari masjid terdekat. Tidak ada lokasi latar belakang.",
+    "account": "Masuk dengan email, Google, atau Apple bersifat pilihan. Menghapus akun menghapus profil, sesi, simpanan, dan token push.",
+    "notifications": "Alarm azan tetap di ponsel ini. Token push dikirim hanya saat waktu jamaah masjid tersimpan berubah.",
+    "delete": "Hapus akun"
   }
 }

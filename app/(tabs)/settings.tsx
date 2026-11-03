@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { router } from 'expo-router';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { deviceApproximate } from '@/src/masjid/approximate';
@@ -98,6 +99,9 @@ export default function SettingsScreen() {
         </Pressable>
         <AppText>{hijriLabel(prefs.hijriOffset)}</AppText>
       </View>
+      <Pressable accessibilityRole="button" onPress={() => router.push('/privacy')} style={styles.row}>
+        <AppText>{t('privacy.title')}</AppText>
+      </Pressable>
       {Platform.OS === 'android' ? <AppText style={styles.note}>{t('notifications.oem')}</AppText> : null}
       <AppText style={styles.label}>{t('settings.preview')}</AppText>
       <AppText numeric>

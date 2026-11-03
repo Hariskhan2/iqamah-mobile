@@ -73,5 +73,12 @@
   },
   "notifications": {
     "oem": "Bazı Android telefonlarda yeniden başlatmadan sonra ezan için tam alarm ve otomatik başlatmaya izin verin."
+  },
+  "privacy": {
+    "title": "Gizlilik",
+    "location": "Konum yalnızca Iqamah açıkken yakındaki camiler için kullanılır. Arka plan konumu yoktur.",
+    "account": "E-posta, Google veya Apple ile giriş isteğe bağlıdır. Hesabı silmek profili, oturumları, kayıtları ve push belirtecini kaldırır.",
+    "notifications": "Ezan alarmları bu telefonda kalır. Push belirteci yalnızca kayıtlı bir caminin cemaat vakti değişince gönderilir.",
+    "delete": "Hesabı sil"
   }
 }

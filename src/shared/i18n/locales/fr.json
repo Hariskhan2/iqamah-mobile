@@ -73,5 +73,12 @@
   },
   "notifications": {
     "oem": "Sur certains Android, autorisez les alarmes exactes et le démarrage auto pour que l’azan sonne après redémarrage."
+  },
+  "privacy": {
+    "title": "Confidentialité",
+    "location": "La position sert seulement quand Iqamah est ouverte, pour les mosquées proches. Pas de localisation en arrière-plan.",
+    "account": "La connexion par e-mail, Google ou Apple est facultative. Supprimer le compte retire le profil, les sessions, les enregistrements et le jeton push.",
+    "notifications": "Les alarmes d’azan restent sur ce téléphone. Un jeton push n’est envoyé que si l’horaire d’une mosquée enregistrée change.",
+    "delete": "Supprimer le compte"
   }
 }
