@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle } from 'react-native-svg';
 import { readDeviceLocation } from '@/src/location/device-location';
 import { searchPlaces, type GeocodeHit } from '@/src/location/nominatim';
 import { usePlaceStore, type Place } from '@/src/location/place-store';
@@ -13,6 +13,7 @@ import { useOnboarding } from '@/src/shared/onboarding';
 import { AppLocale, locales } from '@/src/shared/i18n';
 import { languageNames } from '@/src/shared/i18n/languages';
 import { useLocaleStore } from '@/src/shared/i18n/locale-store';
+import { duration, easing, spring, tabBar } from '@/src/shared/theme/motion';
 import { fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
@@ -31,6 +32,7 @@ export default function WelcomeScreen() {
   const [hits, setHits] = useState<GeocodeHit[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [skipped, setSkipped] = useState(false);
 
   useEffect(() => {
     void track('welcome_view');
@@ -73,22 +75,19 @@ export default function WelcomeScreen() {
   }
 
   return (
-    <View style={[styles.screen, { backgroundColor: palette.sand, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16 }]}>
-      <View style={styles.art} accessibilityElementsHidden>
-        <Svg width={180} height={180}>
-          <Circle cx={90} cy={90} r={78} fill={palette.verifiedBg} />
-          <Circle cx={90} cy={90} r={48} fill={palette.white} />
-        </Svg>
-        <View style={styles.pin}>
-          <MasjidPin />
-        </View>
-      </View>
-      <AppText variant="title" style={styles.title}>
-        {t('welcome.title')}
-      </AppText>
-      <AppText style={[styles.body, { color: palette.muted }]}>
-        {t('welcome.body')}
-      </AppText>
+    <View
+      onTouchStart={() => setSkipped(true)}
+      style={[styles.screen, { backgroundColor: palette.sand, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16 }]}
+    >
+      <WelcomeArt outer={palette.verifiedBg} inner={palette.white} skipped={skipped} />
+      <WelcomeCopy skipped={skipped}>
+        <AppText variant="title" style={styles.title}>
+          {t('welcome.title')}
+        </AppText>
+        <AppText style={[styles.body, { color: palette.muted }]}>
+          {t('welcome.body')}
+        </AppText>
+      </WelcomeCopy>
       {picking ? (
         <ScrollView style={styles.list}>
           {locales.map((code) => {
@@ -161,9 +160,57 @@ export default function WelcomeScreen() {
   );
 }
 
+function WelcomeArt({ outer, inner, skipped }: { outer: string; inner: string; skipped: boolean }) {
+  const reduced = useReducedMotion();
+  const still = reduced || skipped;
+  const wide = useSharedValue(still ? 1 : 0);
+  const tight = useSharedValue(still ? 1 : 0);
+  const pin = useSharedValue(still ? 1 : 0);
+  useEffect(() => {
+    if (still) {
+      wide.value = 1;
+      tight.value = 1;
+      pin.value = 1;
+      return;
+    }
+    wide.value = withTiming(1, { duration: duration.slow, easing: easing.out });
+    tight.value = withDelay(duration.stagger * 4, withTiming(1, { duration: duration.slow, easing: easing.out }));
+    pin.value = withDelay(duration.fast, withSpring(1, spring.soft));
+  }, [pin, still, tight, wide]);
+  const wideStyle = useAnimatedStyle(() => ({ opacity: wide.value, transform: [{ scale: 0.6 + wide.value * 0.4 }] }));
+  const tightStyle = useAnimatedStyle(() => ({ opacity: tight.value, transform: [{ scale: 0.6 + tight.value * 0.4 }] }));
+  const pinStyle = useAnimatedStyle(() => ({ opacity: pin.value, transform: [{ scale: pin.value }] }));
+  return (
+    <View style={styles.art} accessibilityElementsHidden>
+      <Animated.View style={[styles.ring, styles.ringWide, { backgroundColor: outer }, wideStyle]} />
+      <Animated.View style={[styles.ring, styles.ringTight, { backgroundColor: inner }, tightStyle]} />
+      <Animated.View style={[styles.pin, pinStyle]}>
+        <MasjidPin />
+      </Animated.View>
+    </View>
+  );
+}
+
+function WelcomeCopy({ skipped, children }: { skipped: boolean; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  const still = reduced || skipped;
+  const progress = useSharedValue(still ? 1 : 0);
+  useEffect(() => {
+    progress.value = still ? 1 : withDelay(duration.base, withTiming(1, { duration: duration.fast, easing: easing.out }));
+  }, [progress, still]);
+  const style = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ translateY: (1 - progress.value) * tabBar.welcomeTravel }],
+  }));
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: 24 },
   art: { alignSelf: 'center', width: 180, height: 180, marginBottom: 28, alignItems: 'center', justifyContent: 'center' },
+  ring: { position: 'absolute', borderRadius: 999 },
+  ringWide: { width: 156, height: 156 },
+  ringTight: { width: 96, height: 96 },
   pin: { position: 'absolute' },
   title: { textAlign: 'center' },
   body: { textAlign: 'center', marginTop: 12 },
