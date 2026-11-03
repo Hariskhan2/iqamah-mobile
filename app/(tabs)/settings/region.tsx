@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { hijriLabel } from '@/src/settings/format';
+import { formatClock, hijriLabel, shapeDigits } from '@/src/settings/format';
 import { usePrefsStore } from '@/src/settings/prefs';
 import { writeMeta } from '@/src/saved/cache';
 import { locales } from '@/src/shared/i18n';
@@ -11,6 +11,7 @@ import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppIcon } from '@/src/shared/ui/AppIcon';
 import { AppText } from '@/src/shared/ui/AppText';
+import { CrossFadeText } from '@/src/shared/ui/CrossFadeText';
 
 export default function RegionSettingsScreen() {
   const { t } = useTranslation();
@@ -51,7 +52,8 @@ export default function RegionSettingsScreen() {
         <Choice label={t('settings.western')} selected={prefs.digits === 'western'} onPress={() => prefs.setDigits('western')} />
         <Choice label={t('settings.arabicDigits')} selected={prefs.digits === 'arabic_indic'} onPress={() => prefs.setDigits('arabic_indic')} />
       </View>
-      <AppText numeric variant="title">34</AppText>
+      <CrossFadeText text={shapeDigits(formatClock('13:05', prefs.clock), prefs.digits)} style={{ color: palette.ink, fontSize: 22, lineHeight: 32 }} />
+      <CrossFadeText text={shapeDigits('34', prefs.digits)} style={{ color: palette.ink, fontSize: 22, lineHeight: 32 }} />
       <AppText style={{ color: palette.muted }}>{t('settings.hijri')}</AppText>
       <View style={styles.stepper}>
         <Pressable accessibilityRole="button" accessibilityLabel="-" style={[styles.step, { backgroundColor: palette.white }]} onPress={() => prefs.setHijriOffset(prefs.hijriOffset - 1)}>
