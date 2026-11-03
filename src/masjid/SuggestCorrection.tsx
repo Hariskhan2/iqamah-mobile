@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { I18nManager, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import Animated, { useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { confirmSuggestion, listSuggestions, suggestTime } from '@/src/api/generated/suggestions/suggestions';
@@ -7,6 +9,8 @@ import { promptSignIn } from '@/src/auth/sign-in-sheet';
 import { track } from '@/src/shared/analytics';
 import { deviceId } from '@/src/nearby/device-id';
 import { fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { duration, easing, tabBar } from '@/src/shared/theme/motion';
+import { haptic } from '@/src/shared/haptics';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 import { setTabBarHidden } from '@/src/shared/ui/tabBarVisibility';
@@ -33,6 +37,27 @@ export function SuggestCorrection({ masjidId, lat, lng, signedIn }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending[]>([]);
   const [busy, setBusy] = useState(false);
+  const reduced = useReducedMotion();
+  const seen = useRef(step);
+  const slide = useSharedValue(0);
+  const fill = useSharedValue((step + 1) / 3);
+  const bar = useSharedValue(1);
+  useEffect(() => {
+    const delta = step - seen.current;
+    seen.current = step;
+    const amount = (I18nManager.isRTL ? -1 : 1) * Math.sign(delta) * tabBar.travel * 2;
+    slide.value = reduced || delta === 0 ? 0 : amount;
+    slide.value = withTiming(0, { duration: reduced ? 0 : duration.base, easing: easing.out });
+    fill.value = withTiming(Math.min(1, (step + 1) / 3), { duration: reduced ? 0 : duration.base });
+  }, [fill, reduced, slide, step]);
+  const direction = I18nManager.isRTL ? -1 : 1;
+  const slideStyle = useAnimatedStyle(() => ({ transform: [{ translateX: slide.value }] }));
+  const fillStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: ((fill.value - 1) * bar.value) / 2 * direction },
+      { scaleX: Math.max(fill.value, 0.001) },
+    ],
+  }));
 
   useEffect(() => {
     setTabBarHidden('report', open);
@@ -88,6 +113,15 @@ export function SuggestCorrection({ masjidId, lat, lng, signedIn }: Props) {
         <Pressable accessibilityRole="button" accessibilityLabel={t('auth.notNow')} style={styles.backdrop} onPress={() => setOpen(false)} />
         <View style={[styles.sheet, { backgroundColor: palette.sand, paddingBottom: insets.bottom + 16 }]}>
           <AppText variant="title">{t('report.open')}</AppText>
+          <View
+            style={[styles.track, { backgroundColor: palette.line }]}
+            onLayout={(event) => {
+              bar.value = event.nativeEvent.layout.width;
+            }}
+          >
+            <Animated.View style={[styles.fill, { backgroundColor: palette.primary }, fillStyle]} />
+          </View>
+          <Animated.View style={slideStyle}>
           {step === 0 ? (
             <View style={styles.stack}>
               {PRAYERS.map((item) => (
@@ -132,7 +166,12 @@ export function SuggestCorrection({ masjidId, lat, lng, signedIn }: Props) {
               </Pressable>
             </View>
           ) : null}
-          {step === 3 ? <AppText accessibilityLiveRegion="polite">{notice}</AppText> : null}
+          {step === 3 ? (
+            <View style={styles.stack}>
+              <CheckDraw color={palette.primary} />
+              <AppText accessibilityLiveRegion="polite">{notice}</AppText>
+            </View>
+          ) : null}
           {notice && step !== 3 ? <AppText style={{ color: palette.alertText }}>{notice}</AppText> : null}
           {signedIn
             ? pending.map((item) => (
@@ -143,12 +182,39 @@ export function SuggestCorrection({ masjidId, lat, lng, signedIn }: Props) {
                 </Pressable>
               ))
             : null}
+          </Animated.View>
           <Pressable accessibilityRole="button" onPress={() => setOpen(false)} style={styles.primary}>
             <AppText>{t('auth.notNow')}</AppText>
           </Pressable>
         </View>
       </Modal>
     </>
+  );
+}
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+function CheckDraw({ color }: { color: string }) {
+  const reduced = useReducedMotion();
+  const offset = useSharedValue(reduced ? 0 : 24);
+  useEffect(() => {
+    offset.value = reduced ? 0 : withTiming(0, { duration: duration.base, easing: easing.out });
+    haptic('success');
+  }, [offset, reduced]);
+  const props = useAnimatedProps(() => ({ strokeDashoffset: offset.value }));
+  return (
+    <Svg width={48} height={48} viewBox="0 0 24 24">
+      <AnimatedPath
+        d="M5 12.5 9.2 17 19 7"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeDasharray="24 24"
+        animatedProps={props}
+      />
+    </Svg>
   );
 }
 
@@ -168,6 +234,8 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(18, 38, 31, 0.35)' },
   sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 12 },
   stack: { gap: 8 },
+  track: { height: 4, borderRadius: 2, overflow: 'hidden' },
+  fill: { height: 4, width: '100%' },
   choice: { minHeight: touchTarget, borderRadius: 12, borderWidth: 1, justifyContent: 'center', paddingHorizontal: 14 },
   primary: { minHeight: touchTarget, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   input: { minHeight: touchTarget, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontFamily: fonts.jakarta, fontSize: 16 },
