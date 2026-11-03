@@ -177,5 +177,11 @@
     "allow": "Bildirimlere izin ver",
     "exact": "Tam alarmlar kapalı, ezan geç gelebilir.",
     "fix": "Düzelt"
+  },
+  "report": {
+    "open": "Değişiklik bildirin",
+    "next": "İleri",
+    "time": "Cemaat vakti",
+    "community": "Üç bağımsız onay, vakti toplulukça doğrulanmış yapar."
   }
 }

@@ -177,5 +177,11 @@
     "allow": "Allow notifications",
     "exact": "Exact alarms are off, so azan may arrive late.",
     "fix": "Fix"
+  },
+  "report": {
+    "open": "Report a change",
+    "next": "Next",
+    "time": "Jamaat time",
+    "community": "Three independent confirmations make a time community verified."
   }
 }

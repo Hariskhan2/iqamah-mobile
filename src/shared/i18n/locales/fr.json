@@ -177,5 +177,11 @@
     "allow": "Autoriser les notifications",
     "exact": "Les alarmes exactes sont coupées, l’adhan peut arriver en retard.",
     "fix": "Corriger"
+  },
+  "report": {
+    "open": "Signaler un changement",
+    "next": "Suivant",
+    "time": "Heure de la jamâ‘a",
+    "community": "Trois confirmations indépendantes rendent l’heure vérifiée par la communauté."
   }
 }

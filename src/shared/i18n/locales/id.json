@@ -177,5 +177,11 @@
     "allow": "Izinkan notifikasi",
     "exact": "Alarm tepat mati, jadi azan bisa terlambat.",
     "fix": "Perbaiki"
+  },
+  "report": {
+    "open": "Laporkan perubahan",
+    "next": "Lanjut",
+    "time": "Waktu jamaah",
+    "community": "Tiga konfirmasi terpisah membuat waktu terverifikasi komunitas."
   }
 }
