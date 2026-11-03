@@ -57,7 +57,8 @@
     "aligned": "Anda menghadap kiblat",
     "turn": "Putar mengikuti panah",
     "calibrate": "Gerakkan ponsel membentuk angka delapan untuk mengkalibrasi kompas.",
-    "openNearby": "Atur lokasi di Terdekat"
+    "openNearby": "Atur lokasi di Terdekat",
+    "away": "{{distance}} ke Kaabah"
   },
   "settings": {
     "language": "Bahasa",

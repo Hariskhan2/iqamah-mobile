@@ -57,7 +57,8 @@
     "aligned": "Vous faites face à la Qibla",
     "turn": "Tournez vers la flèche",
     "calibrate": "Décrivez un huit avec le téléphone pour étalonner la boussole.",
-    "openNearby": "Choisir le lieu dans À proximité"
+    "openNearby": "Choisir le lieu dans À proximité",
+    "away": "{{distance}} jusqu’à la Kaaba"
   },
   "settings": {
     "language": "Langue",

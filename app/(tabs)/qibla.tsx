@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
-import { AppState, Pressable, StyleSheet, View } from 'react-native';
-import { router, useIsFocused } from 'expo-router';
+import { AppState, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useIsFocused } from 'expo-router';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Magnetometer } from 'expo-sensors';
 import { useTranslation } from 'react-i18next';
+import { readDeviceLocation } from '@/src/location/device-location';
+import { searchPlaces, type GeocodeHit } from '@/src/location/nominatim';
 import { usePlaceStore } from '@/src/location/place-store';
-import { headingDelta, normalizedBearing, qiblaBearing } from '@/src/qibla/bearing';
+import { headingDelta, kaabaDistanceM, normalizedBearing, qiblaBearing } from '@/src/qibla/bearing';
+import { writeMeta } from '@/src/saved/cache';
+import { formatDistance } from '@/src/settings/format';
+import { usePrefsStore } from '@/src/settings/prefs';
+import { fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { haptic } from '@/src/shared/haptics';
 import { duration, easing } from '@/src/shared/theme/motion';
 import { useColors } from '@/src/shared/theme/useColors';
@@ -19,6 +25,11 @@ export default function QiblaScreen() {
   const palette = useColors();
   const insets = useTabScreenInsets();
   const place = usePlaceStore((state) => state.place);
+  const setPlace = usePlaceStore((state) => state.setPlace);
+  const unit = usePrefsStore((state) => state.unit);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [hits, setHits] = useState<GeocodeHit[]>([]);
   const focused = useIsFocused();
   const reduced = useReducedMotion();
   const rotation = useSharedValue(0);
@@ -86,6 +97,24 @@ export default function QiblaScreen() {
     };
   }, [focused, glow, place, reduced, rotation]);
 
+  async function useLocation() {
+    setNotice(null);
+    const result = await readDeviceLocation();
+    if (!result.ok) {
+      setNotice(t('nearby.permissionDenied'));
+      return;
+    }
+    const next = { lat: result.lat, lng: result.lng, label: t('nearby.yourLocation') };
+    setPlace(next);
+    await writeMeta('place', JSON.stringify(next));
+  }
+
+  async function chooseCity(hit: GeocodeHit) {
+    setPlace(hit);
+    setHits([]);
+    await writeMeta('place', JSON.stringify(hit));
+  }
+
   const arrow = useAnimatedStyle(() => ({
     transform: [{ rotate: `${rotation.value}deg` }],
   }));
@@ -98,14 +127,30 @@ export default function QiblaScreen() {
           {t('tabs.qibla')}
         </AppText>
       </Reveal>
-      {bearing === null ? (
+      {bearing === null || !place ? (
         <Reveal delay={60}>
           <View style={styles.stack}>
             <CompassFace />
-            <AppText style={[styles.body, { color: palette.muted }]}>{t('qibla.needPlace')}</AppText>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('qibla.openNearby')} onPress={() => router.push('/')} style={({ pressed }) => [styles.button, { backgroundColor: palette.primary }, pressed && styles.pressed]}>
-              <AppText style={{ color: palette.onPrimary }}>{t('qibla.openNearby')}</AppText>
+            <AppText style={[styles.body, { color: palette.muted }]}>{t('nearby.why')}</AppText>
+            {notice ? <AppText style={[styles.body, { color: palette.muted }]}>{notice}</AppText> : null}
+            <Pressable accessibilityRole="button" onPress={() => void useLocation()} style={({ pressed }) => [styles.button, { backgroundColor: palette.primary }, pressed && styles.pressed]}>
+              <AppText style={{ color: palette.onPrimary }}>{t('nearby.useLocation')}</AppText>
             </Pressable>
+            <TextInput
+              accessibilityLabel={t('nearby.searchPlaceholder')}
+              placeholder={t('nearby.searchPlaceholder')}
+              placeholderTextColor={palette.muted}
+              value={query}
+              onChangeText={setQuery}
+              onSubmitEditing={() => void searchPlaces(query).then(setHits)}
+              returnKeyType="search"
+              style={[styles.input, { color: palette.ink, borderColor: palette.line, backgroundColor: palette.white }]}
+            />
+            {hits.map((hit) => (
+              <Pressable key={`${hit.lat},${hit.lng}`} accessibilityRole="button" onPress={() => void chooseCity(hit)} style={[styles.button, { backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1 }]}>
+                <AppText numberOfLines={2}>{hit.label}</AppText>
+              </Pressable>
+            ))}
           </View>
         </Reveal>
       ) : (
@@ -116,6 +161,9 @@ export default function QiblaScreen() {
           </Animated.View>
           <AppText accessibilityLiveRegion="polite" numeric style={{ color: aligned ? palette.verifiedText : palette.ink }}>
             {Math.round(bearing)}° · {aligned ? t('qibla.aligned') : t('qibla.turn')}
+          </AppText>
+          <AppText numeric style={{ color: palette.muted }}>
+            {t('qibla.away', { distance: formatDistance(kaabaDistanceM(place.lat, place.lng), unit) })}
           </AppText>
           {weak ? <AppText style={[styles.body, { color: palette.muted }]}>{t('qibla.calibrate')}</AppText> : null}
         </View>
@@ -137,8 +185,9 @@ const styles = StyleSheet.create({
     borderRadius: 118,
     borderWidth: 10,
   },
+  input: { minHeight: touchTarget, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, fontFamily: fonts.jakarta, fontSize: 16, alignSelf: 'stretch' },
   button: {
-    minHeight: 48,
+    minHeight: touchTarget,
     alignSelf: 'stretch',
     borderRadius: 14,
     alignItems: 'center',

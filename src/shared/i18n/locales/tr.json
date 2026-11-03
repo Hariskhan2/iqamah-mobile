@@ -57,7 +57,8 @@
     "aligned": "Kıbleye bakıyorsunuz",
     "turn": "Ok yönüne dönün",
     "calibrate": "Pusulayı ayarlamak için telefonu sekiz çizer gibi sallayın.",
-    "openNearby": "Konumu Yakındakiler’de ayarla"
+    "openNearby": "Konumu Yakındakiler’de ayarla",
+    "away": "Kâbe’ye {{distance}}"
   },
   "settings": {
     "language": "Dil",

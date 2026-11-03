@@ -57,7 +57,8 @@
     "aligned": "You are facing the Qibla",
     "turn": "Turn toward the arrow",
     "calibrate": "Wave the phone in a figure eight to calibrate the compass.",
-    "openNearby": "Set location on Nearby"
+    "openNearby": "Set location on Nearby",
+    "away": "{{distance}} to the Kaaba"
   },
   "settings": {
     "language": "Language",
