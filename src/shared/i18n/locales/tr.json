@@ -116,7 +116,13 @@
     "asrStandard": "Standart",
     "asrHanafi": "Hanefi",
     "recommended": "Bölgeniz için önerilen",
-    "previewWhy": "Cami kendi vaktini yayımlayana kadar bu saatler telefonda hesaplanır."
+    "previewWhy": "Cami kendi vaktini yayımlayana kadar bu saatler telefonda hesaplanır.",
+    "kilometers": "Kilometre",
+    "miles": "Mil",
+    "clock24": "24 saat",
+    "clock12": "12 saat",
+    "western": "Batı rakamları",
+    "arabicDigits": "Arap rakamları"
   },
   "card": {
     "walk": "dk yürüyüş",

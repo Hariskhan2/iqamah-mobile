@@ -116,7 +116,13 @@
     "asrStandard": "Standard",
     "asrHanafi": "Hanafi",
     "recommended": "Recommended for your region",
-    "previewWhy": "These times are calculated on this phone until a masjid publishes its own."
+    "previewWhy": "These times are calculated on this phone until a masjid publishes its own.",
+    "kilometers": "Kilometers",
+    "miles": "Miles",
+    "clock24": "24-hour",
+    "clock12": "12-hour",
+    "western": "Western digits",
+    "arabicDigits": "Arabic digits"
   },
   "card": {
     "walk": "min walk",

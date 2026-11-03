@@ -116,7 +116,13 @@
     "asrStandard": "Standar",
     "asrHanafi": "Hanafi",
     "recommended": "Disarankan untuk wilayah Anda",
-    "previewWhy": "Waktu ini dihitung di ponsel sampai masjid menerbitkan waktunya."
+    "previewWhy": "Waktu ini dihitung di ponsel sampai masjid menerbitkan waktunya.",
+    "kilometers": "Kilometer",
+    "miles": "Mil",
+    "clock24": "24 jam",
+    "clock12": "12 jam",
+    "western": "Angka barat",
+    "arabicDigits": "Angka Arab"
   },
   "card": {
     "walk": "menit jalan",

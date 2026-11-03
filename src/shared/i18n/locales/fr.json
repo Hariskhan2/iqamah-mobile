@@ -116,7 +116,13 @@
     "asrStandard": "Standard",
     "asrHanafi": "Hanafi",
     "recommended": "Recommandé pour votre région",
-    "previewWhy": "Ces heures sont calculées sur ce téléphone jusqu’à ce qu’une mosquée publie les siennes."
+    "previewWhy": "Ces heures sont calculées sur ce téléphone jusqu’à ce qu’une mosquée publie les siennes.",
+    "kilometers": "Kilomètres",
+    "miles": "Miles",
+    "clock24": "24 heures",
+    "clock12": "12 heures",
+    "western": "Chiffres occidentaux",
+    "arabicDigits": "Chiffres arabes"
   },
   "card": {
     "walk": "min à pied",
