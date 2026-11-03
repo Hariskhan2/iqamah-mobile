@@ -23,6 +23,7 @@ import { track } from '@/src/shared/analytics';
 import { AzanCard } from '@/src/saved/AzanCard';
 import { useTabScreenInsets } from '@/src/shared/ui/screenInsets';
 import { onTabReselect } from '@/src/shared/ui/tabReselect';
+import { useToast } from '@/src/shared/ui/toast';
 import { useTabBarScroll } from '@/src/shared/ui/tabBarVisibility';
 
 export default function SavedScreen() {
@@ -161,6 +162,11 @@ export default function SavedScreen() {
     setRows((current) => current.filter((item) => item.masjidId !== row.masjidId));
     setRemoved(row);
     setCount(Math.max(0, useSavedCount.getState().count - 1));
+    useToast.getState().show(t('common.removed'), {
+      actionLabel: t('common.undo'),
+      duration: 5000,
+      onAction: () => undoRow(row),
+    });
     if (undoTimer.current) clearTimeout(undoTimer.current);
     undoTimer.current = setTimeout(() => {
       void removeLocalBookmark(row.masjidId);
@@ -169,10 +175,9 @@ export default function SavedScreen() {
     }, 5000);
   }
 
-  function undo() {
-    if (!removed) return;
+  function undoRow(row: BookmarkDto) {
     if (undoTimer.current) clearTimeout(undoTimer.current);
-    setRows((current) => [...current, removed]);
+    setRows((current) => (current.some((item) => item.masjidId === row.masjidId) ? current : [...current, row]));
     setCount(useSavedCount.getState().count + 1);
     setRemoved(null);
   }
@@ -224,11 +229,6 @@ export default function SavedScreen() {
             />
           </SwipeRow>
         ))}
-        {removed ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t('common.undo')} onPress={undo} style={[styles.button, { backgroundColor: palette.alertBg }]}>
-            <AppText>{t('common.removed')} · {t('common.undo')}</AppText>
-          </Pressable>
-        ) : null}
         {session ? (
           <Pressable accessibilityRole="button" accessibilityLabel={t('auth.out')} onPress={clear} style={[styles.button, { backgroundColor: palette.white, borderColor: palette.line }]}>
             <AppText>{t('auth.out')}</AppText>

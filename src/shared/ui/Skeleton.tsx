@@ -1,21 +1,25 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { useIsFocused } from 'expo-router';
+import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { duration } from '@/src/shared/theme/motion';
 import { useColors } from '@/src/shared/theme/useColors';
 
 export function Skeleton({ variant = 'lines' }: { variant?: 'lines' | 'cards' }) {
   const reduced = useReducedMotion();
+  const focused = useIsFocused();
   const palette = useColors();
   const opacity = useSharedValue(reduced ? 1 : 0.45);
   const count = variant === 'cards' ? 3 : 4;
   useEffect(() => {
-    if (reduced) {
+    if (reduced || !focused) {
+      cancelAnimation(opacity);
       opacity.value = 1;
       return;
     }
     opacity.value = withRepeat(withTiming(1, { duration: duration.shimmer }), -1, true);
-  }, [opacity, reduced]);
+    return () => cancelAnimation(opacity);
+  }, [focused, opacity, reduced]);
   const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
   return (
     <View accessibilityRole="progressbar" style={styles.stack}>
