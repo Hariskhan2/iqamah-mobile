@@ -30,7 +30,10 @@
     }
   },
   "qibla": {
-    "placeholder": "Kompas menyusul di fase berikutnya."
+    "placeholder": "Kompas menyusul di fase berikutnya.",
+    "needPlace": "Atur lokasi di Terdekat untuk menghadap Kakbah.",
+    "aligned": "Menghadap kiblat",
+    "turn": "Putar mengikuti panah"
   },
   "settings": {
     "language": "Bahasa",

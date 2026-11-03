@@ -30,7 +30,10 @@
     }
   },
   "qibla": {
-    "placeholder": "The compass arrives in a later phase."
+    "placeholder": "The compass arrives in a later phase.",
+    "needPlace": "Set your location on Nearby to face the Kaaba.",
+    "aligned": "Facing Qibla",
+    "turn": "Turn toward the arrow"
   },
   "settings": {
     "language": "Language",

@@ -30,7 +30,10 @@
     }
   },
   "qibla": {
-    "placeholder": "Pusula sonraki aşamada gelecek."
+    "placeholder": "Pusula sonraki aşamada gelecek.",
+    "needPlace": "Kâbe için Yakın sekmesinde konumunuzu seçin.",
+    "aligned": "Kıbleye dönük",
+    "turn": "Ok yönüne dönün"
   },
   "settings": {
     "language": "Dil",

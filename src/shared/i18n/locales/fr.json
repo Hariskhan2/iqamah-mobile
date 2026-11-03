@@ -30,7 +30,10 @@
     }
   },
   "qibla": {
-    "placeholder": "La boussole arrivera dans une phase ultérieure."
+    "placeholder": "La boussole arrivera dans une phase ultérieure.",
+    "needPlace": "Choisissez un lieu dans À proximité pour faire face à la Kaaba.",
+    "aligned": "Face à la Qibla",
+    "turn": "Tournez vers la flèche"
   },
   "settings": {
     "language": "Langue",
