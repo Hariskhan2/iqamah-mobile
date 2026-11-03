@@ -22,7 +22,7 @@ import { formatClock, formatDistance } from '@/src/settings/format';
 import { AppIcon } from '@/src/shared/ui/AppIcon';
 import { usePrefsStore } from '@/src/settings/prefs';
 import { haptic } from '@/src/shared/haptics';
-import { duration, easing, spring } from '@/src/shared/theme/motion';
+import { duration, easing, spring, tabBar } from '@/src/shared/theme/motion';
 import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
@@ -61,6 +61,16 @@ export default function MasjidDetailScreen() {
   const [cached, setCached] = useState<TimeRow[]>([]);
   const mark = useSharedValue(1);
   const bookmarkMotion = useAnimatedStyle(() => ({ transform: [{ scale: mark.value }] }));
+  const reduced = useReducedMotion();
+  const entered = useSharedValue(reduced ? 1 : 0);
+  const highlight = useSharedValue(0);
+  useEffect(() => {
+    entered.value = withTiming(1, { duration: reduced ? 0 : duration.base, easing: easing.out });
+  }, [entered, reduced]);
+  const enterStyle = useAnimatedStyle(() => ({
+    opacity: entered.value,
+    transform: [{ translateY: (1 - entered.value) * tabBar.travel }],
+  }));
   const setCount = useSavedCount((state) => state.setCount);
   useEffect(() => {
     if (!id || !detail || !query.dataUpdatedAt) return;
@@ -143,8 +153,18 @@ export default function MasjidDetailScreen() {
     }
   }
 
+  const highlightIndex = Math.max(0, visible.findIndex((row) => row.prayer === (upcoming || previewPrayer)));
+  useEffect(() => {
+    const next = upcoming || previewPrayer ? (highlightIndex + 1) * touchTarget : 0;
+    highlight.value = reduced ? next : withTiming(next, { duration: duration.base, easing: easing.out });
+  }, [highlight, highlightIndex, previewPrayer, reduced, upcoming]);
+  const highlightStyle = useAnimatedStyle(() => ({
+    opacity: upcoming || previewPrayer ? 1 : 0,
+    transform: [{ translateY: highlight.value }],
+  }));
+
   return (
-    <ScrollView style={[styles.screen, { backgroundColor: palette.sand }]} contentContainerStyle={styles.content}>
+    <Animated.ScrollView style={[styles.screen, enterStyle, { backgroundColor: palette.sand }]} contentContainerStyle={styles.content}>
       <StatusBar style="light" />
       <Stack.Screen
         options={{
@@ -191,13 +211,14 @@ export default function MasjidDetailScreen() {
         onUpcoming={(name) => setUpcoming((current) => (current === name ? current : name))}
       />
       <View style={[styles.table, { backgroundColor: palette.white, borderColor: palette.line }]}>
+        <Animated.View pointerEvents="none" style={[styles.highlight, { backgroundColor: palette.verifiedBg }, highlightStyle]} />
         <View style={styles.row}>
           <AppText style={styles.prayer}>{t('detail.prayer')}</AppText>
           <AppText numeric style={styles.time}>{t('detail.azan')}</AppText>
           <AppText numeric style={styles.time}>{t('detail.jamaatCol')}</AppText>
         </View>
         {visible.map((row) => (
-          <View key={row.prayer} style={[styles.row, { backgroundColor: row.prayer === upcoming ? palette.verifiedBg : 'transparent' }]}>
+          <View key={row.prayer} style={styles.row}>
             <AppText style={styles.prayer}>{t(`prayers.${row.prayer}`, { defaultValue: row.prayer })}</AppText>
             <AppText numeric style={styles.time}>{formatClock(row.azanTime, prefs.clock)}</AppText>
             <AppText numeric style={styles.time}>{row.jamaatTime ? formatClock(row.jamaatTime, prefs.clock) : '—'}</AppText>
@@ -224,7 +245,7 @@ export default function MasjidDetailScreen() {
       {id ? <SuggestCorrection masjidId={id} lat={lat} lng={lng} signedIn={session !== null} /> : null}
       {id ? <ImamTools masjidId={id} signedIn={session !== null} /> : null}
       {notice ? <AppText accessibilityLiveRegion="polite">{notice}</AppText> : null}
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 
@@ -342,6 +363,7 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   headerSave: { minWidth: touchTarget, minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
   table: { borderWidth: 1, borderRadius: 16, overflow: 'hidden' },
+  highlight: { position: 'absolute', start: 0, end: 0, height: touchTarget },
   row: { minHeight: touchTarget, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 },
   prayer: { flex: 1 },
   time: { width: 88 },
