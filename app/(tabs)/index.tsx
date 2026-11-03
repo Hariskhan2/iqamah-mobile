@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,7 @@ import { MasjidSheet } from '@/src/nearby/MasjidSheet';
 import { NearbyMap } from '@/src/nearby/NearbyMap';
 import { RadiusChips } from '@/src/nearby/RadiusChips';
 import { writeMeta } from '@/src/saved/cache';
+import { track } from '@/src/shared/analytics';
 import { duration } from '@/src/shared/theme/motion';
 import { fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
@@ -44,6 +45,9 @@ export default function NearbyScreen() {
   const [recenterKey, setRecenterKey] = useState(0);
   const [sheetIndex, setSheetIndex] = useState(0);
   const ring = useSharedValue(0);
+  useEffect(() => {
+    void track('nearby_view');
+  }, []);
   const nearby = useNearby(
     { lat: place?.lat ?? 0, lng: place?.lng ?? 0, radiusM },
     {
@@ -65,14 +69,17 @@ export default function NearbyScreen() {
     setNotice(null);
     const result = await readDeviceLocation();
     if (!result.ok) {
+      void track('location_deny');
       setNotice(t('nearby.permissionDenied'));
       search.current?.focus();
       return;
     }
+    void track('location_allow');
     await choosePlace({ lat: result.lat, lng: result.lng, label: t('nearby.yourLocation') });
   }
 
   async function onSearch() {
+    void track('city_search');
     const next = await searchPlaces(query);
     setHits(next);
     setNotice(next.length === 0 && filterMasjids(readMasjids(nearby.data), { query, soon: false, verified: false }).length === 0 ? t('nearby.noResults') : null);

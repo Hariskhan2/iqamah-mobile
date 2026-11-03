@@ -25,6 +25,7 @@ import { useSession } from '@/src/auth/session';
 import '@/src/shared/i18n';
 import { locales, type AppLocale } from '@/src/shared/i18n';
 import { useLocaleStore } from '@/src/shared/i18n/locale-store';
+import { maybeAskForReview } from '@/src/shared/analytics';
 import { useOnboarding } from '@/src/shared/onboarding';
 import { usePrefsStore } from '@/src/settings/prefs';
 import { duration, easing } from '@/src/shared/theme/motion';
@@ -96,6 +97,7 @@ export default function RootLayout() {
       if (session) useSession.setState({ session });
     });
     void readBookmarks().then((rows) => useSavedCount.getState().setCount(rows.length));
+    void maybeAskForReview();
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void rescheduleSavedAlerts();
     });

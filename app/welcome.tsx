@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { readDeviceLocation } from '@/src/location/device-location';
 import { searchPlaces, type GeocodeHit } from '@/src/location/nominatim';
 import { usePlaceStore, type Place } from '@/src/location/place-store';
 import { writeMeta } from '@/src/saved/cache';
+import { track } from '@/src/shared/analytics';
 import { useOnboarding } from '@/src/shared/onboarding';
 import { AppLocale, locales } from '@/src/shared/i18n';
 import { languageNames } from '@/src/shared/i18n/languages';
@@ -31,6 +32,10 @@ export default function WelcomeScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    void track('welcome_view');
+  }, []);
+
   async function choose(next: AppLocale) {
     setLocale(next);
     await writeMeta('locale', next);
@@ -51,14 +56,17 @@ export default function WelcomeScreen() {
     const result = await readDeviceLocation();
     setBusy(false);
     if (!result.ok) {
+      void track('location_deny');
       setNotice(t('nearby.permissionDenied'));
       setSearching(true);
       return;
     }
+    void track('location_allow');
     await enter({ lat: result.lat, lng: result.lng, label: t('nearby.yourLocation') });
   }
 
   async function onSearch() {
+    void track('city_search');
     const next = await searchPlaces(query);
     setHits(next);
     setNotice(next.length === 0 ? t('nearby.noResults') : null);

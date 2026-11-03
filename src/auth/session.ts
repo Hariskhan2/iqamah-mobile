@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { writeSession } from '@/src/saved/cache';
+import { track } from '@/src/shared/analytics';
 
 export type Session = {
   accessToken: string;
@@ -18,6 +19,7 @@ export const useSession = create<SessionState>((set) => ({
   setSession: (session) => {
     set({ session });
     void writeSession(session);
+    void track('signin_success');
   },
   clear: () => {
     set({ session: null });

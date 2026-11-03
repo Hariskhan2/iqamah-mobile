@@ -9,6 +9,7 @@ import { searchPlaces, type GeocodeHit } from '@/src/location/nominatim';
 import { usePlaceStore } from '@/src/location/place-store';
 import { headingDelta, kaabaDistanceM, normalizedBearing, qiblaBearing } from '@/src/qibla/bearing';
 import { writeMeta } from '@/src/saved/cache';
+import { track } from '@/src/shared/analytics';
 import { formatDistance } from '@/src/settings/format';
 import { usePrefsStore } from '@/src/settings/prefs';
 import { fonts, touchTarget } from '@/src/shared/theme/tokens';
@@ -73,6 +74,7 @@ export default function QiblaScreen() {
         if (facing && !announced) {
           announced = true;
           haptic('success');
+          void track('qibla_aligned');
         }
         if (!facing) announced = false;
         setBearing((current) => (current === target ? current : target));
@@ -101,9 +103,11 @@ export default function QiblaScreen() {
     setNotice(null);
     const result = await readDeviceLocation();
     if (!result.ok) {
+      void track('location_deny');
       setNotice(t('nearby.permissionDenied'));
       return;
     }
+    void track('location_allow');
     const next = { lat: result.lat, lng: result.lng, label: t('nearby.yourLocation') };
     setPlace(next);
     await writeMeta('place', JSON.stringify(next));
@@ -142,7 +146,10 @@ export default function QiblaScreen() {
               placeholderTextColor={palette.muted}
               value={query}
               onChangeText={setQuery}
-              onSubmitEditing={() => void searchPlaces(query).then(setHits)}
+              onSubmitEditing={() => {
+                void track('city_search');
+                void searchPlaces(query).then(setHits);
+              }}
               returnKeyType="search"
               style={[styles.input, { color: palette.ink, borderColor: palette.line, backgroundColor: palette.white }]}
             />

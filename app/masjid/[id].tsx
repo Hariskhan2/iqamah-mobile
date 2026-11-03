@@ -14,6 +14,7 @@ import { deviceApproximate } from '@/src/masjid/approximate';
 import { JamaatClock } from '@/src/masjid/JamaatClock';
 import { clockInZone, deviceTimeZone } from '@/src/modes/local-time';
 import { promptSignIn } from '@/src/auth/sign-in-sheet';
+import { track } from '@/src/shared/analytics';
 import { readBookmarks, readMeta, readPrayerCache, removeLocalBookmark, saveLocalBookmark, writeMeta, writePrayerCache } from '@/src/saved/cache';
 import { useSavedCount } from '@/src/saved/count';
 import { TrustBadge } from '@/src/nearby/TrustBadge';
@@ -75,6 +76,9 @@ export default function MasjidDetailScreen() {
     })));
   }, [detail, id, query.dataUpdatedAt]);
   useEffect(() => {
+    void track('masjid_open');
+  }, []);
+  useEffect(() => {
     if (!id) return;
     void readBookmarks().then((rows) => setSaved(rows.some((row) => row.masjidId === id)));
     void readPrayerCache().then((cachedRows) => {
@@ -122,6 +126,7 @@ export default function MasjidDetailScreen() {
     setCount(next);
     setSaved(true);
     setNotice(t('detail.saved'));
+    void track('save');
     if (!session) {
       const prompted = await readMeta('signin_prompted');
       if (!prompted) {

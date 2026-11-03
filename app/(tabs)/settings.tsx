@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { track } from '@/src/shared/analytics';
 import { router, type Href } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -35,6 +36,7 @@ export default function SettingsScreen() {
   const [exactOff, setExactOff] = useState(false);
 
   useEffect(() => {
+    void track('settings_open');
     void (async () => {
       const [permission, exact] = await Promise.all([notificationPermission(), exactAlarmGranted()]);
       setExactOff(!exact);

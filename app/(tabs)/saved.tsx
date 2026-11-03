@@ -19,6 +19,7 @@ import { usePrefsStore } from '@/src/settings/prefs';
 import { isStale, readBookmarks, readMasjidNames, readPrayerCache, readSyncedAt, removeLocalBookmark, saveLocalBookmark, writeBookmarks, writePrayerCache } from '@/src/saved/cache';
 import { useSavedCount } from '@/src/saved/count';
 import { askNotificationPermission, exactAlarmGranted, notificationPermission, openExactAlarmSettings, rescheduleSavedAlerts } from '@/src/notifications/schedule';
+import { track } from '@/src/shared/analytics';
 import { AzanCard } from '@/src/saved/AzanCard';
 import { useTabScreenInsets } from '@/src/shared/ui/screenInsets';
 
@@ -99,6 +100,7 @@ export default function SavedScreen() {
       }
     }
     await update(next);
+    if (next.azanEnabled && !previous?.azanEnabled) void track('azan_on');
   }
 
   async function allowNotifications() {
@@ -106,7 +108,11 @@ export default function SavedScreen() {
     setAskNotify(false);
     const next = pendingAzan;
     setPendingAzan(null);
-    if (granted && next) await update(next);
+    if (granted) void track('notify_allow');
+    if (granted && next) {
+      await update(next);
+      void track('azan_on');
+    }
   }
 
   async function fixExactAlarm() {

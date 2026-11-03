@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { confirmSuggestion, listSuggestions, suggestTime } from '@/src/api/generated/suggestions/suggestions';
 import { promptSignIn } from '@/src/auth/sign-in-sheet';
+import { track } from '@/src/shared/analytics';
 import { deviceId } from '@/src/nearby/device-id';
 import { fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
@@ -50,6 +51,7 @@ export function SuggestCorrection({ masjidId, lat, lng, signedIn }: Props) {
       await suggestTime(masjidId, { prayer, jamaatTime, userLat: lat, userLng: lng });
       setStep(3);
       setNotice(t('detail.suggested'));
+      void track('report_submit');
     } catch {
       setNotice(t('common.error'));
     } finally {

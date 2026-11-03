@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { save } from '@/src/api/generated/bookmarks/bookmarks';
 import { readBookmarks } from '@/src/saved/cache';
+import { track } from '@/src/shared/analytics';
 import { useSession } from './session';
 
 type Sheet = {
@@ -14,7 +15,10 @@ type Sheet = {
 export const useSignInSheet = create<Sheet>((set) => ({
   open: false,
   error: null,
-  show: () => set({ open: true, error: null }),
+  show: () => {
+    set({ open: true, error: null });
+    void track('signin_sheet');
+  },
   hide: () => set({ open: false }),
   setError: (error) => set({ error }),
 }));
