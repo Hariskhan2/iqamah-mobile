@@ -9,6 +9,7 @@ import { deviceId } from '@/src/nearby/device-id';
 import { fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
+import { setTabBarHidden } from '@/src/shared/ui/tabBarVisibility';
 
 type Pending = { id: string; prayer: string; jamaatTime: string };
 
@@ -32,6 +33,11 @@ export function SuggestCorrection({ masjidId, lat, lng, signedIn }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending[]>([]);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setTabBarHidden('report', open);
+    return () => setTabBarHidden('report', false);
+  }, [open]);
 
   useEffect(() => {
     if (!signedIn || !open) return;

@@ -9,6 +9,7 @@ import { AppText } from '@/src/shared/ui/AppText';
 import { SignInForm } from './SignInForm';
 import { mergeLocalBookmarks, useSignInSheet } from './sign-in-sheet';
 import { appleSignIn, googleSignIn } from './providers';
+import { setTabBarHidden } from '@/src/shared/ui/tabBarVisibility';
 
 export function SignInSheet() {
   const { t } = useTranslation();
@@ -21,6 +22,11 @@ export function SignInSheet() {
   const session = useSession((state) => state.session);
   const [email, setEmail] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setTabBarHidden('signin', open);
+    return () => setTabBarHidden('signin', false);
+  }, [open]);
 
   useEffect(() => {
     if (!open || !session) return;

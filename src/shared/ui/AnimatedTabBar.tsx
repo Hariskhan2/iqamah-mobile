@@ -4,17 +4,20 @@
  * state.index. Do not hardcode the tab count.
  */
 import { useEffect, useRef, useState } from 'react';
-import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
+import { I18nManager, Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/build/react-navigation/bottom-tabs/types';
 import { haptic } from '@/src/shared/haptics';
-import { duration, spring, tabBar } from '@/src/shared/theme/motion';
+import { duration, easing, spring, tabBar } from '@/src/shared/theme/motion';
 import { colors, fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { TabIcon } from '@/src/shared/ui/TabIcon';
 import { emitTabReselect } from '@/src/shared/ui/tabReselect';
+import { setTabBarHidden, useTabBarHidden } from '@/src/shared/ui/tabBarVisibility';
+
+let introduced = false;
 
 const TAB_ICONS = {
   index: 'pin',
@@ -27,6 +30,9 @@ export function AnimatedTabBar({ state, descriptors, emitter, navigateToTab, sav
   const palette = useColors();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
+  const hidden = useTabBarHidden((state) => state.hidden);
+  const appeared = useSharedValue(introduced ? 1 : 0);
+  const away = useSharedValue(0);
   const centers = useRef<number[]>([]);
   const pillX = useSharedValue(0);
   const stretch = useSharedValue(1);
@@ -48,10 +54,38 @@ export function AnimatedTabBar({ state, descriptors, emitter, navigateToTab, sav
     movePill(state.index, true);
   }, [state.index]);
 
+  useEffect(() => {
+    if (introduced) return;
+    introduced = true;
+    appeared.value = reduced ? 1 : withTiming(1, { duration: duration.base, easing: easing.out });
+  }, [appeared, reduced]);
+
+  useEffect(() => {
+    away.value = withTiming(hidden ? 1 : 0, { duration: reduced ? 0 : duration.base, easing: easing.out });
+  }, [away, hidden, reduced]);
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const show = Keyboard.addListener(showEvent, () => setTabBarHidden('keyboard', true));
+    const hide = Keyboard.addListener(hideEvent, () => setTabBarHidden('keyboard', false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
+  const barMotion = useAnimatedStyle(() => ({
+    opacity: appeared.value * (1 - away.value),
+    transform: [{ translateY: (1 - appeared.value) * tabBar.travel + away.value * (tabBar.height + tabBar.margin) }],
+  }));
+
   return (
-    <View
+    <Animated.View
+      pointerEvents={hidden ? 'none' : 'auto'}
       style={[
         styles.bar,
+        barMotion,
         {
           backgroundColor: palette.white,
           bottom: insets.bottom + tabBar.margin,
@@ -96,7 +130,7 @@ export function AnimatedTabBar({ state, descriptors, emitter, navigateToTab, sav
           />
         );
       })}
-    </View>
+    </Animated.View>
   );
 }
 

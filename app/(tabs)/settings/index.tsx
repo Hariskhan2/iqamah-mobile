@@ -15,6 +15,7 @@ import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 import { useTabScreenInsets } from '@/src/shared/ui/screenInsets';
 import { onTabReselect } from '@/src/shared/ui/tabReselect';
+import { useTabBarScroll } from '@/src/shared/ui/tabBarVisibility';
 
 const ROWS = [
   ['/settings/prayer', 'settings.prayer', 'settings.prayerSummary'],
@@ -22,7 +23,7 @@ const ROWS = [
   ['/settings/region', 'settings.region', 'settings.regionSummary'],
   ['/settings/appearance', 'settings.appearance', 'settings.appearanceSummary'],
   ['/settings/account', 'settings.account', 'settings.accountSummary'],
-  ['/privacy', 'settings.privacy', 'settings.privacySummary'],
+  ['/settings/privacy', 'settings.privacy', 'settings.privacySummary'],
   ['/settings/about', 'settings.about', 'settings.aboutSummary'],
 ] as const;
 
@@ -31,6 +32,7 @@ export default function SettingsScreen() {
   const palette = useColors();
   const insets = useTabScreenInsets();
   const scroll = useRef<ScrollViewInstance>(null);
+  const onOffset = useTabBarScroll();
   useEffect(() => onTabReselect('settings', () => scroll.current?.scrollTo({ y: 0, animated: true })), []);
   const locale = useLocaleStore((state) => state.locale);
   const unit = usePrefsStore((state) => state.unit);
@@ -64,7 +66,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ScrollView ref={scroll} style={[styles.screen, { backgroundColor: palette.sand }]} contentContainerStyle={[styles.content, insets]}>
+    <ScrollView ref={scroll} onScroll={(event) => onOffset(event.nativeEvent.contentOffset.y)} scrollEventThrottle={16} style={[styles.screen, { backgroundColor: palette.sand }]} contentContainerStyle={[styles.content, insets]}>
       <AppText variant="title" accessibilityRole="header">{t('tabs.settings')}</AppText>
       {issues.length > 0 ? (
         <View style={[styles.card, { backgroundColor: palette.alertBg }]}>
