@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 import { useIsFocused } from 'expo-router';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { Magnetometer } from 'expo-sensors';
 import { useTranslation } from 'react-i18next';
 import { readDeviceLocation } from '@/src/location/device-location';
@@ -38,6 +38,7 @@ export default function QiblaScreen() {
   const [bearing, setBearing] = useState<number | null>(null);
   const [weak, setWeak] = useState(false);
   const glow = useSharedValue(0);
+  const glowScale = useSharedValue(1);
   const city = useRef<TextInputInstance>(null);
   const cityY = useSharedValue(0);
   const pre = useSharedValue(1);
@@ -84,6 +85,12 @@ export default function QiblaScreen() {
           announced = true;
           haptic('success');
           void track('qibla_aligned');
+          if (!reduced) {
+            glowScale.value = withSequence(
+              withTiming(1.06, { duration: duration.fast }),
+              withTiming(1, { duration: duration.base }),
+            );
+          }
         }
         if (!facing) announced = false;
         setBearing((current) => (current === target ? current : target));
@@ -138,7 +145,7 @@ export default function QiblaScreen() {
   const arrow = useAnimatedStyle(() => ({
     transform: [{ rotate: `${rotation.value}deg` }],
   }));
-  const ring = useAnimatedStyle(() => ({ opacity: glow.value }));
+  const ring = useAnimatedStyle(() => ({ opacity: glow.value, transform: [{ scale: glowScale.value }] }));
 
   return (
     <View style={[styles.screen, insets, { backgroundColor: palette.sand }]}>
