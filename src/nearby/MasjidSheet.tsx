@@ -36,6 +36,15 @@ export function MasjidSheet({ masjids, selectedId, radiusM, lat, lng, onSelect, 
   const snaps = useMemo(() => [120, '50%', '100%'], []);
   const sorted = useMemo(() => [...masjids].sort((left, right) => rank(left) - rank(right)), [masjids]);
   const list = useRef<{ scrollToIndex: (args: { index: number; animated?: boolean }) => void } | null>(null);
+  const [entering, setEntering] = useState(sorted.length > 0);
+  const entered = useRef(false);
+  useEffect(() => {
+    if (entered.current || sorted.length === 0) return;
+    entered.current = true;
+    setEntering(true);
+    const timer = setTimeout(() => setEntering(false), duration.stagger * 6 + duration.fast);
+    return () => clearTimeout(timer);
+  }, [sorted.length]);
 
   useEffect(() => {
     const index = sorted.findIndex((masjid) => masjid.id === selectedId);
@@ -92,8 +101,13 @@ export function MasjidSheet({ masjids, selectedId, radiusM, lat, lng, onSelect, 
             </View>
           )
         }
-        renderItem={({ item }) => (
-          <MasjidCard masjid={item} selected={item.id === selectedId} onPress={() => onSelect(item.id)} />
+        renderItem={({ item, index }) => (
+          <MasjidCard
+            masjid={item}
+            selected={item.id === selectedId}
+            enterIndex={entering ? index : undefined}
+            onPress={() => onSelect(item.id)}
+          />
         )}
       />
     </BottomSheet>

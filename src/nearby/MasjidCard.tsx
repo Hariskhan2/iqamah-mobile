@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
+import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import type { NearbyMasjidDto } from '@/src/api/generated/model';
 import { clockInZone, deviceTimeZone, minutesUntil } from '@/src/modes/local-time';
 import { formatClock, formatDistance } from '@/src/settings/format';
 import { usePrefsStore } from '@/src/settings/prefs';
-import { duration } from '@/src/shared/theme/motion';
+import { duration, tabBar } from '@/src/shared/theme/motion';
 import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
@@ -16,9 +17,10 @@ type Props = {
   masjid: NearbyMasjidDto;
   selected: boolean;
   onPress: () => void;
+  enterIndex?: number;
 };
 
-export function MasjidCard({ masjid, selected, onPress }: Props) {
+export function MasjidCard({ masjid, selected, onPress, enterIndex }: Props) {
   const { t } = useTranslation();
   const unit = usePrefsStore((state) => state.unit);
   const clock = usePrefsStore((state) => state.clock);
@@ -33,7 +35,18 @@ export function MasjidCard({ masjid, selected, onPress }: Props) {
   const palette = useColors();
   const scale = useSharedValue(1);
   const tint = useSharedValue(0);
-  const pressed = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const reveal = useSharedValue(enterIndex === undefined || reduced ? 1 : 0);
+  const played = useRef(false);
+  useEffect(() => {
+    if (played.current || enterIndex === undefined || reduced) return;
+    played.current = true;
+    const delay = Math.min(enterIndex, 6) * duration.stagger;
+    reveal.value = withDelay(delay, withTiming(1, { duration: duration.fast }));
+  }, [enterIndex, reduced, reveal]);
+  const pressed = useAnimatedStyle(() => ({
+    opacity: reveal.value,
+    transform: [{ scale: scale.value }, { translateY: (1 - reveal.value) * tabBar.travel }],
+  }));
   const wash = useAnimatedStyle(() => ({ opacity: tint.value }));
   return (
     <Animated.View
@@ -50,7 +63,7 @@ export function MasjidCard({ masjid, selected, onPress }: Props) {
       accessibilityState={{ selected }}
       onPressIn={() => {
         if (!reduced) {
-          scale.value = withTiming(0.98, { duration: duration.instant });
+          scale.value = withTiming(tabBar.cardPress, { duration: duration.instant });
           tint.value = withTiming(0.45, { duration: duration.instant });
         }
       }}
