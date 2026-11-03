@@ -1020,6 +1020,86 @@
           "imam"
         ]
       }
+    },
+    "/v1/countries/{iso2}/seasons": {
+      "post": {
+        "description": "A country moderator sets the dates. Masjid special times stay hidden until today falls inside the window.",
+        "operationId": "openSeason",
+        "parameters": [
+          {
+            "name": "iso2",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "PK"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeasonWindowDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Open a Ramadan or Eid window",
+        "tags": [
+          "seasons"
+        ]
+      }
+    },
+    "/v1/masjids/{id}/special-times": {
+      "post": {
+        "description": "Approved imams can add several Eid slots. Janazah is an optional dated event. Times stay as local time-of-day.",
+        "operationId": "publishSpecial",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpecialTimeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Publish taraweeh, Eid, or janazah",
+        "tags": [
+          "seasons"
+        ]
+      }
     }
   },
   "info": {
@@ -1270,6 +1350,12 @@
             "items": {
               "type": "object"
             }
+          },
+          "specialTimes": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         },
         "required": [
@@ -1279,7 +1365,8 @@
           "facilities",
           "names",
           "times",
-          "jumuahSlots"
+          "jumuahSlots",
+          "specialTimes"
         ]
       },
       "CredentialsDto": {
@@ -1577,6 +1664,68 @@
         "required": [
           "prayer",
           "jamaatTime"
+        ]
+      },
+      "SeasonWindowDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "example": "ramadan"
+          },
+          "startsOn": {
+            "type": "string",
+            "example": "2026-02-18"
+          },
+          "endsOn": {
+            "type": "string",
+            "example": "2026-03-19"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "startsOn",
+          "endsOn"
+        ]
+      },
+      "SpecialTimeDto": {
+        "type": "object",
+        "properties": {
+          "prayer": {
+            "type": "string",
+            "example": "taraweeh"
+          },
+          "jamaatTime": {
+            "type": "string",
+            "example": "20:30"
+          },
+          "scheduleKind": {
+            "type": "string",
+            "example": "ramadan"
+          },
+          "slotIndex": {
+            "type": "number",
+            "example": 0
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "example": "2026-02-18"
+          },
+          "effectiveTo": {
+            "type": "string",
+            "example": "2026-03-19"
+          }
+        },
+        "required": [
+          "prayer",
+          "jamaatTime",
+          "scheduleKind",
+          "slotIndex",
+          "effectiveFrom",
+          "effectiveTo"
         ]
       }
     }

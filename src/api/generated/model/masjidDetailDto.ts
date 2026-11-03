@@ -8,6 +8,7 @@
 import type { MasjidDetailDtoFacilities } from './masjidDetailDtoFacilities';
 import type { MasjidDetailDtoJumuahSlotsItem } from './masjidDetailDtoJumuahSlotsItem';
 import type { MasjidDetailDtoNamesItem } from './masjidDetailDtoNamesItem';
+import type { MasjidDetailDtoSpecialTimesItem } from './masjidDetailDtoSpecialTimesItem';
 import type { MasjidDetailDtoTimesItem } from './masjidDetailDtoTimesItem';
 
 export interface MasjidDetailDto {
@@ -18,4 +19,5 @@ export interface MasjidDetailDto {
   names: MasjidDetailDtoNamesItem[];
   times: MasjidDetailDtoTimesItem[];
   jumuahSlots: MasjidDetailDtoJumuahSlotsItem[];
+  specialTimes: MasjidDetailDtoSpecialTimesItem[];
 }
