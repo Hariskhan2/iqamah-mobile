@@ -22,10 +22,11 @@ type Props = {
   masjids: NearbyMasjidDto[];
   selectedId: string | null;
   paddingBottom: number;
+  recenterKey: number;
   onSelect: (id: string) => void;
 };
 
-export function NearbyMap({ center, masjids, selectedId, paddingBottom, onSelect }: Props) {
+export function NearbyMap({ center, masjids, selectedId, paddingBottom, recenterKey, onSelect }: Props) {
   const camera = useRef<CameraRef>(null);
   const palette = useColors();
 
@@ -39,7 +40,7 @@ export function NearbyMap({ center, masjids, selectedId, paddingBottom, onSelect
       easing: 'ease',
       padding: { top: 24, right: 24, bottom: paddingBottom, left: 24 },
     });
-  }, [center.lat, center.lng, masjids.length, paddingBottom, selectedId]);
+  }, [center.lat, center.lng, masjids.length, paddingBottom, recenterKey, selectedId]);
 
   return (
     <Map mapStyle={mapStyleForDevice()} style={styles.map}>

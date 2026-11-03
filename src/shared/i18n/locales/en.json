@@ -26,7 +26,12 @@
     "why": "Iqamah uses your location only while the app is open, so it can show masjids near you.",
     "continue": "Continue",
     "wider": "Widen the search",
-    "focusSearch": "Search a city"
+    "focusSearch": "Search a city",
+    "searchMasjid": "Search masjid or city",
+    "within": "Within {{distance}}",
+    "soon": "Jamaat soon",
+    "verifiedOnly": "Verified only",
+    "recenter": "Recenter"
   },
   "saved": {
     "placeholder": "Bookmarked masjids will appear here.",

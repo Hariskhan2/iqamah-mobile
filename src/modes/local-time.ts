@@ -35,6 +35,16 @@ function offsetMs(zone: string, instant: Date): number {
   return wall - trimmed;
 }
 
+export function minutesUntil(hhmm: string, zone: string, now = new Date()): number | null {
+  const match = /^(\d{2}):(\d{2})/.exec(hhmm);
+  if (!match) return null;
+  const source = zoneParts(now, zone);
+  const guess = new Date(Date.UTC(source.year, source.month - 1, source.day, Number(match[1]), Number(match[2])));
+  let instant = new Date(guess.getTime() - offsetMs(zone, guess));
+  instant = new Date(guess.getTime() - offsetMs(zone, instant));
+  return Math.round((instant.getTime() - now.getTime()) / 60000);
+}
+
 export function clockInZone(hhmm: string, sourceZone: string, targetZone: string, now = new Date()): string {
   const match = /^(\d{2}):(\d{2})/.exec(hhmm);
   if (!match || sourceZone === targetZone) return hhmm.slice(0, 5);

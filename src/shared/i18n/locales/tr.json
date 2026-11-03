@@ -26,7 +26,12 @@
     "why": "Iqamah konumunuzu yalnızca uygulama açıkken, yakındaki camileri göstermek için kullanır.",
     "continue": "Devam",
     "wider": "Aramayı genişlet",
-    "focusSearch": "Şehir ara"
+    "focusSearch": "Şehir ara",
+    "searchMasjid": "Cami veya şehir ara",
+    "within": "{{distance}} içinde",
+    "soon": "Cemaat yakında",
+    "verifiedOnly": "Yalnızca doğrulanmış",
+    "recenter": "Yeniden ortala"
   },
   "saved": {
     "placeholder": "Kayıtlı camiler burada görünecek.",

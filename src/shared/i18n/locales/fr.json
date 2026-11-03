@@ -26,7 +26,12 @@
     "why": "Iqamah utilise votre position seulement quand l’application est ouverte, pour montrer les mosquées proches.",
     "continue": "Continuer",
     "wider": "Élargir la recherche",
-    "focusSearch": "Chercher une ville"
+    "focusSearch": "Chercher une ville",
+    "searchMasjid": "Chercher une mosquée ou une ville",
+    "within": "Dans {{distance}}",
+    "soon": "Jamâ‘a bientôt",
+    "verifiedOnly": "Vérifiées seulement",
+    "recenter": "Recentrer"
   },
   "saved": {
     "placeholder": "Les mosquées enregistrées apparaîtront ici.",

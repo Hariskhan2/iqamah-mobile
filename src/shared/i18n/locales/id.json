@@ -26,7 +26,12 @@
     "why": "Iqamah memakai lokasi hanya saat aplikasi terbuka untuk menampilkan masjid terdekat.",
     "continue": "Lanjut",
     "wider": "Perlebar pencarian",
-    "focusSearch": "Cari kota"
+    "focusSearch": "Cari kota",
+    "searchMasjid": "Cari masjid atau kota",
+    "within": "Dalam {{distance}}",
+    "soon": "Jamaah sebentar lagi",
+    "verifiedOnly": "Hanya terverifikasi",
+    "recenter": "Pusatkan kembali"
   },
   "saved": {
     "placeholder": "Masjid tersimpan akan muncul di sini.",
