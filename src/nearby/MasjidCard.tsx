@@ -34,7 +34,7 @@ export function MasjidCard({ masjid, selected, onPress }: Props) {
       <AppText variant="title">{masjid.name}</AppText>
       <View style={styles.row}>
         <AppText numeric style={styles.muted}>
-          {formatDistance(masjid.distanceM, unit)} · {masjid.walkMinutes} {t('card.walk')}
+          {formatDistance(masjid.distanceM, unit)} · {t('card.walk', { count: masjid.walkMinutes })}
         </AppText>
       </View>
       {masjid.nextJamaat ? (

@@ -42,7 +42,13 @@
   "card": {
     "walk": "dk yürüyüş",
     "next": "Sonraki cemaat",
-    "empty": "Bu yarıçapta cami yok."
+    "empty": "Bu yarıçapta cami yok.",
+    "walk_zero": "{{count}} dk yürüyüş",
+    "walk_one": "{{count}} dk yürüyüş",
+    "walk_two": "{{count}} dk yürüyüş",
+    "walk_few": "{{count}} dk yürüyüş",
+    "walk_many": "{{count}} dk yürüyüş",
+    "walk_other": "{{count}} dk yürüyüş"
   },
   "trust": {
     "approximate": "Yaklaşık",

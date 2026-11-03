@@ -42,7 +42,13 @@
   "card": {
     "walk": "منٹ پیدل",
     "next": "اگلی جماعت",
-    "empty": "اس دائرے میں کوئی مسجد نہیں۔"
+    "empty": "اس دائرے میں کوئی مسجد نہیں۔",
+    "walk_zero": "پیدل نہیں",
+    "walk_one": "{{count}} منٹ پیدل",
+    "walk_two": "{{count}} منٹ پیدل",
+    "walk_few": "{{count}} منٹ پیدل",
+    "walk_many": "{{count}} منٹ پیدل",
+    "walk_other": "{{count}} منٹ پیدل"
   },
   "trust": {
     "approximate": "تخمینی",

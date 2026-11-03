@@ -42,7 +42,13 @@
   "card": {
     "walk": "মিনিট হাঁটা",
     "next": "পরের জামাত",
-    "empty": "এই ব্যাসার্ধে কোনো মসজিদ নেই।"
+    "empty": "এই ব্যাসার্ধে কোনো মসজিদ নেই।",
+    "walk_zero": "{{count}} মিনিট হাঁটা",
+    "walk_one": "{{count}} মিনিট হাঁটা",
+    "walk_two": "{{count}} মিনিট হাঁটা",
+    "walk_few": "{{count}} মিনিট হাঁটা",
+    "walk_many": "{{count}} মিনিট হাঁটা",
+    "walk_other": "{{count}} মিনিট হাঁটা"
   },
   "trust": {
     "approximate": "আনুমানিক",

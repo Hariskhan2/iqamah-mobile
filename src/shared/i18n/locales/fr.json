@@ -42,7 +42,13 @@
   "card": {
     "walk": "min à pied",
     "next": "Prochaine jamaat",
-    "empty": "Aucune mosquée dans ce rayon."
+    "empty": "Aucune mosquée dans ce rayon.",
+    "walk_zero": "{{count}} min à pied",
+    "walk_one": "{{count}} min à pied",
+    "walk_two": "{{count}} min à pied",
+    "walk_few": "{{count}} min à pied",
+    "walk_many": "{{count}} min à pied",
+    "walk_other": "{{count}} min à pied"
   },
   "trust": {
     "approximate": "Approximatif",

@@ -42,7 +42,13 @@
   "card": {
     "walk": "menit jalan",
     "next": "Jamaah berikutnya",
-    "empty": "Tidak ada masjid dalam radius ini."
+    "empty": "Tidak ada masjid dalam radius ini.",
+    "walk_zero": "{{count}} menit jalan",
+    "walk_one": "{{count}} menit jalan",
+    "walk_two": "{{count}} menit jalan",
+    "walk_few": "{{count}} menit jalan",
+    "walk_many": "{{count}} menit jalan",
+    "walk_other": "{{count}} menit jalan"
   },
   "trust": {
     "approximate": "Perkiraan",

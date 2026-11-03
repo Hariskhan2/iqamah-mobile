@@ -42,7 +42,13 @@
   "card": {
     "walk": "min walk",
     "next": "Next jamaat",
-    "empty": "No masjids in this radius."
+    "empty": "No masjids in this radius.",
+    "walk_zero": "{{count}} min walk",
+    "walk_one": "{{count}} min walk",
+    "walk_two": "{{count}} min walk",
+    "walk_few": "{{count}} min walk",
+    "walk_many": "{{count}} min walk",
+    "walk_other": "{{count}} min walk"
   },
   "trust": {
     "approximate": "Approximate",
