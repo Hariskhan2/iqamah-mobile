@@ -1,7 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { track } from '@/src/shared/analytics';
 import { router, useFocusEffect, type Href } from 'expo-router';
-import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Constants from 'expo-constants';
 import { useSession } from '@/src/auth/session';
@@ -14,6 +14,7 @@ import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 import { useTabScreenInsets } from '@/src/shared/ui/screenInsets';
+import { onTabReselect } from '@/src/shared/ui/tabReselect';
 
 const ROWS = [
   ['/settings/prayer', 'settings.prayer', 'settings.prayerSummary'],
@@ -29,6 +30,8 @@ export default function SettingsScreen() {
   const { t } = useTranslation();
   const palette = useColors();
   const insets = useTabScreenInsets();
+  const scroll = useRef<ScrollViewInstance>(null);
+  useEffect(() => onTabReselect('settings', () => scroll.current?.scrollTo({ y: 0, animated: true })), []);
   const locale = useLocaleStore((state) => state.locale);
   const unit = usePrefsStore((state) => state.unit);
   const session = useSession((state) => state.session);
@@ -61,7 +64,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ScrollView style={[styles.screen, { backgroundColor: palette.sand }]} contentContainerStyle={[styles.content, insets]}>
+    <ScrollView ref={scroll} style={[styles.screen, { backgroundColor: palette.sand }]} contentContainerStyle={[styles.content, insets]}>
       <AppText variant="title" accessibilityRole="header">{t('tabs.settings')}</AppText>
       {issues.length > 0 ? (
         <View style={[styles.card, { backgroundColor: palette.alertBg }]}>

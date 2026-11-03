@@ -11,7 +11,8 @@
     "nearby": "কাছাকাছি",
     "saved": "সংরক্ষিত",
     "qibla": "কিবলা",
-    "settings": "সেটিংস"
+    "settings": "সেটিংস",
+    "savedCount": "{{count}} সংরক্ষিত"
   },
   "nearby": {
     "placeholder": "কাছের মসজিদ এখানে দেখা যাবে।",

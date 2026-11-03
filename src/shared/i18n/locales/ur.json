@@ -11,7 +11,8 @@
     "nearby": "قریب",
     "saved": "محفوظ",
     "qibla": "قبلہ",
-    "settings": "ترتیبات"
+    "settings": "ترتیبات",
+    "savedCount": "{{count}} محفوظ"
   },
   "nearby": {
     "placeholder": "قریبی مساجد یہاں دکھائی جائیں گی۔",

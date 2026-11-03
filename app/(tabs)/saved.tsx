@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { I18nManager, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { I18nManager, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { router } from 'expo-router';
@@ -22,11 +22,14 @@ import { askNotificationPermission, exactAlarmGranted, notificationPermission, o
 import { track } from '@/src/shared/analytics';
 import { AzanCard } from '@/src/saved/AzanCard';
 import { useTabScreenInsets } from '@/src/shared/ui/screenInsets';
+import { onTabReselect } from '@/src/shared/ui/tabReselect';
 
 export default function SavedScreen() {
   const { t } = useTranslation();
   const palette = useColors();
   const insets = useTabScreenInsets();
+  const scroll = useRef<ScrollViewInstance>(null);
+  useEffect(() => onTabReselect('saved', () => scroll.current?.scrollTo({ y: 0, animated: true })), []);
   const session = useSession((state) => state.session);
   const clear = useSession((state) => state.clear);
   const setCount = useSavedCount((state) => state.setCount);
@@ -173,7 +176,7 @@ export default function SavedScreen() {
   }
 
   return (
-    <ScrollView style={[styles.screen, { backgroundColor: palette.sand }]} contentContainerStyle={[styles.content, insets]}>
+    <ScrollView ref={scroll} style={[styles.screen, { backgroundColor: palette.sand }]} contentContainerStyle={[styles.content, insets]}>
       <AppText variant="title" accessibilityRole="header">{t('tabs.saved')}</AppText>
       {!session ? <AppText style={{ color: palette.muted }}>{t('saved.localOnly')}</AppText> : null}
       {stale ? <AppText style={[styles.banner, { color: palette.alertText, backgroundColor: palette.alertBg }]}>{failure ?? t('saved.stale')} {syncedAt ? t('common.lastUpdated') : ''}</AppText> : null}

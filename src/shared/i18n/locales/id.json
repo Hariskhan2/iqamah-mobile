@@ -11,7 +11,8 @@
     "nearby": "Terdekat",
     "saved": "Tersimpan",
     "qibla": "Kiblat",
-    "settings": "Pengaturan"
+    "settings": "Pengaturan",
+    "savedCount": "{{count}} tersimpan"
   },
   "nearby": {
     "placeholder": "Masjid terdekat akan muncul di sini.",

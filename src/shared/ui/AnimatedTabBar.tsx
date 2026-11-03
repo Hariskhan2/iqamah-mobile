@@ -3,16 +3,18 @@
  * entry in TAB_ICONS. onLayout measures the new slot, and the pill follows
  * state.index. Do not hardcode the tab count.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/build/react-navigation/bottom-tabs/types';
 import { haptic } from '@/src/shared/haptics';
 import { duration, spring, tabBar } from '@/src/shared/theme/motion';
-import { fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { colors, fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { TabIcon } from '@/src/shared/ui/TabIcon';
+import { emitTabReselect } from '@/src/shared/ui/tabReselect';
 
 const TAB_ICONS = {
   index: 'pin',
@@ -21,7 +23,7 @@ const TAB_ICONS = {
   settings: 'sliders',
 } as const;
 
-export function AnimatedTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
+export function AnimatedTabBar({ state, descriptors, emitter, navigateToTab, savedCount = 0 }: BottomTabBarProps & { savedCount?: number }) {
   const palette = useColors();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
@@ -80,17 +82,44 @@ export function AnimatedTabBar({ state, descriptors, emitter, navigateToTab }: B
               centers.current[index] = x + width / 2;
               if (index === state.index) movePill(index, false);
             }}
+            badge={route.name === 'saved' ? savedCount : 0}
             onPress={() => {
               const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-              if (!focused && !event.defaultPrevented) {
-                haptic('selection');
-                navigateToTab(route.key);
+              if (event.defaultPrevented) return;
+              if (focused) {
+                emitTabReselect(route.name);
+                return;
               }
+              haptic('selection');
+              navigateToTab(route.key);
             }}
           />
         );
       })}
     </View>
+  );
+}
+
+function SavedBadge({ count, color }: { count: number; color: string }) {
+  const { t } = useTranslation();
+  const reduced = useReducedMotion();
+  const scale = useSharedValue(count > 0 ? 1 : 0);
+  useEffect(() => {
+    if (count <= 0) {
+      scale.value = withTiming(0, { duration: duration.fast });
+      return;
+    }
+    scale.value = reduced ? 1 : withSequence(withSpring(tabBar.badgeOvershoot, spring.default), withSpring(1, spring.default));
+  }, [count, reduced, scale]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  if (count <= 0) return null;
+  return (
+    <Animated.View
+      accessibilityLabel={t('tabs.savedCount', { count })}
+      style={[styles.badge, { backgroundColor: color }, style]}
+    >
+      <Animated.Text style={[styles.badgeText, { color: colors.white }]}>{count > 9 ? '9+' : count}</Animated.Text>
+    </Animated.View>
   );
 }
 
@@ -103,6 +132,7 @@ function TabSlot({
   inactive,
   onLayout,
   onPress,
+  badge,
 }: {
   label: string;
   accessibilityLabel: string;
@@ -110,12 +140,14 @@ function TabSlot({
   focused: boolean;
   active: string;
   inactive: string;
+  badge: number;
   onLayout: (x: number, width: number) => void;
   onPress: () => void;
 }) {
   const reduced = useReducedMotion();
   const progress = useSharedValue(focused ? 1 : 0);
   const press = useSharedValue(1);
+  const [retap, setRetap] = useState(0);
   useEffect(() => {
     progress.value = withTiming(focused ? 1 : 0, { duration: reduced ? duration.instant : duration.fast });
   }, [focused, progress, reduced]);
@@ -136,12 +168,18 @@ function TabSlot({
       onPressOut={() => {
         press.value = reduced ? 1 : withSpring(1, spring.default);
       }}
-      onPress={onPress}
+      onPress={() => {
+        if (focused) setRetap((value) => value + 1);
+        onPress();
+      }}
       onLayout={(event) => onLayout(event.nativeEvent.layout.x, event.nativeEvent.layout.width)}
       style={styles.tab}
     >
       <Animated.View style={[styles.slot, pressStyle]}>
-        <TabIcon name={icon} color={focused ? active : inactive} focused={focused} />
+        <View>
+          <TabIcon name={icon} color={focused ? active : inactive} focused={focused} bump={retap} />
+          <SavedBadge count={badge} color={active} />
+        </View>
         <Animated.Text style={[styles.label, labelStyle]} numberOfLines={1}>
           {label}
         </Animated.Text>
@@ -172,6 +210,18 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   slot: { alignItems: 'center', gap: 2 },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    end: -10,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: { fontSize: 10, lineHeight: 12, fontFamily: fonts.jakartaMedium },
   label: { fontFamily: fonts.jakartaMedium, fontSize: 12, lineHeight: 16, height: 16 },
   pill: {
     position: 'absolute',

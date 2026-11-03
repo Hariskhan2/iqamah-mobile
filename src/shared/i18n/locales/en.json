@@ -11,7 +11,8 @@
     "nearby": "Nearby",
     "saved": "Saved",
     "qibla": "Qibla",
-    "settings": "Settings"
+    "settings": "Settings",
+    "savedCount": "{{count}} saved"
   },
   "nearby": {
     "placeholder": "Masjids near you will appear here.",

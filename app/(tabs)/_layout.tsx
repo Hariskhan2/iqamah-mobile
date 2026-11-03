@@ -1,13 +1,15 @@
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useSavedCount } from '@/src/saved/count';
 import { AnimatedTabBar } from '@/src/shared/ui/AnimatedTabBar';
 
 export default function TabLayout() {
   const { t } = useTranslation();
+  const savedCount = useSavedCount((state) => state.count);
 
   return (
     <Tabs
-      tabBar={(props) => <AnimatedTabBar {...props} />}
+      tabBar={(props) => <AnimatedTabBar {...props} savedCount={savedCount} />}
       screenOptions={{
         headerShown: false,
         lazy: false,

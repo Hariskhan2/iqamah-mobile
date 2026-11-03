@@ -11,7 +11,8 @@
     "nearby": "القريب",
     "saved": "المحفوظ",
     "qibla": "القبلة",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "savedCount": "{{count}} محفوظ"
   },
   "nearby": {
     "placeholder": "ستظهر المساجد القريبة هنا.",

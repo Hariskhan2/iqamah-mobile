@@ -11,7 +11,8 @@
     "nearby": "Yakın",
     "saved": "Kayıtlı",
     "qibla": "Kıble",
-    "settings": "Ayarlar"
+    "settings": "Ayarlar",
+    "savedCount": "{{count}} kayıtlı"
   },
   "nearby": {
     "placeholder": "Yakındaki camiler burada görünecek.",

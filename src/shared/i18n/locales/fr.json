@@ -11,7 +11,8 @@
     "nearby": "À proximité",
     "saved": "Enregistrées",
     "qibla": "Qibla",
-    "settings": "Réglages"
+    "settings": "Réglages",
+    "savedCount": "{{count}} enregistrées"
   },
   "nearby": {
     "placeholder": "Les mosquées proches apparaîtront ici.",
