@@ -11,6 +11,7 @@ export const colors = {
   white: '#FFFFFF',
   onPrimary: '#FFFFFF',
   line: '#E4E0D6',
+  pill: '#E8F0EC',
 } as const;
 
 export const darkColors = {
@@ -26,6 +27,7 @@ export const darkColors = {
   white: '#1B332C',
   onPrimary: '#12261F',
   line: '#2C463E',
+  pill: '#1E3D36',
 } as const;
 
 export const touchTarget = 44;
