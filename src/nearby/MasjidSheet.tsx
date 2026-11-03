@@ -1,10 +1,12 @@
 import BottomSheet, { BottomSheetFlashList } from '@gorhom/bottom-sheet';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import type { NearbyMasjidDto } from '@/src/api/generated/model';
 import { minutesUntil } from '@/src/modes/local-time';
 import { haptic } from '@/src/shared/haptics';
+import { duration, spring } from '@/src/shared/theme/motion';
 import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
@@ -43,6 +45,7 @@ export function MasjidSheet({ masjids, selectedId, radiusM, lat, lng, onSelect, 
   return (
     <BottomSheet
       snapPoints={snaps}
+      animationConfigs={spring.default}
       bottomInset={bottomInset}
       backgroundStyle={[styles.sheet, { backgroundColor: palette.sand }]}
       handleIndicatorStyle={{ backgroundColor: palette.muted }}
@@ -60,7 +63,7 @@ export function MasjidSheet({ masjids, selectedId, radiusM, lat, lng, onSelect, 
           status === 'loading' || status === 'error' ? undefined : (
             <View style={styles.header}>
               {status === 'offline' ? <AppText style={{ color: palette.muted }}>{t('nearby.offline')}</AppText> : null}
-              <AppText numeric variant="title">{t('nearby.count', { count: sorted.length })}</AppText>
+              <CountLabel text={t('nearby.count', { count: sorted.length })} />
             </View>
           )
         }
@@ -95,6 +98,31 @@ export function MasjidSheet({ masjids, selectedId, radiusM, lat, lng, onSelect, 
       />
     </BottomSheet>
   );
+}
+
+function CountLabel({ text }: { text: string }) {
+  const reduced = useReducedMotion();
+  const opacity = useSharedValue(1);
+  const seen = useRef(text);
+  const [shown, setShown] = useState(text);
+  useEffect(() => {
+    if (seen.current === text) return;
+    if (reduced) {
+      seen.current = text;
+      setShown(text);
+      return;
+    }
+    opacity.value = withTiming(0, { duration: duration.instant }, (finished) => {
+      if (finished) runOnJS(apply)(text);
+    });
+  }, [opacity, reduced, text]);
+  function apply(next: string) {
+    seen.current = next;
+    setShown(next);
+    opacity.value = withTiming(1, { duration: duration.instant });
+  }
+  const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  return <Animated.View style={style}><AppText numeric variant="title">{shown}</AppText></Animated.View>;
 }
 
 function rank(masjid: NearbyMasjidDto): number {
