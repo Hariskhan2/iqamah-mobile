@@ -1,10 +1,12 @@
+import { useEffect } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
+import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { formatDistance } from '@/src/settings/format';
 import { usePrefsStore } from '@/src/settings/prefs';
-import { touchTarget } from '@/src/shared/theme/tokens';
+import { duration } from '@/src/shared/theme/motion';
+import { fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
-import { AppText } from '@/src/shared/ui/AppText';
 
 type Props = {
   radiusM: number;
@@ -29,21 +31,28 @@ export function FilterChips({ radiusM, soon, verified, onWithin, onSoon, onVerif
   );
 
   function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+    const reduced = useReducedMotion();
+    const progress = useSharedValue(selected ? 1 : 0);
+    useEffect(() => {
+      progress.value = withTiming(selected ? 1 : 0, { duration: reduced ? 0 : duration.fast });
+    }, [progress, reduced, selected]);
+    const pill = useAnimatedStyle(() => ({
+      opacity: progress.value,
+      transform: [{ scaleX: 0.86 + progress.value * 0.14 }],
+    }));
+    const text = useAnimatedStyle(() => ({
+      color: interpolateColor(progress.value, [0, 1], [palette.ink, palette.onPrimary]),
+    }));
     return (
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected }}
         accessibilityLabel={label}
         onPress={onPress}
-        style={({ pressed }) => [
-          styles.chip,
-          pressed && styles.pressed,
-          { backgroundColor: selected ? palette.primary : palette.white, borderColor: palette.line },
-        ]}
+        style={({ pressed }) => [styles.chip, pressed && styles.pressed, { backgroundColor: palette.white, borderColor: palette.line }]}
       >
-        <AppText numeric style={{ color: selected ? palette.onPrimary : palette.ink }}>
-          {label}
-        </AppText>
+        <Animated.View pointerEvents="none" style={[styles.pill, { backgroundColor: palette.primary }, pill]} />
+        <Animated.Text style={[styles.label, text]}>{label}</Animated.Text>
       </Pressable>
     );
   }
@@ -59,4 +68,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: { transform: [{ scale: 0.98 }] },
+  pill: { ...StyleSheet.absoluteFill, borderRadius: 999 },
+  label: { fontFamily: fonts.jakartaMedium, fontSize: 14, lineHeight: 20 },
 });

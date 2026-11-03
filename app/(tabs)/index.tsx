@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNearby } from '@/src/api/generated/masjids/masjids';
@@ -45,6 +45,7 @@ export default function NearbyScreen() {
   const [recenterKey, setRecenterKey] = useState(0);
   const [sheetIndex, setSheetIndex] = useState(0);
   const ring = useSharedValue(0);
+  const reduced = useReducedMotion();
   useEffect(() => {
     void track('nearby_view');
   }, []);
@@ -94,6 +95,10 @@ export default function NearbyScreen() {
   }
 
   function chooseRadius(next: number) {
+    if (reduced) {
+      setRadiusM(next);
+      return;
+    }
     ring.value = 0;
     ring.value = withSequence(withTiming(1, { duration: duration.fast }), withTiming(0, { duration: duration.fast }));
     setTimeout(() => setRadiusM(next), duration.fast);
