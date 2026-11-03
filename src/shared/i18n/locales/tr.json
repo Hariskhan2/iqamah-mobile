@@ -114,7 +114,10 @@
     "saveFacilities": "İmkanları kaydet",
     "saved": "Kaydedildi",
     "saveFailed": "Kaydedilemedi",
-    "now": "Şimdi"
+    "now": "Şimdi",
+    "prayer": "Namaz",
+    "azan": "Ezan",
+    "jamaatCol": "Cemaat"
   },
   "modes": {
     "local": "Yerel saat",
@@ -161,6 +164,7 @@
     "jumuah": "Cuma",
     "taraweeh": "Teravih",
     "eid": "Bayram",
-    "janazah": "Cenaze"
+    "janazah": "Cenaze",
+    "zuhr": "Öğle"
   }
 }

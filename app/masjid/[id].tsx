@@ -16,7 +16,8 @@ import { clockInZone, deviceTimeZone } from '@/src/modes/local-time';
 import { rememberMasjid, readPrayerCache, writePrayerCache } from '@/src/saved/cache';
 import { useSavedCount } from '@/src/saved/count';
 import { TrustBadge } from '@/src/nearby/TrustBadge';
-import { formatClock } from '@/src/settings/format';
+import { formatClock, formatDistance } from '@/src/settings/format';
+import { AppIcon } from '@/src/shared/ui/AppIcon';
 import { usePrefsStore } from '@/src/settings/prefs';
 import { haptic } from '@/src/shared/haptics';
 import { duration, easing, spring } from '@/src/shared/theme/motion';
@@ -30,7 +31,7 @@ type TimeRow = { prayer: string; azanTime: string; jamaatTime: string | null; tr
 export default function MasjidDetailScreen() {
   const { t } = useTranslation();
   const palette = useColors();
-  const params = useLocalSearchParams<{ id: string; lat?: string; lng?: string; name?: string; prayer?: string; jamaat?: string; trust?: string }>();
+  const params = useLocalSearchParams<{ id: string; lat?: string; lng?: string; name?: string; prayer?: string; jamaat?: string; trust?: string; distance?: string; walk?: string }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const previewName = firstParam(params.name);
   const previewPrayer = firstParam(params.prayer);
@@ -50,6 +51,10 @@ export default function MasjidDetailScreen() {
     detail && traveling ? { ...row, jamaatTime: row.jamaatTime ? clockInZone(row.jamaatTime, detail.timezone, deviceZone) : null } : row,
   );
   const [notice, setNotice] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [cachedAt, setCachedAt] = useState<string | null>(null);
+  const distanceM = Number(firstParam(params.distance));
+  const walkMinutes = Number(firstParam(params.walk));
   const [upcoming, setUpcoming] = useState<string | null>(previewPrayer || null);
   const [cached, setCached] = useState<TimeRow[]>([]);
   const mark = useSharedValue(1);
@@ -72,12 +77,14 @@ export default function MasjidDetailScreen() {
   useEffect(() => {
     if (!id) return;
     void readPrayerCache().then((cachedRows) => {
-      setCached(cachedRows.filter((row) => row.masjidId === id).map((row) => ({
+      const rowsForMasjid = cachedRows.filter((row) => row.masjidId === id);
+      setCached(rowsForMasjid.map((row) => ({
         prayer: row.prayer,
         azanTime: row.jamaatTime ?? '',
         jamaatTime: row.jamaatTime,
         trustLevel: row.trustLevel,
       })));
+      setCachedAt(rowsForMasjid.find((row) => row.updatedAt)?.updatedAt ?? null);
     });
   }, [id]);
   const visible = shown.length > 0 ? shown : cached.length > 0 ? cached : previewPrayer ? [{
@@ -88,7 +95,11 @@ export default function MasjidDetailScreen() {
   }] : [];
 
   async function bookmark() {
-    if (!id || !session) return;
+    if (!id) return;
+    if (!session) {
+      setNotice(t('auth.signIn'));
+      return;
+    }
     const previous = count;
     setCount(previous + 1);
     mark.value = withSequence(withSpring(1.2, spring.default), withSpring(1, spring.default));
@@ -97,6 +108,7 @@ export default function MasjidDetailScreen() {
     try {
       await save({ masjidId: id, azanEnabled: false, reminderMinutes: [], includeWalk: false, soundId: 'default' });
       await rememberMasjid(id, String(detail?.names[0]?.name ?? previewName ?? id));
+      setSaved(true);
     } catch {
       setCount(previous);
       haptic('warning');
@@ -113,14 +125,33 @@ export default function MasjidDetailScreen() {
           headerStyle: { backgroundColor: palette.primary },
           headerTintColor: palette.onPrimary,
           headerTitleStyle: { color: palette.onPrimary },
+          headerRight: () => (
+            <Animated.View style={bookmarkMotion}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('detail.bookmark')}
+                accessibilityState={{ selected: saved }}
+                onPress={() => void bookmark()}
+                style={styles.headerSave}
+              >
+                <AppIcon name="bookmark" color={palette.onPrimary} filled={saved} />
+              </Pressable>
+            </Animated.View>
+          ),
         }}
       />
+      <View style={styles.meta}>
+        <TrustBadge level={visible.find((row) => row.prayer === (upcoming || previewPrayer))?.trustLevel || previewTrust || 'approximate'} />
+        {Number.isFinite(distanceM) ? <AppText numeric style={{ color: palette.muted }}>{formatDistance(distanceM, prefs.unit)}</AppText> : null}
+        {Number.isFinite(walkMinutes) ? <AppText numeric style={{ color: palette.muted }}>{t('card.walk', { count: walkMinutes })}</AppText> : null}
+      </View>
       {query.isPending && visible.length === 0 ? <Skeleton variant="cards" /> : null}
       {query.isError ? (
-        <View>
-          <AppText>{t('common.error')} {cached.length > 0 ? t('common.lastUpdated') : ''}</AppText>
-          <Pressable accessibilityRole="button" accessibilityLabel={t('common.retry')} onPress={() => void query.refetch()} style={styles.button}>
-            <AppText style={styles.buttonLabel}>{t('common.retry')}</AppText>
+        <View style={styles.block}>
+          <AppText>{t('common.error')}</AppText>
+          {cachedAt ? <AppText style={{ color: palette.muted }}>{t('common.lastUpdated')}</AppText> : null}
+          <Pressable accessibilityRole="button" accessibilityLabel={t('common.retry')} onPress={() => void query.refetch()} style={[styles.button, { backgroundColor: palette.primary }]}>
+            <AppText style={{ color: palette.onPrimary }}>{t('common.retry')}</AppText>
           </Pressable>
         </View>
       ) : null}
@@ -132,24 +163,23 @@ export default function MasjidDetailScreen() {
         times={visible}
         onUpcoming={(name) => setUpcoming((current) => (current === name ? current : name))}
       />
-      {visible.map((row) => (
-        <View key={row.prayer} style={styles.row}>
-          {row.prayer === upcoming ? <View pointerEvents="none" style={styles.nextWash} /> : null}
-          <AppText>{row.prayer}</AppText>
-          <AppText numeric>
-            {formatClock(row.azanTime, prefs.clock)}
-            {row.jamaatTime ? `  ${formatClock(row.jamaatTime, prefs.clock)}` : ''}
-          </AppText>
-          {row.trustLevel === 'approximate' ? (
-            <AppText style={styles.approx}>{t('detail.approximate')}</AppText>
-          ) : (
-            <TrustBadge level={row.trustLevel} celebrate={row.prayer === upcoming} />
-          )}
+      <View style={[styles.table, { backgroundColor: palette.white, borderColor: palette.line }]}>
+        <View style={styles.row}>
+          <AppText style={styles.prayer}>{t('detail.prayer')}</AppText>
+          <AppText numeric style={styles.time}>{t('detail.azan')}</AppText>
+          <AppText numeric style={styles.time}>{t('detail.jamaatCol')}</AppText>
         </View>
-      ))}
+        {visible.map((row) => (
+          <View key={row.prayer} style={[styles.row, { backgroundColor: row.prayer === upcoming ? palette.verifiedBg : 'transparent' }]}>
+            <AppText style={styles.prayer}>{t(`prayers.${row.prayer}`, { defaultValue: row.prayer })}</AppText>
+            <AppText numeric style={styles.time}>{formatClock(row.azanTime, prefs.clock)}</AppText>
+            <AppText numeric style={styles.time}>{row.jamaatTime ? formatClock(row.jamaatTime, prefs.clock) : '—'}</AppText>
+          </View>
+        ))}
+      </View>
       {special.map((row) => (
         <View key={`${row.scheduleKind}-${row.prayer}-${row.slotIndex}`} style={styles.row}>
-          <AppText>{row.prayer}</AppText>
+          <AppText style={styles.prayer}>{t(`prayers.${row.prayer}`, { defaultValue: row.prayer })}</AppText>
           <AppText numeric>{row.jamaatTime ? formatClock(row.jamaatTime, prefs.clock) : ''}</AppText>
           <TrustBadge level="masjid_verified" />
         </View>
@@ -158,26 +188,14 @@ export default function MasjidDetailScreen() {
         accessibilityRole="button"
         accessibilityLabel={t('detail.directions')}
         disabled={!Number.isFinite(lat) || !Number.isFinite(lng)}
-        onPress={() => void Linking.openURL(`geo:${lat},${lng}`)}
-        style={styles.button}
+        onPress={() => void Linking.openURL(`https://www.openstreetmap.org/directions?to=${lat}%2C${lng}`)}
+        style={({ pressed }) => [styles.button, pressed && styles.pressed, { backgroundColor: palette.primary }]}
       >
-        <AppText style={styles.buttonLabel}>{t('detail.directions')}</AppText>
+        <AppText style={{ color: palette.onPrimary }}>{t('detail.directions')}</AppText>
       </Pressable>
       <FacilityChips facilities={detail?.facilities ?? {}} />
       {id ? <SuggestCorrection masjidId={id} lat={lat} lng={lng} signedIn={session !== null} /> : null}
       {id ? <ImamTools masjidId={id} signedIn={session !== null} /> : null}
-      <Animated.View style={bookmarkMotion}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('detail.bookmark')}
-        accessibilityState={{ disabled: !session || !id }}
-        disabled={!session || !id}
-        onPress={() => void bookmark()}
-        style={[styles.bookmark, (!session || !id) && styles.bookmarkDisabled]}
-      >
-        <AppText>{t('detail.bookmark')}</AppText>
-      </Pressable>
-      </Animated.View>
       {notice ? <AppText accessibilityLiveRegion="polite">{notice}</AppText> : null}
     </ScrollView>
   );
@@ -292,9 +310,14 @@ function readTimes(detail: MasjidDetailDto | null): TimeRow[] {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.sand },
   content: { padding: 20, gap: 12 },
-  row: { minHeight: touchTarget, justifyContent: 'center', gap: 4, borderRadius: 12, paddingHorizontal: 8, overflow: 'hidden' },
-  nextWash: { ...StyleSheet.absoluteFill, backgroundColor: colors.verifiedBg },
-  approx: { color: colors.alertText },
+  meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  headerSave: { minWidth: touchTarget, minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
+  table: { borderWidth: 1, borderRadius: 16, overflow: 'hidden' },
+  row: { minHeight: touchTarget, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 },
+  prayer: { flex: 1 },
+  time: { width: 88 },
+  block: { gap: 8 },
+  pressed: { transform: [{ scale: 0.98 }] },
   banner: {
     minHeight: touchTarget,
     textAlignVertical: 'center',
@@ -311,17 +334,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonLabel: { color: colors.white },
-  bookmark: {
-    minHeight: touchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.white,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.primary,
-  },
-  bookmarkDisabled: { borderColor: colors.line, backgroundColor: colors.sand },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     minHeight: touchTarget,

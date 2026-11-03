@@ -1,4 +1,4 @@
-const ORDER = ['fajr', 'zuhr', 'asr', 'maghrib', 'isha'] as const;
+const ORDER = ['fajr', 'dhuhr', 'zuhr', 'asr', 'maghrib', 'isha'] as const;
 
 export function minutesUntilNext(timezone: string, times: { prayer: string; jamaatTime: string | null }[], now = new Date()): number | null {
   const parts = new Intl.DateTimeFormat('en-GB', {

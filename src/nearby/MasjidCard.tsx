@@ -70,6 +70,8 @@ export function MasjidCard({ masjid, selected, onPress }: Props) {
             prayer: masjid.nextJamaat?.prayer ?? '',
             jamaat: shown ?? '',
             trust: trust,
+            distance: String(masjid.distanceM),
+            walk: String(masjid.walkMinutes),
           },
         });
       }}
