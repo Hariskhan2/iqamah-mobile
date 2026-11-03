@@ -515,6 +515,195 @@
           "bookmarks"
         ]
       }
+    },
+    "/v1/masjids/{id}/suggestions": {
+      "post": {
+        "description": "The reporter must be within 250 m. Ten suggestions per hour.",
+        "operationId": "suggestTime",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSuggestionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionCreatedDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Suggest a jamaat time",
+        "tags": [
+          "suggestions"
+        ]
+      }
+    },
+    "/v1/suggestions/{id}/votes": {
+      "post": {
+        "description": "The author cannot vote. Three independent devices promote the time to community verified.",
+        "operationId": "confirmSuggestion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Confirm a suggestion",
+        "tags": [
+          "suggestions"
+        ]
+      }
+    },
+    "/v1/reports": {
+      "post": {
+        "description": "Three open reports hide the suggestion.",
+        "operationId": "report",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Report a suggestion",
+        "tags": [
+          "moderation"
+        ]
+      }
+    },
+    "/v1/moderation/reports": {
+      "get": {
+        "description": "Open reports for one country. Caller must moderate that country.",
+        "operationId": "queue",
+        "parameters": [
+          {
+            "name": "country",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "PK",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Country moderation queue",
+        "tags": [
+          "moderation"
+        ]
+      }
+    },
+    "/v1/moderation/reports/{id}": {
+      "post": {
+        "description": "Upholding a report costs the author 3 reputation and writes an audit row. Fifteen below zero bans the account.",
+        "operationId": "resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resolve a report",
+        "tags": [
+          "moderation"
+        ]
+      }
     }
   },
   "info": {
@@ -914,6 +1103,96 @@
         "required": [
           "bookmarks",
           "times"
+        ]
+      },
+      "CreateSuggestionDto": {
+        "type": "object",
+        "properties": {
+          "prayer": {
+            "type": "string",
+            "example": "fajr"
+          },
+          "jamaatTime": {
+            "type": "string",
+            "example": "05:40"
+          },
+          "userLat": {
+            "type": "number"
+          },
+          "userLng": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "prayer",
+          "jamaatTime",
+          "userLat",
+          "userLng"
+        ]
+      },
+      "SuggestionCreatedDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ]
+      },
+      "VoteDto": {
+        "type": "object",
+        "properties": {
+          "userLat": {
+            "type": "number"
+          },
+          "userLng": {
+            "type": "number"
+          },
+          "deviceHash": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userLat",
+          "userLng",
+          "deviceHash"
+        ]
+      },
+      "CreateReportDto": {
+        "type": "object",
+        "properties": {
+          "targetType": {
+            "type": "string",
+            "example": "suggestion"
+          },
+          "targetId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "targetType",
+          "targetId"
+        ]
+      },
+      "ResolveReportDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "example": "action"
+          }
+        },
+        "required": [
+          "action"
         ]
       }
     }
