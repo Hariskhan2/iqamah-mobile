@@ -3,6 +3,7 @@ import { AppState, Pressable, StyleSheet, TextInput, View, type TextInputInstanc
 import { useIsFocused } from 'expo-router';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { Magnetometer } from 'expo-sensors';
+import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import { useTranslation } from 'react-i18next';
 import { readDeviceLocation } from '@/src/location/device-location';
 import { searchPlaces, type GeocodeHit } from '@/src/location/nominatim';
@@ -43,7 +44,8 @@ export default function QiblaScreen() {
   const cityY = useSharedValue(0);
   const pre = useSharedValue(1);
   const [leaving, setLeaving] = useState(false);
-  const cityStyle = useAnimatedStyle(() => ({ transform: [{ translateY: cityY.value }] }));
+  const { height: keyboard } = useReanimatedKeyboardAnimation();
+  const cityStyle = useAnimatedStyle(() => ({ transform: [{ translateY: cityY.value + keyboard.value }] }));
   const preStyle = useAnimatedStyle(() => ({
     opacity: pre.value,
     transform: [{ scale: 0.4 + pre.value * 0.6 }],
@@ -123,7 +125,7 @@ export default function QiblaScreen() {
       setNotice(t('nearby.permissionDenied'));
       cityY.value = tabBar.welcomeTravel;
       cityY.value = reduced ? 0 : withTiming(0, { duration: duration.base, easing: easing.out });
-      city.current?.focus();
+      setTimeout(() => city.current?.focus(), reduced ? 0 : duration.fast);
       return;
     }
     void track('location_allow');

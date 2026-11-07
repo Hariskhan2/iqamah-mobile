@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
+import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { readDeviceLocation } from '@/src/location/device-location';
 import { searchPlaces, type GeocodeHit } from '@/src/location/nominatim';
@@ -40,11 +41,12 @@ export default function WelcomeScreen() {
   const reduced = useReducedMotion();
   const field = useRef<TextInputInstance>(null);
   const fieldY = useSharedValue<number>(tabBar.welcomeTravel);
+  const { height: keyboard } = useReanimatedKeyboardAnimation();
   const fade = useSharedValue(1);
   const fadeStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
   const fieldStyle = useAnimatedStyle(() => ({
     opacity: searching ? 1 : 0,
-    transform: [{ translateY: fieldY.value }],
+    transform: [{ translateY: fieldY.value + keyboard.value }],
   }));
 
   useEffect(() => {
