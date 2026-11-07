@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { isValid, parse } from 'date-fns';
+import { z } from 'zod';
 import { I18nManager, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
@@ -26,6 +29,8 @@ type Props = {
 
 const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 
+const jamaatTimeSchema = z.string().refine((value) => isValid(parse(value, 'HH:mm', new Date())));
+
 export function SuggestCorrection({ masjidId, lat, lng, signedIn }: Props) {
   const { t } = useTranslation();
   const palette = useColors();
@@ -33,7 +38,8 @@ export function SuggestCorrection({ masjidId, lat, lng, signedIn }: Props) {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [prayer, setPrayer] = useState<(typeof PRAYERS)[number]>('fajr');
-  const [jamaatTime, setJamaatTime] = useState('05:40');
+  const form = useForm({ defaultValues: { time: '05:40' } });
+  const jamaatTime = form.watch('time');
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending[]>([]);
   const [busy, setBusy] = useState(false);
@@ -142,15 +148,33 @@ export function SuggestCorrection({ masjidId, lat, lng, signedIn }: Props) {
           ) : null}
           {step === 1 ? (
             <View style={styles.stack}>
-              <TextInput
-                accessibilityLabel={t('report.time')}
-                value={jamaatTime}
-                onChangeText={setJamaatTime}
-                placeholder="05:40"
-                placeholderTextColor={palette.muted}
-                style={[styles.input, { backgroundColor: palette.white, color: palette.ink, borderColor: palette.line }]}
+              <Controller
+                control={form.control}
+                name="time"
+                render={({ field }) => (
+                  <TextInput
+                    accessibilityLabel={t('report.time')}
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    placeholder="05:40"
+                    placeholderTextColor={palette.muted}
+                    style={[styles.input, { backgroundColor: palette.white, color: palette.ink, borderColor: palette.line }]}
+                  />
+                )}
               />
-              <Pressable accessibilityRole="button" onPress={() => setStep(2)} style={[styles.primary, { backgroundColor: palette.primary }]}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  if (!jamaatTimeSchema.safeParse(form.getValues('time')).success) {
+                    setNotice(t('report.time'));
+                    return;
+                  }
+                  setNotice(null);
+                  setStep(2);
+                }}
+                style={[styles.primary, { backgroundColor: palette.primary }]}
+              >
                 <AppText style={{ color: palette.onPrimary }}>{t('report.next')}</AppText>
               </Pressable>
             </View>

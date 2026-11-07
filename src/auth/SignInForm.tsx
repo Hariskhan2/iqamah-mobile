@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Controller, useForm } from 'react-hook-form';
+import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
@@ -11,20 +13,29 @@ import { BusyLabel } from './BusyLabel';
 import { Reveal } from '@/src/shared/ui/Reveal';
 import { readTokens, useSession } from './session';
 
+const credentials = z.object({
+  email: z.string().email(),
+  password: z.string().min(8),
+});
+
 export function SignInForm({ mode = 'full' }: { mode?: 'full' | 'email' }) {
   const { t } = useTranslation();
   const palette = useColors();
   const setSession = useSession((state) => state.setSession);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const form = useForm({ defaultValues: { email: '', password: '' } });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function emailAuth(create: boolean) {
+    const parsed = credentials.safeParse(form.getValues());
+    if (!parsed.success) {
+      setError(t('auth.failed'));
+      return;
+    }
     setError(null);
     setBusy(true);
     try {
-      const result = create ? await register({ email, password }) : await login({ email, password });
+      const result = create ? await register(parsed.data) : await login(parsed.data);
       setSession(readTokens(result));
     } finally {
       setBusy(false);
@@ -70,24 +81,38 @@ export function SignInForm({ mode = 'full' }: { mode?: 'full' | 'email' }) {
   return (
     <Reveal>
       <View style={[styles.box, { backgroundColor: palette.white, borderColor: palette.line }]}>
-        <TextInput
-          accessibilityLabel={t('auth.email')}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          placeholder={t('auth.email')}
-          placeholderTextColor={palette.muted}
-          value={email}
-          onChangeText={setEmail}
-          style={[styles.input, { backgroundColor: palette.sand, color: palette.ink }]}
+        <Controller
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <TextInput
+              accessibilityLabel={t('auth.email')}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              placeholder={t('auth.email')}
+              placeholderTextColor={palette.muted}
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              style={[styles.input, { backgroundColor: palette.sand, color: palette.ink }]}
+            />
+          )}
         />
-        <TextInput
-          accessibilityLabel={t('auth.password')}
-          secureTextEntry
-          placeholder={t('auth.password')}
-          placeholderTextColor={palette.muted}
-          value={password}
-          onChangeText={setPassword}
-          style={[styles.input, { backgroundColor: palette.sand, color: palette.ink }]}
+        <Controller
+          control={form.control}
+          name="password"
+          render={({ field }) => (
+            <TextInput
+              accessibilityLabel={t('auth.password')}
+              secureTextEntry
+              placeholder={t('auth.password')}
+              placeholderTextColor={palette.muted}
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              style={[styles.input, { backgroundColor: palette.sand, color: palette.ink }]}
+            />
+          )}
         />
         <Pressable
           accessibilityRole="button"
