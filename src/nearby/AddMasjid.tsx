@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { Controller, useForm } from 'react-hook-form';
+import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { create } from '@/src/api/generated/masjids/masjids';
@@ -10,6 +12,9 @@ import { usePrefsStore } from '@/src/settings/prefs';
 import { fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
+import { Button } from '@/src/shared/ui/Button';
+
+const nameSchema = z.string().trim().min(2);
 
 type Props = {
   lat: number;
@@ -21,7 +26,7 @@ export function AddMasjid({ lat, lng }: Props) {
   const palette = useColors();
   const clock = usePrefsStore((state) => state.clock);
   const queryClient = useQueryClient();
-  const [name, setName] = useState('');
+  const form = useForm({ defaultValues: { name: '' } });
   const [notice, setNotice] = useState<string | null>(null);
   const preview = deviceApproximate({
     lat,
@@ -31,9 +36,14 @@ export function AddMasjid({ lat, lng }: Props) {
   }).find((row) => row.prayer === 'fajr');
 
   async function submit() {
+    const parsed = nameSchema.safeParse(form.getValues('name'));
+    if (!parsed.success) {
+      setNotice(t('nearby.name'));
+      return;
+    }
     setNotice(null);
     await create(
-      { name, lat, lng, userLat: lat, userLng: lng, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' },
+      { name: parsed.data, lat, lng, userLat: lat, userLng: lng, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' },
       { headers: { 'x-device-id': deviceId } },
     );
     setNotice(t('nearby.added'));
@@ -48,17 +58,22 @@ export function AddMasjid({ lat, lng }: Props) {
           {formatClock(preview.azanTime, clock)} · {t('detail.approximate')}
         </AppText>
       ) : null}
-      <TextInput
-        accessibilityLabel={t('nearby.name')}
-        placeholder={t('nearby.name')}
-        placeholderTextColor={palette.muted}
-        value={name}
-        onChangeText={setName}
-        style={[styles.input, { backgroundColor: palette.white, color: palette.ink }]}
+      <Controller
+        control={form.control}
+        name="name"
+        render={({ field }) => (
+          <TextInput
+            accessibilityLabel={t('nearby.name')}
+            placeholder={t('nearby.name')}
+            placeholderTextColor={palette.muted}
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            style={[styles.input, { backgroundColor: palette.white, color: palette.ink }]}
+          />
+        )}
       />
-      <Pressable accessibilityRole="button" onPress={() => void submit()} style={[styles.button, { backgroundColor: palette.primary }]}>
-        <AppText style={{ color: palette.onPrimary }}>{t('nearby.add')}</AppText>
-      </Pressable>
+      <Button label={t('nearby.add')} onPress={() => void submit()} />
       {notice ? <AppText>{notice}</AppText> : null}
     </View>
   );

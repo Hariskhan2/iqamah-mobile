@@ -11,12 +11,13 @@ import { openExactAlarmSettings } from '@/src/notifications/schedule';
 import { languageNames } from '@/src/shared/i18n/languages';
 import { useLocaleStore } from '@/src/shared/i18n/locale-store';
 import { usePrefsStore } from '@/src/settings/prefs';
-import { duration, tabBar } from '@/src/shared/theme/motion';
+import { duration } from '@/src/shared/theme/motion';
 import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
+import { Card } from '@/src/shared/ui/Card';
+import { ListRow } from '@/src/shared/ui/ListRow';
 import { useTabScreenInsets } from '@/src/shared/ui/screenInsets';
-import { CrossFadeText } from '@/src/shared/ui/CrossFadeText';
 import { onTabReselect } from '@/src/shared/ui/tabReselect';
 import { useTabBarScroll } from '@/src/shared/ui/tabBarVisibility';
 
@@ -73,12 +74,9 @@ export default function SettingsScreen() {
       <AppText variant="title" accessibilityRole="header">{t('tabs.settings')}</AppText>
       <ReliabilityCard issues={issues} onFix={fixIssue} />
       {ROWS.map(([href, title, summary]) => (
-        <SettingsRow
-          key={href}
-          title={t(title)}
-          summary={summaries[summary] ?? t(summary)}
-          onPress={() => router.push(href as Href)}
-        />
+        <Card key={href} className="px-4 py-0">
+          <ListRow title={t(title)} summary={summaries[summary] ?? t(summary)} onPress={() => router.push(href as Href)} />
+        </Card>
       ))}
     </ScrollView>
   );
@@ -127,35 +125,10 @@ function ReliabilityCard({ issues, onFix }: { issues: ReliabilityIssue[]; onFix:
   );
 }
 
-function SettingsRow({ title, summary, onPress }: { title: string; summary: string; onPress: () => void }) {
-  const palette = useColors();
-  const reduced = useReducedMotion();
-  const scale = useSharedValue(1);
-  const motion = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPressIn={() => {
-        scale.value = withTiming(tabBar.cardPress, { duration: reduced ? 0 : duration.instant });
-      }}
-      onPressOut={() => {
-        scale.value = withTiming(1, { duration: reduced ? 0 : duration.instant });
-      }}
-      onPress={onPress}
-    >
-      <Animated.View style={[styles.row, motion, { backgroundColor: palette.white, borderColor: palette.line }]}>
-        <AppText>{title}</AppText>
-        <CrossFadeText text={summary} />
-      </Animated.View>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingHorizontal: 20, gap: 10 },
   card: { borderRadius: 16, padding: 16, gap: 6 },
   issue: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   fix: { minHeight: touchTarget, minWidth: touchTarget, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
-  row: { minHeight: touchTarget, borderRadius: 16, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12, gap: 4, justifyContent: 'center' },
-  });
+});
