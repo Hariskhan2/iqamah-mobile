@@ -148,6 +148,7 @@ export default function QiblaScreen() {
     transform: [{ rotate: `${rotation.value}deg` }],
   }));
   const ring = useAnimatedStyle(() => ({ opacity: glow.value, transform: [{ scale: glowScale.value }] }));
+  const halo = useAnimatedStyle(() => ({ opacity: glow.value * 0.45, transform: [{ scale: glowScale.value }] }));
 
   return (
     <View style={[styles.screen, insets, { backgroundColor: palette.sand }]}>
@@ -159,7 +160,8 @@ export default function QiblaScreen() {
       {place ? (
         <FadeIn>
           <View style={styles.compass}>
-            <Animated.View pointerEvents="none" style={[styles.glow, { borderColor: palette.verifiedBg }, ring]} />
+            <Animated.View pointerEvents="none" style={[styles.halo, { backgroundColor: palette.verifiedBg }, halo]} />
+            <Animated.View pointerEvents="none" style={[styles.glow, { borderColor: palette.verifiedText }, ring]} />
             <Animated.View style={arrow}>
               <CompassFace />
             </Animated.View>
@@ -226,6 +228,13 @@ const styles = StyleSheet.create({
   compass: { alignItems: 'center', gap: 24 },
   stack: { alignItems: 'center', gap: 16 },
   overlay: { ...StyleSheet.absoluteFill, justifyContent: 'center' },
+  halo: {
+    position: 'absolute',
+    top: -6,
+    width: 264,
+    height: 264,
+    borderRadius: 132,
+  },
   glow: {
     position: 'absolute',
     top: 8,
