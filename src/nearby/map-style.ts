@@ -2,21 +2,27 @@ import * as Device from 'expo-device';
 
 export const OPEN_FREE_MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 
-const rasterStyle = {
-  version: 8 as const,
-  sources: {
-    positron: {
-      type: 'raster' as const,
-      tiles: ['https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'],
-      tileSize: 256,
-      attribution: '© OpenStreetMap, © CARTO',
+function rasterStyle() {
+  const key = process.env.EXPO_PUBLIC_CARTO_API_KEY;
+  const tiles = key
+    ? `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${key}`
+    : 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
+  return {
+    version: 8 as const,
+    sources: {
+      voyager: {
+        type: 'raster' as const,
+        tiles: [tiles],
+        tileSize: 256,
+        attribution: '© OpenStreetMap, © CARTO',
+      },
     },
-  },
-  layers: [{ id: 'positron', type: 'raster' as const, source: 'positron' }],
-};
+    layers: [{ id: 'voyager', type: 'raster' as const, source: 'voyager' }],
+  };
+}
 
-export function mapStyleForDevice(): string | typeof rasterStyle {
+export function mapStyleForDevice(): string | ReturnType<typeof rasterStyle> {
   const bytes = Device.totalMemory ?? Number.POSITIVE_INFINITY;
-  if (bytes < 3 * 1024 * 1024 * 1024) return rasterStyle;
+  if (bytes < 3 * 1024 * 1024 * 1024) return rasterStyle();
   return OPEN_FREE_MAP_STYLE;
 }
