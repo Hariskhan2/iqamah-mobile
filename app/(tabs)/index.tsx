@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { BlurView } from 'expo-blur';
+import { Search } from 'lucide-react-native';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
@@ -17,10 +19,11 @@ import { RadiusChips } from '@/src/nearby/RadiusChips';
 import { writeMeta } from '@/src/saved/cache';
 import { track } from '@/src/shared/analytics';
 import { duration } from '@/src/shared/theme/motion';
-import { fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { colors, fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppIcon } from '@/src/shared/ui/AppIcon';
 import { AppText } from '@/src/shared/ui/AppText';
+import { Button } from '@/src/shared/ui/Button';
 import { useSheetBottomInset } from '@/src/shared/ui/screenInsets';
 
 const SHEET_PADDING = [140, 280, 480];
@@ -154,18 +157,14 @@ export default function NearbyScreen() {
       ) : (
         <View style={[styles.fallback, { paddingTop: insets.top + 120 }]}>
           <AppText style={{ color: palette.muted }}>{t('nearby.why')}</AppText>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void useLocation()}
-            style={({ pressed }) => [styles.button, pressed && styles.pressed, { backgroundColor: palette.primary }]}
-          >
-            <AppText style={{ color: palette.onPrimary }}>{t('nearby.useLocation')}</AppText>
-          </Pressable>
+          <Button label={t('nearby.useLocation')} onPress={() => void useLocation()} />
         </View>
       )}
       <View style={[styles.overlay, { top: insets.top + 8 }]}>
-        <View style={[styles.search, { backgroundColor: palette.white, borderColor: palette.line }]}>
-          <AppIcon name="search" color={palette.muted} size={20} />
+        <View style={[styles.search, { borderColor: palette.line }]}>
+          <BlurView intensity={48} tint={palette.sand === colors.sand ? 'light' : 'dark'} style={StyleSheet.absoluteFill} />
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.white, opacity: 0.72 }]} />
+          <Search color={palette.muted} size={20} />
           <TextInput
             ref={search}
             accessibilityLabel={t('nearby.searchMasjid')}
@@ -240,6 +239,8 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderRadius: 16,
     borderWidth: 1,
+    overflow: 'hidden',
+    backgroundColor: 'transparent',
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,6 +1,6 @@
 import BottomSheet, { BottomSheetFlashList } from '@gorhom/bottom-sheet';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import type { NearbyMasjidDto } from '@/src/api/generated/model';
@@ -10,6 +10,8 @@ import { duration, spring } from '@/src/shared/theme/motion';
 import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
+import { Button } from '@/src/shared/ui/Button';
+import { Card } from '@/src/shared/ui/Card';
 import { Skeleton } from '@/src/shared/ui/Skeleton';
 import { useSheetBottomInset } from '@/src/shared/ui/screenInsets';
 import { AddMasjid } from './AddMasjid';
@@ -71,7 +73,11 @@ export function MasjidSheet({ masjids, selectedId, radiusM, lat, lng, onSelect, 
         ListHeaderComponent={
           status === 'loading' || status === 'error' ? undefined : (
             <View style={styles.header}>
-              {status === 'offline' ? <AppText style={{ color: palette.muted }}>{t('nearby.offline')}</AppText> : null}
+              {status === 'offline' ? (
+                <Card>
+                  <AppText style={{ color: palette.muted }}>{t('nearby.offline')}</AppText>
+                </Card>
+              ) : null}
               <CountLabel text={t('nearby.count', { count: sorted.length })} />
             </View>
           )
@@ -80,25 +86,17 @@ export function MasjidSheet({ masjids, selectedId, radiusM, lat, lng, onSelect, 
           status === 'loading' ? (
             <Skeleton variant="cards" />
           ) : status === 'error' ? (
-            <View style={styles.empty}>
+            <Card className="m-5 gap-3">
               <AppText>{t('common.error')}</AppText>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('common.retry')} onPress={onRetry} style={[styles.action, { backgroundColor: palette.primary }]}>
-                <AppText style={{ color: palette.onPrimary }}>{t('common.retry')}</AppText>
-              </Pressable>
-            </View>
+              <Button label={t('common.retry')} onPress={onRetry} />
+            </Card>
           ) : (
-            <View style={styles.empty}>
+            <Card className="m-5 gap-3">
               <AppText>{t('card.empty')}</AppText>
-              {radiusM < 5000 ? (
-                <Pressable accessibilityRole="button" accessibilityLabel={t('nearby.wider')} onPress={onWiden} style={[styles.action, { backgroundColor: palette.primary }]}>
-                  <AppText style={{ color: palette.onPrimary }}>{t('nearby.wider')}</AppText>
-                </Pressable>
-              ) : null}
-              <Pressable accessibilityRole="button" accessibilityLabel={t('nearby.focusSearch')} onPress={onSearch} style={[styles.action, { backgroundColor: palette.white, borderColor: palette.line }]}>
-                <AppText>{t('nearby.focusSearch')}</AppText>
-              </Pressable>
+              {radiusM < 5000 ? <Button label={t('nearby.wider')} onPress={onWiden} /> : null}
+              <Button label={t('nearby.focusSearch')} variant="secondary" onPress={onSearch} />
               <AddMasjid lat={lat} lng={lng} />
-            </View>
+            </Card>
           )
         }
         renderItem={({ item, index }) => (
