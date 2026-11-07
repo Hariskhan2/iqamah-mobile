@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSavedCount } from '@/src/saved/count';
 import { duration } from '@/src/shared/theme/motion';
-import { AnimatedTabBar } from '@/src/shared/ui/AnimatedTabBar';
+import { TabBar } from '@/src/shared/ui/AnimatedTabBar';
 
 export default function TabLayout() {
   const { t } = useTranslation();
@@ -12,7 +12,7 @@ export default function TabLayout() {
 
   return (
     <Tabs
-      tabBar={(props) => <AnimatedTabBar {...props} savedCount={savedCount} />}
+      tabBar={(props) => <TabBar {...props} savedCount={savedCount} />}
       screenOptions={{
         headerShown: false,
         lazy: false,

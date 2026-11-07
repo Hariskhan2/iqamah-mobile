@@ -3,6 +3,7 @@
  * entry in TAB_ICONS. onLayout measures the new slot, and the pill follows
  * state.index. Do not hardcode the tab count.
  */
+import { BlurView } from 'expo-blur';
 import { useEffect, useRef, useState } from 'react';
 import { I18nManager, Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
@@ -26,7 +27,7 @@ const TAB_ICONS = {
   settings: 'sliders',
 } as const;
 
-export function AnimatedTabBar({ state, descriptors, emitter, navigateToTab, savedCount = 0 }: BottomTabBarProps & { savedCount?: number }) {
+export function TabBar({ state, descriptors, emitter, navigateToTab, savedCount = 0 }: BottomTabBarProps & { savedCount?: number }) {
   const palette = useColors();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
@@ -87,13 +88,17 @@ export function AnimatedTabBar({ state, descriptors, emitter, navigateToTab, sav
         styles.bar,
         barMotion,
         {
-          backgroundColor: palette.white,
+          backgroundColor: 'transparent',
           bottom: insets.bottom + tabBar.margin,
           shadowColor: palette.ink,
           direction: I18nManager.isRTL ? 'rtl' : 'ltr',
         },
       ]}
     >
+      <View pointerEvents="none" style={styles.blurClip}>
+        <BlurView intensity={48} tint={palette.sand === colors.sand ? 'light' : 'dark'} style={StyleSheet.absoluteFill} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: palette.white, opacity: 0.72 }]} />
+      </View>
       <Animated.View
         pointerEvents="none"
         style={[styles.pill, { backgroundColor: palette.pill }, pillStyle]}
@@ -223,6 +228,11 @@ function TabSlot({
 }
 
 const styles = StyleSheet.create({
+  blurClip: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: tabBar.radius,
+    overflow: 'hidden',
+  },
   bar: {
     position: 'absolute',
     start: tabBar.margin,
