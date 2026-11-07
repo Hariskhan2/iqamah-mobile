@@ -22,7 +22,7 @@ import { Button } from '@/src/shared/ui/Button';
 import { Card } from '@/src/shared/ui/Card';
 import { ListRow } from '@/src/shared/ui/ListRow';
 import { formatClock, formatDistance } from '@/src/settings/format';
-import { AppIcon } from '@/src/shared/ui/AppIcon';
+import { Bookmark } from 'lucide-react-native';
 import { usePrefsStore } from '@/src/settings/prefs';
 import { haptic } from '@/src/shared/haptics';
 import { duration, easing, spring, tabBar } from '@/src/shared/theme/motion';
@@ -270,10 +270,10 @@ function SaveIcon({ saved, color }: { saved: boolean; color: string }) {
   return (
     <View>
       <Animated.View style={outline}>
-        <AppIcon name="bookmark" color={color} filled={false} />
+        <Bookmark color={color} size={22} />
       </Animated.View>
       <Animated.View style={[styles.filledIcon, solid]}>
-        <AppIcon name="bookmark" color={color} filled />
+        <Bookmark color={color} fill={color} size={22} />
       </Animated.View>
     </View>
   );
