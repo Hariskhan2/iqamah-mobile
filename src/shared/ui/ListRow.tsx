@@ -9,9 +9,10 @@ type Props = {
   summary?: string;
   onPress?: () => void;
   trailing?: ReactNode;
+  className?: string;
 };
 
-export function ListRow({ title, summary, onPress, trailing }: Props) {
+export function ListRow({ title, summary, onPress, trailing, className = 'py-2' }: Props) {
   const reduced = useReducedMotion();
   const scale = useSharedValue(1);
   const motion = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -29,7 +30,7 @@ export function ListRow({ title, summary, onPress, trailing }: Props) {
         onPressOut={() => {
           scale.value = withTiming(1, { duration: reduced ? 0 : duration.instant });
         }}
-        className="min-h-11 flex-row items-center justify-between gap-3 py-2"
+        className={`min-h-11 flex-row items-center justify-between gap-3 ${className}`}
       >
         <View className="flex-1">
           <Text className="font-jakarta-medium text-base text-ink dark:text-ink-dark">{title}</Text>

@@ -17,7 +17,10 @@ import { promptSignIn } from '@/src/auth/sign-in-sheet';
 import { track } from '@/src/shared/analytics';
 import { readBookmarks, readMeta, readPrayerCache, removeLocalBookmark, saveLocalBookmark, writeMeta, writePrayerCache } from '@/src/saved/cache';
 import { useSavedCount } from '@/src/saved/count';
-import { TrustBadge } from '@/src/nearby/TrustBadge';
+import { Badge } from '@/src/shared/ui/Badge';
+import { Button } from '@/src/shared/ui/Button';
+import { Card } from '@/src/shared/ui/Card';
+import { ListRow } from '@/src/shared/ui/ListRow';
 import { formatClock, formatDistance } from '@/src/settings/format';
 import { AppIcon } from '@/src/shared/ui/AppIcon';
 import { usePrefsStore } from '@/src/settings/prefs';
@@ -197,20 +200,18 @@ export default function MasjidDetailScreen() {
           ),
         }}
       />
-      <View style={styles.meta}>
-        <TrustBadge level={visible.find((row) => row.prayer === (upcoming || previewPrayer))?.trustLevel || previewTrust || 'approximate'} />
+      <Card>
+        <Badge label={t(`trust.${visible.find((row) => row.prayer === (upcoming || previewPrayer))?.trustLevel || previewTrust || 'approximate'}`, { defaultValue: previewTrust || 'approximate' })} />
         {Number.isFinite(distanceM) ? <AppText numeric style={{ color: palette.muted }}>{formatDistance(distanceM, prefs.unit)}</AppText> : null}
         {Number.isFinite(walkMinutes) ? <AppText numeric style={{ color: palette.muted }}>{t('card.walk', { count: walkMinutes })}</AppText> : null}
-      </View>
+      </Card>
       {query.isPending && visible.length === 0 ? <Skeleton variant="cards" /> : null}
       {query.isError ? (
-        <View style={styles.block}>
+        <Card className="gap-3">
           <AppText>{t('common.error')}</AppText>
           {cachedAt ? <AppText style={{ color: palette.muted }}>{t('common.lastUpdated')}</AppText> : null}
-          <Pressable accessibilityRole="button" accessibilityLabel={t('common.retry')} onPress={() => void query.refetch()} style={[styles.button, { backgroundColor: palette.primary }]}>
-            <AppText style={{ color: palette.onPrimary }}>{t('common.retry')}</AppText>
-          </Pressable>
-        </View>
+          <Button label={t('common.retry')} onPress={() => void query.refetch()} />
+        </Card>
       ) : null}
       {traveling ? <ModeBanner label={t('modes.local')} /> : null}
       {special.some((row) => row.scheduleKind === 'ramadan') ? <ModeBanner label={t('modes.ramadan')} /> : null}
@@ -220,37 +221,36 @@ export default function MasjidDetailScreen() {
         times={visible}
         onUpcoming={(name) => setUpcoming((current) => (current === name ? current : name))}
       />
-      <View style={[styles.table, { backgroundColor: palette.white, borderColor: palette.line }]}>
+      <Card className="overflow-hidden p-0">
         <Animated.View pointerEvents="none" style={[styles.highlight, { backgroundColor: palette.verifiedBg }, highlightStyle]} />
-        <View style={styles.row}>
-          <AppText style={styles.prayer}>{t('detail.prayer')}</AppText>
-          <AppText numeric style={styles.time}>{t('detail.azan')}</AppText>
-          <AppText numeric style={styles.time}>{t('detail.jamaatCol')}</AppText>
-        </View>
+        <ListRow className="h-11 px-3" title={t('detail.prayer')} trailing={<AppText numeric>{t('detail.azan')} · {t('detail.jamaatCol')}</AppText>} />
         {visible.map((row) => (
-          <View key={row.prayer} style={styles.row}>
-            <AppText style={styles.prayer}>{t(`prayers.${row.prayer}`, { defaultValue: row.prayer })}</AppText>
-            <AppText numeric style={styles.time}>{formatClock(row.azanTime, prefs.clock)}</AppText>
-            <AppText numeric style={styles.time}>{row.jamaatTime ? formatClock(row.jamaatTime, prefs.clock) : '—'}</AppText>
-          </View>
+          <ListRow
+            key={row.prayer}
+            className="h-11 px-3"
+            title={t(`prayers.${row.prayer}`, { defaultValue: row.prayer })}
+            trailing={
+              <AppText numeric>
+                {formatClock(row.azanTime, prefs.clock)} · {row.jamaatTime ? formatClock(row.jamaatTime, prefs.clock) : '—'}
+              </AppText>
+            }
+          />
         ))}
-      </View>
+      </Card>
       {special.map((row) => (
-        <View key={`${row.scheduleKind}-${row.prayer}-${row.slotIndex}`} style={styles.row}>
-          <AppText style={styles.prayer}>{t(`prayers.${row.prayer}`, { defaultValue: row.prayer })}</AppText>
-          <AppText numeric>{row.jamaatTime ? formatClock(row.jamaatTime, prefs.clock) : ''}</AppText>
-          <TrustBadge level="masjid_verified" />
-        </View>
+        <ListRow
+          key={`${row.scheduleKind}-${row.prayer}-${row.slotIndex}`}
+          className="h-11 px-3"
+          title={t(`prayers.${row.prayer}`, { defaultValue: row.prayer })}
+          summary={row.jamaatTime ? formatClock(row.jamaatTime, prefs.clock) : ''}
+          trailing={<Badge label={t('trust.masjid_verified')} />}
+        />
       ))}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('detail.directions')}
+      <Button
+        label={t('detail.directions')}
         disabled={!Number.isFinite(lat) || !Number.isFinite(lng)}
         onPress={() => void Linking.openURL(`https://www.openstreetmap.org/directions?to=${lat}%2C${lng}`)}
-        style={({ pressed }) => [styles.button, pressed && styles.pressed, { backgroundColor: palette.primary }]}
-      >
-        <AppText style={{ color: palette.onPrimary }}>{t('detail.directions')}</AppText>
-      </Pressable>
+      />
       <FacilityChips facilities={detail?.facilities ?? {}} />
       {id ? <SuggestCorrection masjidId={id} lat={lat} lng={lng} signedIn={session !== null} /> : null}
       {id ? <ImamTools masjidId={id} signedIn={session !== null} /> : null}
