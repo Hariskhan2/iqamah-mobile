@@ -1,4 +1,3 @@
-import BottomSheet, { BottomSheetFlashList } from '@gorhom/bottom-sheet';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -6,14 +5,13 @@ import { useTranslation } from 'react-i18next';
 import type { NearbyMasjidDto } from '@/src/api/generated/model';
 import { minutesUntil } from '@/src/modes/local-time';
 import { haptic } from '@/src/shared/haptics';
-import { duration, spring } from '@/src/shared/theme/motion';
-import { touchTarget } from '@/src/shared/theme/tokens';
+import { duration } from '@/src/shared/theme/motion';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 import { Button } from '@/src/shared/ui/Button';
 import { Card } from '@/src/shared/ui/Card';
+import { Sheet, SheetList } from '@/src/shared/ui/Sheet';
 import { Skeleton } from '@/src/shared/ui/Skeleton';
-import { useSheetBottomInset } from '@/src/shared/ui/screenInsets';
 import { AddMasjid } from './AddMasjid';
 import { MasjidCard } from './MasjidCard';
 
@@ -34,8 +32,6 @@ type Props = {
 export function MasjidSheet({ masjids, selectedId, radiusM, lat, lng, onSelect, onSnap, onWiden, onSearch, status, onRetry }: Props) {
   const { t } = useTranslation();
   const palette = useColors();
-  const bottomInset = useSheetBottomInset();
-  const snaps = useMemo(() => [120, '50%', '100%'], []);
   const sorted = useMemo(() => [...masjids].sort((left, right) => rank(left) - rank(right)), [masjids]);
   const list = useRef<{ scrollToIndex: (args: { index: number; animated?: boolean }) => void } | null>(null);
   const [entering, setEntering] = useState(sorted.length > 0);
@@ -54,18 +50,13 @@ export function MasjidSheet({ masjids, selectedId, radiusM, lat, lng, onSelect, 
   }, [sorted, selectedId]);
 
   return (
-    <BottomSheet
-      snapPoints={snaps}
-      animationConfigs={spring.default}
-      bottomInset={bottomInset}
-      backgroundStyle={[styles.sheet, { backgroundColor: palette.sand }]}
-      handleIndicatorStyle={{ backgroundColor: palette.muted }}
+    <Sheet
       onChange={(index) => {
         onSnap(index);
         if (index === 2) haptic('medium');
       }}
     >
-      <BottomSheetFlashList
+      <SheetList
         ref={list as never}
         data={status === 'loading' || status === 'error' ? [] : sorted}
         estimatedItemSize={112}
@@ -108,7 +99,7 @@ export function MasjidSheet({ masjids, selectedId, radiusM, lat, lng, onSelect, 
           />
         )}
       />
-    </BottomSheet>
+    </Sheet>
   );
 }
 
@@ -146,15 +137,5 @@ function rank(masjid: NearbyMasjidDto): number {
 }
 
 const styles = StyleSheet.create({
-  sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24 },
   header: { paddingHorizontal: 20, paddingBottom: 12, gap: 4 },
-  empty: { padding: 20, gap: 12 },
-  action: {
-    minHeight: touchTarget,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-  },
 });
