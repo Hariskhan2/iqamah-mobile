@@ -1,13 +1,12 @@
-import { useEffect } from 'react';
-import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { BookmarkDto } from '@/src/api/generated/model';
 import { haptic } from '@/src/shared/haptics';
-import { spring } from '@/src/shared/theme/motion';
 import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
+import { Card } from '@/src/shared/ui/Card';
+import { Switch } from '@/src/shared/ui/Switch';
 
 const REMINDERS = [10, 15, 30];
 const SOUNDS = ['default', 'tone', 'soft'] as const;
@@ -31,12 +30,12 @@ export function AzanCard({ bookmark, name, nextLine, onChange }: Props) {
     onChange({ ...bookmark, reminderMinutes });
   }
   return (
-    <View style={[styles.card, { backgroundColor: palette.white, borderColor: palette.line }]}>
+    <Card className="gap-2">
       <AppText variant="title">{name}</AppText>
       {nextLine ? <AppText numeric style={{ color: palette.muted }}>{nextLine}</AppText> : null}
       <View style={styles.row}>
         <AppText>{t('saved.azan')}</AppText>
-        <SpringSwitch label={t('saved.azan')} value={bookmark.azanEnabled} onChange={(azanEnabled) => onChange({ ...bookmark, azanEnabled })} />
+        <Switch label={t('saved.azan')} value={bookmark.azanEnabled} onChange={(azanEnabled) => onChange({ ...bookmark, azanEnabled })} />
       </View>
       <AppText style={{ color: palette.muted }}>{t('saved.reminders')}</AppText>
       <View style={styles.row}>
@@ -79,44 +78,13 @@ export function AzanCard({ bookmark, name, nextLine, onChange }: Props) {
       </View>
       <View style={styles.row}>
         <AppText>{t('saved.walk')}</AppText>
-        <SpringSwitch label={t('saved.walk')} value={bookmark.includeWalk} onChange={(includeWalk) => onChange({ ...bookmark, includeWalk })} />
+        <Switch label={t('saved.walk')} value={bookmark.includeWalk} onChange={(includeWalk) => onChange({ ...bookmark, includeWalk })} />
       </View>
-    </View>
-  );
-}
-
-function SpringSwitch({ value, onChange, label }: { value: boolean; onChange: (next: boolean) => void; label: string }) {
-  const palette = useColors();
-  const reduced = useReducedMotion();
-  const progress = useSharedValue(value ? 1 : 0);
-  useEffect(() => {
-    progress.value = reduced ? (value ? 1 : 0) : withSpring(value ? 1 : 0, spring.default);
-  }, [progress, reduced, value]);
-  const direction = I18nManager.isRTL ? -1 : 1;
-  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: progress.value * 20 * direction }] }));
-  const track = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(progress.value, [0, 1], [palette.muted, palette.primary]),
-  }));
-  return (
-    <Pressable
-      accessibilityRole="switch"
-      accessibilityLabel={label}
-      accessibilityState={{ checked: value }}
-      onPress={() => {
-        haptic('light');
-        onChange(!value);
-      }}
-      style={styles.hit}
-    >
-      <Animated.View style={[styles.track, track]}>
-        <Animated.View style={[styles.thumb, { backgroundColor: palette.white }, thumb]} />
-      </Animated.View>
-    </Pressable>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 16, borderWidth: 1, padding: 14, gap: 8 },
   row: { minHeight: touchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   chip: {
     minWidth: touchTarget,
@@ -127,7 +95,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 10,
   },
-  hit: { minWidth: touchTarget, minHeight: touchTarget, justifyContent: 'center' },
-  track: { width: 52, height: 32, borderRadius: 16, justifyContent: 'center', paddingHorizontal: 4 },
-  thumb: { width: 24, height: 24, borderRadius: 12 },
-});
+  });

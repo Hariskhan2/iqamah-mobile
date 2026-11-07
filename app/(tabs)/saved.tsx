@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { I18nManager, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { removeBookmark, save, sync } from '@/src/api/generated/bookmarks/bookmarks';
@@ -9,7 +9,7 @@ import type { BookmarkDto } from '@/src/api/generated/model';
 import { promptSignIn } from '@/src/auth/sign-in-sheet';
 import { useSession } from '@/src/auth/session';
 import { haptic } from '@/src/shared/haptics';
-import { duration, easing } from '@/src/shared/theme/motion';
+import { duration } from '@/src/shared/theme/motion';
 import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
@@ -49,6 +49,12 @@ export default function SavedScreen() {
   const [pendingAzan, setPendingAzan] = useState<BookmarkDto | null>(null);
   const [exactOff, setExactOff] = useState(false);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (!changed) return;
+    showToast(t('saved.changed'));
+    setChanged(false);
+  }, [changed, t]);
 
   useEffect(() => {
     void readBookmarks().then((cached) => {
@@ -189,7 +195,6 @@ export default function SavedScreen() {
       {!session ? <AppText style={{ color: palette.muted }}>{t('saved.localOnly')}</AppText> : null}
       {stale ? <AppText style={[styles.banner, { color: palette.alertText, backgroundColor: palette.alertBg }]}>{failure ?? t('saved.stale')} {syncedAt ? t('common.lastUpdated') : ''}</AppText> : null}
       {failure && !stale ? <AppText style={{ color: palette.alertText }}>{failure}</AppText> : null}
-      {changed ? <ChangedBanner label={t('saved.changed')} dismissLabel={t('common.dismiss')} onDismiss={() => setChanged(false)} /> : null}
       {askNotify ? (
         <View style={[styles.bannerRow, { backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1 }]}>
           <View style={{ flex: 1, gap: 8 }}>
@@ -244,30 +249,6 @@ export default function SavedScreen() {
   );
 }
 
-function ChangedBanner({ label, dismissLabel, onDismiss }: { label: string; dismissLabel: string; onDismiss: () => void }) {
-  const palette = useColors();
-  const reduced = useReducedMotion();
-  const opacity = useSharedValue(reduced ? 1 : 0);
-  const y = useSharedValue(-16);
-  useEffect(() => {
-    opacity.value = withTiming(1, { duration: reduced ? 0 : duration.base, easing: easing.out });
-    y.value = withTiming(0, { duration: reduced ? 0 : duration.base, easing: easing.out });
-  }, [opacity, reduced, y]);
-  const motion = useAnimatedStyle(() => ({ opacity: opacity.value, transform: [{ translateY: y.value }] }));
-  const swipe = Gesture.Pan().onEnd((event) => {
-    if (event.translationY < -24) runOnJS(onDismiss)();
-  });
-  return (
-    <GestureDetector gesture={swipe}>
-      <Animated.View style={[styles.bannerRow, { backgroundColor: palette.alertBg }, motion]}>
-        <AppText style={{ color: palette.alertText, flex: 1 }}>{label}</AppText>
-        <Pressable accessibilityRole="button" accessibilityLabel={dismissLabel} onPress={onDismiss} style={styles.dismiss}>
-          <AppText>{dismissLabel}</AppText>
-        </Pressable>
-      </Animated.View>
-    </GestureDetector>
-  );
-}
 
 function SwipeRow({ children, onRemove }: { children: ReactNode; onRemove: () => void }) {
   const x = useSharedValue(0);
