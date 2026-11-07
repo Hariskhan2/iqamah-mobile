@@ -17,6 +17,9 @@ import { duration, easing, spring, tabBar } from '@/src/shared/theme/motion';
 import { fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
+import { Button } from '@/src/shared/ui/Button';
+import { Card } from '@/src/shared/ui/Card';
+import { ListRow } from '@/src/shared/ui/ListRow';
 import { MasjidPin } from '@/src/shared/ui/MasjidPin';
 
 export default function WelcomeScreen() {
@@ -111,29 +114,22 @@ export default function WelcomeScreen() {
         </AppText>
       </WelcomeCopy>
       {picking ? (
-        <ScrollView style={styles.list}>
-          {locales.map((code) => {
-            const selected = code === locale;
-            return (
-              <Pressable
-                key={code}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                onPress={() => void choose(code)}
-                style={[styles.language, { borderColor: palette.line, backgroundColor: selected ? palette.verifiedBg : palette.white }]}
-              >
-                <AppText>{languageNames[code]}</AppText>
-              </Pressable>
-            );
-          })}
+        <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
+          {locales.map((code) => (
+            <Card key={code} className={code === locale ? 'bg-verified-bg dark:bg-verified-bg-dark' : ''}>
+              <ListRow title={languageNames[code]} onPress={() => void choose(code)} />
+            </Card>
+          ))}
         </ScrollView>
       ) : (
-        <Pressable accessibilityRole="button" onPress={() => setPicking(true)} style={[styles.language, { borderColor: palette.line, backgroundColor: palette.white }]}>
-          <AppText>
-            {t('welcome.language')} {languageNames[locale]}
-          </AppText>
-          <AppText style={{ color: palette.primary }}>{t('welcome.change')}</AppText>
-        </Pressable>
+        <Card>
+          <ListRow
+            title={t('welcome.language')}
+            summary={languageNames[locale]}
+            onPress={() => setPicking(true)}
+            trailing={<AppText style={{ color: palette.primary }}>{t('welcome.change')}</AppText>}
+          />
+        </Card>
       )}
       <View style={styles.spacer} />
       {notice ? <AppText style={[styles.notice, { color: palette.muted }]}>{notice}</AppText> : null}
@@ -164,21 +160,10 @@ export default function WelcomeScreen() {
           ))}
         </Animated.View>
       ) : null}
-      <Pressable
-        accessibilityRole="button"
-        disabled={busy}
-        onPress={() => void useLocation()}
-        style={({ pressed }) => [styles.primary, pressed && styles.pressed, { backgroundColor: palette.primary, opacity: busy ? 0.7 : 1 }]}
-      >
-        <AppText style={{ color: palette.onPrimary }}>{t('nearby.useLocation')}</AppText>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setSearching(true)}
-        style={({ pressed }) => [styles.secondary, pressed && styles.pressed, { borderColor: palette.line }]}
-      >
-        <AppText>{t('nearby.focusSearch')}</AppText>
-      </Pressable>
+      <View style={styles.actions}>
+        <Button label={t('nearby.useLocation')} disabled={busy} onPress={() => void useLocation()} />
+        <Button label={t('nearby.focusSearch')} variant="secondary" onPress={() => setSearching(true)} />
+      </View>
     </Animated.View>
   );
 }
@@ -244,6 +229,8 @@ const styles = StyleSheet.create({
   title: { textAlign: 'center' },
   body: { textAlign: 'center', marginTop: 12 },
   list: { marginTop: 24, flexGrow: 0 },
+  listContent: { gap: 8 },
+  actions: { gap: 10 },
   language: {
     minHeight: touchTarget,
     marginTop: 8,
