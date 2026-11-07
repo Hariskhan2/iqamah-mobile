@@ -14,6 +14,9 @@ import { AppState, Image, Platform, StyleSheet, useColorScheme, View } from 'rea
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { Toaster } from 'sonner-native';
+import { useColorScheme as useNativeWindScheme } from 'nativewind';
 import 'react-native-reanimated';
 import '../global.css';
 import * as Localization from 'expo-localization';
@@ -31,6 +34,7 @@ import { maybeAskForReview } from '@/src/shared/analytics';
 import { useOnboarding } from '@/src/shared/onboarding';
 import { usePrefsStore } from '@/src/settings/prefs';
 import { duration, easing } from '@/src/shared/theme/motion';
+import { colors } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 
 export { ErrorBoundary } from 'expo-router';
@@ -48,6 +52,10 @@ export default function RootLayout() {
   const theme = usePrefsStore((state) => state.theme);
   const systemScheme = useColorScheme();
   const dark = theme === 'dark' || (theme === 'system' && systemScheme === 'dark');
+  const { setColorScheme } = useNativeWindScheme();
+  useEffect(() => {
+    setColorScheme(theme === 'system' ? 'system' : theme);
+  }, [setColorScheme, theme]);
   const [loaded, error] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
@@ -110,10 +118,11 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+    <KeyboardProvider>
     <SafeAreaProvider>
     <QueryClientProvider client={queryClient}>
     <StatusBar style={dark ? 'light' : 'dark'} />
-    <View style={{ flex: 1, direction: isRTL ? 'rtl' : 'ltr', backgroundColor: palette.sand }}>
+    <View className="flex-1 bg-sand dark:bg-sand-dark" style={{ direction: isRTL ? 'rtl' : 'ltr' }}>
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: palette.sand },
@@ -127,12 +136,23 @@ export default function RootLayout() {
       {seen === false ? <Redirect href={'/welcome' as Href} /> : null}
       <SignInSheet />
       <Toast />
+      <Toaster
+        position="bottom-center"
+        duration={3000}
+        theme={dark ? 'dark' : 'light'}
+        swipeToDismissDirection="left"
+        toastOptions={{
+          style: { backgroundColor: colors.ink, borderRadius: 16 },
+          titleStyle: { color: colors.white },
+        }}
+      />
       <Animated.View pointerEvents="none" style={[styles.splash, splashStyle, { backgroundColor: palette.primary }]}>
         <Image source={require('../assets/brand/adaptive-foreground.png')} style={styles.mark} resizeMode="contain" />
       </Animated.View>
     </View>
     </QueryClientProvider>
     </SafeAreaProvider>
+    </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }
