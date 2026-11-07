@@ -11,6 +11,7 @@ import { duration, tabBar } from '@/src/shared/theme/motion';
 import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
+import { Card } from '@/src/shared/ui/Card';
 import { TrustBadge } from './TrustBadge';
 
 type Props = {
@@ -49,13 +50,8 @@ export function MasjidCard({ masjid, selected, onPress, enterIndex }: Props) {
   }));
   const wash = useAnimatedStyle(() => ({ opacity: tint.value }));
   return (
-    <Animated.View
-      style={[
-        styles.card,
-        { borderColor: selected ? palette.amber : palette.line, backgroundColor: palette.white },
-        pressed,
-      ]}
-    >
+    <Animated.View style={[styles.card, pressed]}>
+    <Card className="p-0" style={{ borderColor: selected ? palette.amber : palette.line }}>
     <Animated.View pointerEvents="none" style={[styles.wash, { backgroundColor: palette.alertBg }, wash]} />
     <Pressable
       accessibilityRole="button"
@@ -105,6 +101,7 @@ export function MasjidCard({ masjid, selected, onPress, enterIndex }: Props) {
       ) : null}
       <TrustBadge level={trust} />
     </Pressable>
+    </Card>
     </Animated.View>
   );
 }
