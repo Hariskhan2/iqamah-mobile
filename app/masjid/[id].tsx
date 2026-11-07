@@ -27,7 +27,7 @@ import { touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 import { Skeleton } from '@/src/shared/ui/Skeleton';
-import { useToast } from '@/src/shared/ui/toast';
+import { showToast } from '@/src/shared/ui/toast';
 
 type TimeRow = { prayer: string; azanTime: string; jamaatTime: string | null; trustLevel: string };
 
@@ -131,7 +131,7 @@ export default function MasjidDetailScreen() {
           setCount(restored);
           setSaved(true);
           haptic('warning');
-          useToast.getState().show(t('detail.saveFailed'));
+          showToast(t('detail.saveFailed'));
         }
       }
       return;
@@ -159,7 +159,7 @@ export default function MasjidDetailScreen() {
       setCount(rolled);
       setSaved(false);
       haptic('warning');
-      useToast.getState().show(t('detail.saveFailed'));
+      showToast(t('detail.saveFailed'));
     }
   }
 

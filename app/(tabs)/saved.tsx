@@ -23,7 +23,7 @@ import { track } from '@/src/shared/analytics';
 import { AzanCard } from '@/src/saved/AzanCard';
 import { useTabScreenInsets } from '@/src/shared/ui/screenInsets';
 import { onTabReselect } from '@/src/shared/ui/tabReselect';
-import { useToast } from '@/src/shared/ui/toast';
+import { showToast } from '@/src/shared/ui/toast';
 import { useTabBarScroll } from '@/src/shared/ui/tabBarVisibility';
 
 export default function SavedScreen() {
@@ -155,7 +155,7 @@ export default function SavedScreen() {
       setRows(previous);
       haptic('warning');
       setFailure(t('detail.saveFailed'));
-      useToast.getState().show(t('detail.saveFailed'));
+      showToast(t('detail.saveFailed'));
     }
   }
 
@@ -163,7 +163,7 @@ export default function SavedScreen() {
     setRows((current) => current.filter((item) => item.masjidId !== row.masjidId));
     setRemoved(row);
     setCount(Math.max(0, useSavedCount.getState().count - 1));
-    useToast.getState().show(t('common.removed'), {
+    showToast(t('common.removed'), {
       actionLabel: t('common.undo'),
       duration: 5000,
       onAction: () => undoRow(row),

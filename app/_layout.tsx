@@ -12,7 +12,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { AppState, Image, Platform, StyleSheet, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Toaster } from 'sonner-native';
@@ -25,7 +25,6 @@ import { readBookmarks, readMeta, readSession } from '@/src/saved/cache';
 import { useSavedCount } from '@/src/saved/count';
 import { usePlaceStore, type Place } from '@/src/location/place-store';
 import { SignInSheet } from '@/src/auth/SignInSheet';
-import { Toast } from '@/src/shared/ui/toast';
 import { useSession } from '@/src/auth/session';
 import '@/src/shared/i18n';
 import { locales, type AppLocale } from '@/src/shared/i18n';
@@ -52,6 +51,7 @@ export default function RootLayout() {
   const theme = usePrefsStore((state) => state.theme);
   const systemScheme = useColorScheme();
   const dark = theme === 'dark' || (theme === 'system' && systemScheme === 'dark');
+  const reduced = useReducedMotion();
   const { setColorScheme } = useNativeWindScheme();
   useEffect(() => {
     setColorScheme(theme === 'system' ? 'system' : theme);
@@ -135,15 +135,16 @@ export default function RootLayout() {
       </Stack>
       {seen === false ? <Redirect href={'/welcome' as Href} /> : null}
       <SignInSheet />
-      <Toast />
       <Toaster
         position="bottom-center"
         duration={3000}
         theme={dark ? 'dark' : 'light'}
         swipeToDismissDirection="left"
+        animation={reduced ? { enter: FadeIn.duration(0), exit: FadeOut.duration(0) } : undefined}
         toastOptions={{
           style: { backgroundColor: colors.ink, borderRadius: 16 },
           titleStyle: { color: colors.white },
+          actionButtonStyle: { minHeight: 44, minWidth: 44 },
         }}
       />
       <Animated.View pointerEvents="none" style={[styles.splash, splashStyle, { backgroundColor: palette.primary }]}>
