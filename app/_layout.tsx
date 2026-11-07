@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
+import '../global.css';
 import * as Localization from 'expo-localization';
 import { rescheduleSavedAlerts } from '@/src/notifications/schedule';
 import { readBookmarks, readMeta, readSession } from '@/src/saved/cache';
