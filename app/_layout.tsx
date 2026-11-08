@@ -9,7 +9,7 @@ import { Redirect, Stack, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as DevMenu from 'expo-dev-menu';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AppState, Image, Platform, StyleSheet, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -53,9 +53,11 @@ export default function RootLayout() {
   const dark = theme === 'dark' || (theme === 'system' && systemScheme === 'dark');
   const reduced = useReducedMotion();
   const { setColorScheme } = useNativeWindScheme();
+  const applyScheme = useRef(setColorScheme);
+  applyScheme.current = setColorScheme;
   useEffect(() => {
-    setColorScheme(theme === 'system' ? 'system' : theme);
-  }, [setColorScheme, theme]);
+    applyScheme.current(dark ? 'dark' : 'light');
+  }, [dark]);
   const [loaded, error] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,

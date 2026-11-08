@@ -34,26 +34,29 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, savedCount 
   const hidden = useTabBarHidden((state) => state.hidden);
   const appeared = useSharedValue(introduced ? 1 : 0);
   const away = useSharedValue(0);
-  const centers = useRef<number[]>([]);
+  const frames = useRef<{ x: number; width: number }[]>([]);
+  const placed = useRef(false);
   const pillX = useSharedValue(0);
-  const stretch = useSharedValue(1);
+  const pillW = useSharedValue<number>(tabBar.pillWidth);
   const pillStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: pillX.value }, { scaleX: stretch.value }],
+    width: pillW.value,
+    transform: [{ translateX: pillX.value }],
   }));
 
   function movePill(index: number, animate: boolean) {
-    const center = centers.current[index];
-    if (center === undefined) return;
-    const target = center - tabBar.pillWidth / 2;
-    pillX.value = !animate || reduced ? target : withSpring(target, spring.default);
-    if (animate && !reduced) {
-      stretch.value = withSequence(withTiming(tabBar.stretch, { duration: duration.fast }), withSpring(1, spring.default));
-    }
+    const frame = frames.current[index];
+    if (!frame) return;
+    const inset = 4;
+    const target = frame.x + inset;
+    const width = Math.max(frame.width - inset * 2, tabBar.pillWidth);
+    pillW.value = width;
+    pillX.value = animate && !reduced ? withSpring(target, spring.default) : target;
   }
 
   useEffect(() => {
-    movePill(state.index, true);
-  }, [state.index]);
+    movePill(state.index, placed.current);
+    if (frames.current[state.index]) placed.current = true;
+  }, [reduced, state.index]);
 
   useEffect(() => {
     if (introduced) return;
@@ -118,8 +121,16 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, savedCount 
             active={palette.primary}
             inactive={palette.muted}
             onLayout={(x, width) => {
-              centers.current[index] = x + width / 2;
-              if (index === state.index) movePill(index, false);
+              const previous = frames.current[index];
+              frames.current[index] = { x, width };
+              if (index !== state.index) return;
+              const moved = !previous || previous.x !== x || previous.width !== width;
+              if (!placed.current) {
+                movePill(index, false);
+                placed.current = true;
+                return;
+              }
+              if (moved) movePill(index, true);
             }}
             badge={route.name === 'saved' ? savedCount : 0}
             onPress={() => {
@@ -269,9 +280,8 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.jakartaMedium, fontSize: 12, lineHeight: 16, height: 16 },
   pill: {
     position: 'absolute',
-    top: (tabBar.height - tabBar.pillHeight) / 2 - tabBar.lift * 4,
-    width: tabBar.pillWidth,
-    height: tabBar.pillHeight,
-    borderRadius: tabBar.pillRadius,
+    top: 8,
+    height: tabBar.height - 16,
+    borderRadius: 20,
   },
 });
