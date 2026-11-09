@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { remove } from '@/src/api/generated/me/me';
 import { useSession } from '@/src/auth/session';
-import { touchTarget } from '@/src/shared/theme/tokens';
+import { buttonLayout } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 
@@ -37,8 +37,10 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: 20, gap: 16 },
   button: {
-    minHeight: touchTarget,
-    borderRadius: 12,
+    minHeight: buttonLayout.minHeight,
+    paddingVertical: buttonLayout.paddingVertical,
+    paddingHorizontal: buttonLayout.paddingHorizontal,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },

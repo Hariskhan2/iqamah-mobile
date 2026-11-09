@@ -33,7 +33,8 @@
     "soon": "Jamaah sebentar lagi",
     "verifiedOnly": "Hanya terverifikasi",
     "recenter": "Pusatkan kembali",
-    "count": "{{count}} masjid di dekat Anda",
+    "count_one": "{{count}} masjid di dekat Anda",
+    "count_other": "{{count}} masjid di dekat Anda",
     "offline": "Offline. Menampilkan daftar terakhir di ponsel ini."
   },
   "saved": {

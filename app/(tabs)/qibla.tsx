@@ -13,7 +13,7 @@ import { writeMeta } from '@/src/saved/cache';
 import { track } from '@/src/shared/analytics';
 import { formatDistance } from '@/src/settings/format';
 import { usePrefsStore } from '@/src/settings/prefs';
-import { fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { buttonLayout, fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { haptic } from '@/src/shared/haptics';
 import { duration, easing, tabBar } from '@/src/shared/theme/motion';
 import { useColors } from '@/src/shared/theme/useColors';
@@ -245,12 +245,13 @@ const styles = StyleSheet.create({
   },
   input: { minHeight: touchTarget, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, fontFamily: fonts.jakarta, fontSize: 16, alignSelf: 'stretch' },
   button: {
-    minHeight: touchTarget,
+    minHeight: buttonLayout.minHeight,
+    paddingVertical: buttonLayout.paddingVertical,
+    paddingHorizontal: buttonLayout.paddingHorizontal,
     alignSelf: 'stretch',
-    borderRadius: 14,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
   },
   pressed: { transform: [{ scale: 0.98 }] },
 });

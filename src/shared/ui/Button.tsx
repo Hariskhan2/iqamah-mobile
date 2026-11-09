@@ -1,6 +1,7 @@
-import { Pressable, Text } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { duration, tabBar } from '@/src/shared/theme/motion';
+import { buttonLayout } from '@/src/shared/theme/tokens';
 
 type Variant = 'primary' | 'secondary' | 'ghost';
 
@@ -41,10 +42,20 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
         onPressOut={() => {
           scale.value = withTiming(1, { duration: reduced ? 0 : duration.instant });
         }}
-        className={`min-h-11 items-center justify-center rounded-card px-4 ${surface[variant]} ${disabled ? 'opacity-60' : ''}`}
+        style={styles.hit}
+        className={`items-center justify-center rounded-card ${surface[variant]} ${disabled ? 'opacity-60' : ''}`}
       >
-        <Text className={`font-jakarta-medium text-base ${labelColor[variant]}`}>{label}</Text>
+        <Text style={styles.label} className={`text-center font-jakarta-medium text-base ${labelColor[variant]}`}>{label}</Text>
       </Pressable>
     </Animated.View>
   );
 }
+
+const styles = StyleSheet.create({
+  hit: {
+    minHeight: buttonLayout.minHeight,
+    paddingVertical: buttonLayout.paddingVertical,
+    paddingHorizontal: buttonLayout.paddingHorizontal,
+  },
+  label: { lineHeight: 22, includeFontPadding: false, textAlignVertical: 'center' },
+});

@@ -33,7 +33,8 @@
     "soon": "Jamaat soon",
     "verifiedOnly": "Verified only",
     "recenter": "Recenter",
-    "count": "{{count}} masjids nearby",
+    "count_one": "{{count}} masjid nearby",
+    "count_other": "{{count}} masjids nearby",
     "offline": "Offline. Showing the last list from this phone."
   },
   "saved": {

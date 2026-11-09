@@ -5,6 +5,7 @@ import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, 
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { duration, easing, spring } from '@/src/shared/theme/motion';
+import { buttonLayout } from '@/src/shared/theme/tokens';
 import { useSession } from '@/src/auth/session';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
@@ -95,20 +96,20 @@ export function SignInSheet() {
       <Animated.View style={[styles.sheet, sheetStyle, { backgroundColor: palette.sand, paddingBottom: insets.bottom + 16 }]}>
         <AppText variant="title">{t('auth.keep')}</AppText>
         <AppText style={{ color: palette.muted }}>{t('auth.keepBody')}</AppText>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('auth.google')} disabled={busy} onPress={() => void run(googleSignIn)} className="min-h-11 items-center justify-center rounded-card bg-primary px-4 dark:bg-primary-dark">
+        <Pressable accessibilityRole="button" accessibilityLabel={t('auth.google')} disabled={busy} onPress={() => void run(googleSignIn)} style={styles.hit} className="items-center justify-center rounded-card bg-primary dark:bg-primary-dark">
           <BusyLabel busy={busy} color={palette.onPrimary}>{t('auth.google')}</BusyLabel>
         </Pressable>
         {Platform.OS === 'ios' ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t('auth.apple')} disabled={busy} onPress={() => void run(appleSignIn)} className="min-h-11 items-center justify-center rounded-card border border-line bg-surface px-4 dark:border-line-dark dark:bg-surface-dark">
+          <Pressable accessibilityRole="button" accessibilityLabel={t('auth.apple')} disabled={busy} onPress={() => void run(appleSignIn)} style={styles.hit} className="items-center justify-center rounded-card border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
             <BusyLabel busy={busy} color={palette.ink}>{t('auth.apple')}</BusyLabel>
           </Pressable>
         ) : null}
-        <Pressable accessibilityRole="button" accessibilityLabel={t('auth.emailInstead')} onPress={() => setEmail(true)} className="min-h-11 items-center justify-center rounded-card border border-line bg-surface px-4 dark:border-line-dark dark:bg-surface-dark">
+        <Pressable accessibilityRole="button" accessibilityLabel={t('auth.emailInstead')} onPress={() => setEmail(true)} style={styles.hit} className="items-center justify-center rounded-card border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
           <AppText>{t('auth.emailInstead')}</AppText>
         </Pressable>
         {email ? <SignInForm mode="email" /> : null}
         {error ? <AppText style={{ color: palette.alertText }}>{error}</AppText> : null}
-        <Pressable accessibilityRole="button" accessibilityLabel={t('auth.notNow')} onPress={hide} className="min-h-11 items-center justify-center rounded-card px-4">
+        <Pressable accessibilityRole="button" accessibilityLabel={t('auth.notNow')} onPress={hide} style={styles.hit} className="items-center justify-center rounded-card">
           <AppText>{t('auth.notNow')}</AppText>
         </Pressable>
       </Animated.View>
@@ -122,4 +123,5 @@ const styles = StyleSheet.create({
   fill: { flex: 1, justifyContent: 'flex-end' },
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(18, 38, 31, 0.35)' },
   sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 10 },
+  hit: { minHeight: buttonLayout.minHeight, paddingVertical: buttonLayout.paddingVertical, paddingHorizontal: buttonLayout.paddingHorizontal },
 });

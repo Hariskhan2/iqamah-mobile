@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { publishTime, requestClaim, requestImam, updateFacilities, uploadSchedule } from '@/src/api/generated/imam/imam';
 import { haptic } from '@/src/shared/haptics';
-import { fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { buttonLayout, fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 
@@ -137,15 +137,19 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   button: {
-    minHeight: touchTarget,
-    borderRadius: 12,
+    minHeight: buttonLayout.minHeight,
+    paddingVertical: buttonLayout.paddingVertical,
+    paddingHorizontal: buttonLayout.paddingHorizontal,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   secondary: {
-    minHeight: touchTarget,
+    minHeight: buttonLayout.minHeight,
+    paddingVertical: buttonLayout.paddingVertical,
+    paddingHorizontal: buttonLayout.paddingHorizontal,
+    alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
-    paddingHorizontal: 12,
+    borderRadius: 16,
   },
 });

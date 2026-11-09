@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useColors } from '@/src/shared/theme/useColors';
-import { touchTarget } from '@/src/shared/theme/tokens';
+import { buttonLayout } from '@/src/shared/theme/tokens';
 import { AppText } from '@/src/shared/ui/AppText';
 
 export default function NotificationSettingsScreen() {
@@ -21,6 +21,6 @@ export default function NotificationSettingsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, padding: 20, gap: 12 },
-  button: { minHeight: touchTarget, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  button: { minHeight: buttonLayout.minHeight, paddingVertical: buttonLayout.paddingVertical, paddingHorizontal: buttonLayout.paddingHorizontal, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   pressed: { transform: [{ scale: 0.98 }] },
 });

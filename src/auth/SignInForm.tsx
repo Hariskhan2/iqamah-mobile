@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { apple, google, login, register } from '@/src/api/generated/auth/auth';
-import { fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { buttonLayout, fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 import { BusyLabel } from './BusyLabel';
@@ -170,16 +170,20 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   button: {
-    minHeight: touchTarget,
-    borderRadius: 14,
+    minHeight: buttonLayout.minHeight,
+    paddingVertical: buttonLayout.paddingVertical,
+    paddingHorizontal: buttonLayout.paddingHorizontal,
+    borderRadius: 16,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pressed: { transform: [{ scale: 0.98 }] },
   secondary: {
-    minHeight: touchTarget,
-    borderRadius: 14,
+    minHeight: buttonLayout.minHeight,
+    paddingVertical: buttonLayout.paddingVertical,
+    paddingHorizontal: buttonLayout.paddingHorizontal,
+    borderRadius: 16,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

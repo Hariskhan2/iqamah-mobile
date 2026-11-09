@@ -32,6 +32,12 @@ export const darkColors = {
 
 export const touchTarget = 44;
 
+export const buttonLayout = {
+  minHeight: 52,
+  paddingVertical: 14,
+  paddingHorizontal: 16,
+} as const;
+
 export const fonts = {
   jakarta: 'PlusJakartaSans_400Regular',
   jakartaMedium: 'PlusJakartaSans_500Medium',

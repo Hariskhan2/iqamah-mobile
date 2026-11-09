@@ -33,7 +33,8 @@
     "soon": "Jamâ‘a bientôt",
     "verifiedOnly": "Vérifiées seulement",
     "recenter": "Recentrer",
-    "count": "{{count}} mosquées à proximité",
+    "count_one": "{{count}} mosquée à proximité",
+    "count_other": "{{count}} mosquées à proximité",
     "offline": "Hors ligne. Dernière liste enregistrée sur ce téléphone."
   },
   "saved": {

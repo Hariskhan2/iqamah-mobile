@@ -33,7 +33,8 @@
     "soon": "Cemaat yakında",
     "verifiedOnly": "Yalnızca doğrulanmış",
     "recenter": "Yeniden ortala",
-    "count": "{{count}} yakın cami",
+    "count_one": "{{count}} yakın cami",
+    "count_other": "{{count}} yakın cami",
     "offline": "Çevrimdışı. Bu telefondaki son liste gösteriliyor."
   },
   "saved": {

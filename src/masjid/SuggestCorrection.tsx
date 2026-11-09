@@ -11,7 +11,7 @@ import { confirmSuggestion, listSuggestions, suggestTime } from '@/src/api/gener
 import { promptSignIn } from '@/src/auth/sign-in-sheet';
 import { track } from '@/src/shared/analytics';
 import { deviceId } from '@/src/nearby/device-id';
-import { fonts, touchTarget } from '@/src/shared/theme/tokens';
+import { buttonLayout, fonts, touchTarget } from '@/src/shared/theme/tokens';
 import { duration, easing, tabBar } from '@/src/shared/theme/motion';
 import { haptic } from '@/src/shared/haptics';
 import { useColors } from '@/src/shared/theme/useColors';
@@ -253,14 +253,14 @@ function readPending(value: unknown): Pending[] {
 }
 
 const styles = StyleSheet.create({
-  open: { minHeight: touchTarget, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  open: { minHeight: buttonLayout.minHeight, paddingVertical: buttonLayout.paddingVertical, paddingHorizontal: buttonLayout.paddingHorizontal, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   pressed: { transform: [{ scale: 0.98 }] },
   backdrop: { flex: 1, backgroundColor: 'rgba(18, 38, 31, 0.35)' },
   sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 12 },
   stack: { gap: 8 },
   track: { height: 4, borderRadius: 2, overflow: 'hidden' },
   fill: { height: 4, width: '100%' },
-  choice: { minHeight: touchTarget, borderRadius: 12, borderWidth: 1, justifyContent: 'center', paddingHorizontal: 14 },
-  primary: { minHeight: touchTarget, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  choice: { minHeight: buttonLayout.minHeight, paddingVertical: buttonLayout.paddingVertical, borderRadius: 16, borderWidth: 1, justifyContent: 'center', paddingHorizontal: buttonLayout.paddingHorizontal },
+  primary: { minHeight: buttonLayout.minHeight, paddingVertical: buttonLayout.paddingVertical, paddingHorizontal: buttonLayout.paddingHorizontal, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   input: { minHeight: touchTarget, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontFamily: fonts.jakarta, fontSize: 16 },
 });

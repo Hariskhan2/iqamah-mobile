@@ -10,7 +10,7 @@ import { promptSignIn } from '@/src/auth/sign-in-sheet';
 import { useSession } from '@/src/auth/session';
 import { haptic } from '@/src/shared/haptics';
 import { duration } from '@/src/shared/theme/motion';
-import { touchTarget } from '@/src/shared/theme/tokens';
+import { buttonLayout, touchTarget } from '@/src/shared/theme/tokens';
 import { useColors } from '@/src/shared/theme/useColors';
 import { AppText } from '@/src/shared/ui/AppText';
 import { deviceTimeZone, minutesUntil } from '@/src/modes/local-time';
@@ -322,11 +322,12 @@ const styles = StyleSheet.create({
   bannerRow: { minHeight: touchTarget, borderRadius: 12, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
   dismiss: { minWidth: touchTarget, minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
   button: {
-    minHeight: touchTarget,
+    minHeight: buttonLayout.minHeight,
+    paddingVertical: buttonLayout.paddingVertical,
+    paddingHorizontal: buttonLayout.paddingHorizontal,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: 16,
     borderWidth: 1,
-    paddingHorizontal: 16,
   },
 });
